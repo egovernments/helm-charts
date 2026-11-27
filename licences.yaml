@@ -82,6 +82,7 @@ first_party:
 - digit3/lpms/license-employee
 - digit3/lpms/license-validator
 - digit3/lpms/schema-registry
+- digit3/lpms/telemetry-dashboard
 - digit3/lpms/ui-access-control
 - digit3/lpms/vc
 - digit3/utilities/inbox
