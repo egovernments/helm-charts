@@ -1,6 +1,6 @@
 # filestore
 
-File upload, storage and retrieval for DIGIT 3.0. Stores objects in an S3-compatible backend (AWS S3 or in-cluster MinIO) and records metadata in PostgreSQL.
+File upload, storage and retrieval for DIGIT 3.0. Stores objects in an S3-compatible backend (AWS S3 or in-cluster SeaweedFS, the `digit3/backbone/seaweedfs` chart) and records metadata in PostgreSQL.
 
 | | |
 |---|---|
@@ -30,8 +30,8 @@ Every parameter below is overridable. Values resolve from lowest to highest prio
 filestore:
   s3-bucket: "acme-prod-files"
   s3-region: "eu-west-1"
-  s3-endpoint: "minio.backbone:9000"   # point at in-cluster MinIO for dev
-  s3-use-ssl: "false"
+  s3-endpoint: "s3.eu-west-1.amazonaws.com"   # AWS S3 instead of the in-cluster SeaweedFS
+  s3-use-ssl: "true"
 ```
 
 Shared infrastructure endpoints (database, Kafka, Redis, OpenTelemetry) are **not** set here - they come from the `egov-config` ConfigMap and secrets managed by the `cluster-configs` chart. App-specific settings (buckets, topics, consumer groups) live in this chart and are overridable per environment.
@@ -47,6 +47,8 @@ Shared infrastructure endpoints (database, Kafka, Redis, OpenTelemetry) are **no
 | `httpPort` | Container + service port (`SERVER_PORT`) | `8080` (from common) |
 | `heap` | JVM heap flags | `-Xmx256m -Xms256m` |
 | `persistence.enabled` | Mount a PVC (not needed with object storage) | `false` |
+| `persistence.storageClassName` | StorageClass; `""` = the cluster's default class (any cloud) | `""` |
+| `persistence.aws` / `azure` / `gce` / `openstack` / `iscsi` / `csi` | A pre-created disk (static PersistentVolume); set at most one | unset |
 
 ### Routing
 
@@ -55,19 +57,30 @@ Shared infrastructure endpoints (database, Kafka, Redis, OpenTelemetry) are **no
 | `ingress.context` | - | Gateway route segment | `filestore` |
 | `context-path` | `SERVER_CONTEXT_PATH` | App servlet context path; blank derives `/<ingress.context>` so the app and gateway route stay in sync | `""` -> `/filestore` |
 
-### Storage (S3 / MinIO)
+### Storage (S3: AWS S3 or SeaweedFS)
 
-Access credentials come from the `minio` secret (`accesskey` / `secretkey`) as `S3_ACCESS_KEY` / `S3_SECRET_KEY`.
+Access credentials come from the `minio` secret (`accesskey` / `secretkey`) as `S3_ACCESS_KEY` / `S3_SECRET_KEY`. The name is kept from MinIO; the SeaweedFS chart reads the same Secret (`auth.existingSecret: minio`).
 
 | Key | Env var | Description | Default |
 |---|---|---|---|
 | `s3-bucket` | `S3_BUCKET` | Write bucket | `digit-filestore-bucket` |
 | `s3-read-bucket` | `S3_READ_BUCKET` | Read bucket; falls back to `s3-bucket` when unset | `(s3-bucket)` |
-| `s3-region` | `S3_REGION` | Bucket region | `ap-south-1` |
-| `s3-endpoint` | `S3_ENDPOINT` | Object-store endpoint. AWS regional endpoint by default; set to `minio.backbone:9000` for in-cluster MinIO | `s3.ap-south-1.amazonaws.com` |
+| `s3-region` | `S3_REGION` | Bucket region | `us-east-1` |
+| `s3-endpoint` | `S3_ENDPOINT` | Object-store endpoint: the in-cluster SeaweedFS by default (any cloud); see Clouds below | `seaweedfs.backbone:8333` |
 | `s3-source` | `S3_SOURCE` | Storage driver | `s3` |
-| `s3-use-ssl` | `S3_USE_SSL` | TLS to the S3 endpoint (required for AWS) | `true` |
-| `minio-use-ssl` | `MINIO_USE_SSL` | TLS to a MinIO endpoint | `false` |
+| `s3-use-ssl` | `S3_USE_SSL` | TLS to the S3 endpoint (`true` for AWS S3 / GCS) | `false` |
+| `minio-use-ssl` | `MINIO_USE_SSL` | TLS to an in-cluster S3 endpoint (name kept from MinIO) | `false` |
+
+#### Clouds
+
+filestore speaks the S3 API, so the store is chosen by the endpoint alone:
+
+| Where | `s3-endpoint` | `s3-region` | `s3-use-ssl` | Keys in the `minio` Secret |
+|---|---|---|---|---|
+| Any cloud / on-prem (default) | `seaweedfs.backbone:8333` (digit3/backbone/seaweedfs) | `us-east-1` | `false` | the SeaweedFS identity |
+| AWS | `s3.<region>.amazonaws.com` | `<region>` | `true` | IAM access key |
+| GCP | `storage.googleapis.com` (GCS XML API) | `auto` | `true` | GCS HMAC key (not tested yet) |
+| Azure | Blob Storage has no S3 API: keep SeaweedFS | | | |
 
 ### Tenant / schema separation
 

@@ -1378,7 +1378,7 @@ gatewaySync:
   keycloakBaseUrl: "http://keycloak.keycloak.svc.cluster.local:8080/keycloak"
   clientId: "auth-server"
   redis:
-    host: "redis.backbone.svc.cluster.local"
+    host: "valkey.backbone.svc.cluster.local"   # Valkey (replaces Redis, same protocol)
     port: 6379
   servicePort: 8080            # fallback upstream port if the Service exposes none
   # Namespaces searched for annotated Services (host/port derived from them). Must

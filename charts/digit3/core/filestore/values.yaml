@@ -64,12 +64,17 @@ heap: "-Xmx256m -Xms256m"
 tracing-export-enabled: "false"
 tracing-enabled: true
 
-# ── Storage (S3 / MinIO); creds from the `minio` secret ───────────────────────
+# ── Storage (any S3 API); creds from the `minio` secret ─────────────────────
+# Default: the in-cluster SeaweedFS (digit3/backbone/seaweedfs), so filestore runs the same on
+# every cloud and on-prem. To use the cloud's object store instead (see README "Clouds"):
+#   AWS S3:  s3-endpoint "s3.<region>.amazonaws.com", s3-region "<region>", s3-use-ssl "true"
+#   GCP GCS: s3-endpoint "storage.googleapis.com", s3-region "auto", s3-use-ssl "true" (HMAC keys)
+#   Azure:   Blob Storage has no S3 API - keep SeaweedFS (default)
 s3-bucket: "digit-filestore-bucket"
-s3-region: "ap-south-1"
-s3-endpoint: "s3.ap-south-1.amazonaws.com"
+s3-region: "us-east-1"
+s3-endpoint: "seaweedfs.backbone:8333"
 s3-source: "s3"
-s3-use-ssl: "true"
+s3-use-ssl: "false"
 minio-use-ssl: "false"
 
 # ── App config (overridable per env) ──────────────────────────────────────────
@@ -116,8 +121,22 @@ resources: |
     memory: "1Gi"
 
 # ── persistence ───────────────────────────────────────────────────────────────
+# Only for a local-disk storage driver; not needed with object storage. Cloud-neutral by default:
+# a PVC from the cluster's default StorageClass (storageClassName "" = default class).
+# A pre-created disk instead: set exactly one of aws / azure / gce / openstack / iscsi / csi
+# (a static PersistentVolume is then rendered and the PVC binds to it).
 persistence:
   enabled: false
+  accessMode: ReadWriteOnce
+  dataDirSize: 10Gi
+  storageClassName: ""
+  existingClaim: ""
+  # aws:       [{volumeId: vol-..., zone: ap-south-1a}]
+  # azure:     [{diskName: ..., diskUri: /subscriptions/.../disks/...}]
+  # gce:       [{pdName: ..., zone: asia-south1-a}]
+  # openstack: [<volume id>]
+  # iscsi:     {targetPortal: ..., iqn: [...]}
+  # csi:       {driver: ebs.csi.aws.com | disk.csi.azure.com | pd.csi.storage.gke.io | ..., volumeHandle: ...}
 
 # ── Container env ─────────────────────────────────────────────────────────────
 env: |
@@ -145,7 +164,7 @@ env: |
   - name: MIGRATION_SCHEMA_TABLE
     value: {{ .Values.initContainers.dbMigration.schemaTable | quote }}
 
-  # ── Storage (S3 / MinIO) ─────────────────────────────────────────────────
+  # ── Storage (S3: AWS S3 or SeaweedFS) ───────────────────────────────────
   - name: MINIO_USE_SSL
     value: {{ index .Values "minio-use-ssl" | quote }}
   - name: S3_BUCKET
