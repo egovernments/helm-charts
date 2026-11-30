@@ -47,6 +47,14 @@ HELMFILE_DIR = "helmfile"
 MAP_FILE = "licences.yaml"
 # Packages a licences.yaml entry can belong to. Only `core` is gated on the licence category.
 PACKAGES = {"core", "optional", "deprecated", "extra"}
+# Scopes (CI runs one job per scope; only `core` is a required check on master):
+#   core      the Core and backbone modules - common, cluster-configs, core/*, backbone/* - plus external charts
+#             with package core. Licence category is gated for package core entries only (backbone's
+#             optional/deprecated/extra charts are reported as notes).
+#   products  every other module (cms, studio, health, ...) and non-core external charts. Strict: every problem,
+#             including a Category X licence, fails this job, so it shows what each product still has to fix.
+CORE_PREFIXES = ("digit3/common", "digit3/cluster-configs", "digit3/core/", "digit3/backbone/")
+SCOPES = ("all", "core", "products")
 # Repository aliases of this repo's own charts in the helmfiles (not external charts).
 OWN_REPO_ALIAS = re.compile(r"^digit3-")
 
@@ -305,13 +313,16 @@ def check_link(policy_hosts, key, entry, fetch_ok, problems):
     return offline
 
 
-def check_category(policy, key, entry, problems, notes):
+def check_category(policy, key, entry, problems, notes, strict=False):
     declared = str(entry.get("licence") or "")
     if not declared or declared == "NOASSERTION":
         return
     licence, category = classify_expression(policy, declared)
+    # products scope is strict for `extra` charts; optional/deprecated stay notes (sanctioned, kept out of Core)
     package = entry.get("package", "core")
-    if package not in PACKAGES:
+    if strict and package == "extra":
+        package = "core"
+    if entry.get("package", "core") not in PACKAGES:
         problems.append((key, f"package '{package}' must be one of {', '.join(sorted(PACKAGES))}"))
         return
     if package != "core":
@@ -349,7 +360,18 @@ def check_versions(repo, chart, entry, problems):
                                 "(version, licence_ref, licence_url, sha) after checking the new version's licence"))
 
 
-def evaluate(repo, fetch_ok=True, only=None):
+def in_scope(key, external, scope):
+    """Which CI job reports on a key: chart paths by module, external charts by package."""
+    if scope == "all":
+        return True
+    if key in external:
+        core = external[key].get("package", "core") == "core"
+    else:
+        core = key.startswith(CORE_PREFIXES)
+    return core == (scope == "core")
+
+
+def evaluate(repo, fetch_ok=True, only=None, scope="all"):
     """Returns (problems, notes, offline, counts). `only`: set of keys to report on (None = all)."""
     policy = load_policy()
     licence_map = load_yaml(os.path.join(repo, MAP_FILE))
@@ -377,9 +399,12 @@ def evaluate(repo, fetch_ok=True, only=None):
         prefetch({url for key, entry in wanted if only is None or key in only
                   for url in as_list(entry.get("licence_url"))})
 
+    strict = scope == "products"
+
     def target(entry):
         """Core entries fail the check; problems of other packages are reported as notes."""
-        return problems if entry.get("package", "core") == "core" else soft
+        package = entry.get("package", "core")
+        return problems if package == "core" or (strict and package == "extra") else soft
 
     soft = []
     for chart, entry in sorted(third_party.items()):
@@ -387,7 +412,7 @@ def evaluate(repo, fetch_ok=True, only=None):
             continue
         offline += check_link(URL_HOSTS, chart, entry, fetch_ok, target(entry))
         check_versions(repo, chart, entry, target(entry))
-        check_category(policy, chart, entry, problems, notes)
+        check_category(policy, chart, entry, problems, notes, strict)
 
     found = external_charts(repo)
     for key, path in sorted(found.items()):
@@ -398,7 +423,7 @@ def evaluate(repo, fetch_ok=True, only=None):
             problems.append((key, f"{path} installs community chart {key}, not in {MAP_FILE} external_charts"))
             continue
         offline += check_link(URL_HOSTS, key, entry, fetch_ok, target(entry))
-        check_category(policy, key, entry, problems, notes)
+        check_category(policy, key, entry, problems, notes, strict)
     for key in sorted(set(external) - set(found)):
         if only is None:
             problems.append((key, f"{MAP_FILE} external_charts lists '{key}' but no helmfile installs it"))
@@ -407,13 +432,21 @@ def evaluate(repo, fetch_ok=True, only=None):
         entry = third_party.get(key) or external.get(key) or {}
         notes.append((key, f"[{entry.get('package', 'core')} package, not gated] {message}"))
 
-    counts = {"charts": len(charts), "first_party": len(first_party), "third_party": len(third_party),
+    if scope != "all":
+        problems = [(k, m) for k, m in problems if in_scope(k, external, scope)]
+        notes = [(k, m) for k, m in notes if in_scope(k, external, scope)]
+        charts = [c for c in charts if in_scope(c, external, scope)]
+        first_party = {c for c in first_party if in_scope(c, external, scope)}
+        third_party = {k: v for k, v in third_party.items() if in_scope(k, external, scope)}
+        found = {k: v for k, v in found.items() if in_scope(k, external, scope)}
+
+    counts = {"scope": scope, "charts": len(charts), "first_party": len(first_party), "third_party": len(third_party),
               "external": len(found)}
     return problems, notes, offline, counts
 
 
 def report_text(problems, notes, counts):
-    lines = [f"Helm licence gate: {counts['charts']} charts ({counts['first_party']} first-party, "
+    lines = [f"Helm licence gate [{counts['scope']}]: {counts['charts']} charts ({counts['first_party']} first-party, "
              f"{counts['third_party']} third-party), {counts['external']} external charts. "
              f"{len(problems)} violation(s)."]
     by_key = {}
@@ -428,7 +461,7 @@ def report_text(problems, notes, counts):
 
 
 def write_summary(path, problems, notes, counts):
-    lines = ["## Helm licence gate", "",
+    lines = [f"## Helm licence gate ({counts['scope']})", "",
              f"**{counts['charts']}** charts ({counts['first_party']} first-party, {counts['third_party']} "
              f"third-party), **{counts['external']}** external charts, **{len(problems)}** violation(s).", ""]
     if problems:
@@ -474,12 +507,23 @@ def main(argv):
     if argv[0] == "--pin":
         return run_pin(repo, argv[1:])
     if argv[0] == "--all":
-        problems, notes, _offline, counts = evaluate(repo)
+        args, scope, summary = argv[1:], "all", None
+        while args:
+            flag, value, args = args[0], (args[1] if len(args) > 1 else None), args[2:]
+            if flag == "--scope" and value in SCOPES:
+                scope = value
+            elif flag == "--summary" and value:
+                summary = value
+            else:
+                print(f"bad argument {flag} {value or ''}", file=sys.stderr)
+                return 1
+        problems, notes, _offline, counts = evaluate(repo, scope=scope)
         print(report_text(problems, notes, counts))
-        if len(argv) == 3 and argv[1] == "--summary":
-            write_summary(argv[2], problems, notes, counts)
+        if summary:
+            write_summary(summary, problems, notes, counts)
         return 2 if problems else 0
-    print("usage: check-helm-licences.py [--all [--summary <md>] | --pin <key> ...]", file=sys.stderr)
+    print("usage: check-helm-licences.py [--all [--scope all|core|products] [--summary <md>] | --pin <key> ...]",
+          file=sys.stderr)
     return 1
 
 

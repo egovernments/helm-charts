@@ -1,19 +1,18 @@
 name: Helm licence gate
 
-# DIGIT 3.0 Core ships under Apache-2.0. Every chart in charts/ and every community chart the helmfiles in
-# helmfile/ install must be listed in licences.yaml; third-party entries link a pinned licence text that must match
-# the declared licence and the deployed version. Entries in the Core package must be Category A or B of the DIGIT 3.0
-# Licences Review (.github/licence-gate/license-policy.json). Ported from egovernments/DIGIT-DevOps#5634.
+# DIGIT 3.0 Core ships under Apache-2.0. Checks that every chart is listed in licences.yaml with its licence, that
+# the licence text it links is real, pinned and matches, that it was checked for the version the chart deploys, and
+# that Core charts use only licences allowed by the DIGIT 3.0 Licences Review (.github/licence-gate/license-policy.json).
+#
+# Two jobs:
+#   Helm licence check (core)      common, cluster-configs, core/*, backbone/*  -> REQUIRED status check on master
+#   Helm licence check (products)  every other module                            -> runs, not required
+# No path filter on pull_request: a required check must report on every PR, or GitHub waits for it forever.
+# Ported from egovernments/DIGIT-DevOps#5634.
 
 on:
   pull_request:
     branches: [master]
-    paths:
-      - "charts/**"
-      - "helmfile/**"
-      - "licences.yaml"
-      - ".github/licence-gate/**"
-      - ".github/workflows/helm-licence-gate.yaml"
   push:
     branches: [master]
     paths:
@@ -28,9 +27,13 @@ permissions:
   contents: read
 
 jobs:
-  helm-licence-check:
-    name: Helm licence check
+  licence:
+    name: Helm licence check (${{ matrix.scope }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: [core, products]
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -46,12 +49,13 @@ jobs:
       - name: Check chart licences
         run: |
           set -o pipefail
-          python .github/licence-gate/check-helm-licences.py --all --summary "$GITHUB_STEP_SUMMARY" | tee helm-licence-report.txt
+          python .github/licence-gate/check-helm-licences.py --all --scope ${{ matrix.scope }} \
+            --summary "$GITHUB_STEP_SUMMARY" | tee helm-licence-report-${{ matrix.scope }}.txt
 
       - name: Upload licence report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: helm-licence-report
-          path: helm-licence-report.txt
+          name: helm-licence-report-${{ matrix.scope }}
+          path: helm-licence-report-${{ matrix.scope }}.txt
           if-no-files-found: ignore
