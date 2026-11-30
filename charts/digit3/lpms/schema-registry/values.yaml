@@ -1,0 +1,44 @@
+labels:
+  app: "schema-registry"
+  group: "lpms"
+
+ingress:
+  enabled: true
+  gateway: true
+  context: "schema"
+
+image:
+  repository: "schema-registry"
+replicas: 1
+appType: "java"
+dbEnv: true
+heap: "-Xmx1012m -Xms512m"
+
+healthChecks:
+  enabled: true
+  livenessProbePath: "/health"
+  readinessProbePath: "/health"
+
+initContainers:
+  dbMigration:
+    enabled: true
+    image:
+      repository: "schema-registry-db"
+
+resources: |
+  requests:
+    cpu: "100m"
+    memory: "768Mi"
+  limits:
+    cpu: "300m"
+    memory: "1500Mi"
+
+env: |
+  - name: JAVA_OPTS
+    value: {{ .Values.heap | quote }}
+  - name: SERVER_PORT
+    value: {{ .Values.httpPort | quote }}
+  - name: REDIS_HOST
+    value: "redis.backbone"
+  - name: REDIS_PORT
+    value: "6379"

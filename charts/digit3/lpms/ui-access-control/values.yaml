@@ -1,0 +1,42 @@
+labels:
+  app: "ui-access-control"
+  group: "lpms"
+
+ingress:
+  enabled: true
+  gateway: true
+  context: "ui-access-control"
+
+image:
+  repository: "ui-access-control"
+replicas: 1
+appType: "java"      # uses SPRING_DATASOURCE only (no DB_* contract)
+
+healthChecks:
+  enabled: true
+  livenessProbePath: "/v3/health"
+  readinessProbePath: "/v3/health"
+
+resources: |
+  requests:
+    cpu: "100m"
+    memory: "768Mi"
+  limits:
+    cpu: "300m"
+    memory: "1500Mi"
+
+env: |
+  - name: REDIS_HOST
+    value: "redis.backbone"
+  - name: REDIS_PORT
+    value: "6379"
+  - name: MDMS_HOST
+    value: "https://{{ .Values.global.domain }}"
+  - name: MDMS_CLIENT_ID
+    value: "ui-access-control"
+  - name: KEYCLOAK_HOST
+    value: "https://{{ .Values.global.domain }}"
+  - name: KEYCLOAK_AUDIENCE
+    value: "auth-server"
+  - name: KEYCLOAK_SUPER_USER_ROLES
+    value: "SUPERUSER"

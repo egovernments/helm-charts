@@ -1,0 +1,11 @@
+apiVersion: v2
+name: vc
+description: LPMS verifiable credential service (digitnxt)
+type: application
+version: 3.0.0
+# appVersion seeds the image tag; promoted per env by Kargo.
+appVersion: "dev-c1dd782-2"
+dependencies:
+  - name: common
+    version: 3.1.3
+    repository: https://helm.digit.org/digit3/common

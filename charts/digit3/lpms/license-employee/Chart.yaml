@@ -1,0 +1,11 @@
+apiVersion: v2
+name: license-employee
+description: LPMS employee UI (digitnxt)
+type: application
+version: 3.0.0
+# appVersion seeds the image tag; promoted per env by Kargo.
+appVersion: "dev-test-2aaa09a"
+dependencies:
+  - name: common
+    version: 3.1.3
+    repository: https://helm.digit.org/digit3/common

@@ -1,0 +1,54 @@
+labels:
+  app: "license-citizen"
+  group: "lpms"
+
+ingress:
+  enabled: true
+  gateway: false
+  context: "license/citizen"
+
+image:
+  repository: "license-citizen"
+replicas: 1
+appType: "node"
+httpPort: 80
+
+# tenant/realm defaults; override per env.
+tenantId: "ESMAGICO401"
+
+healthChecks:
+  enabled: true
+  livenessProbePath: "/health"
+  readinessProbePath: "/health"
+
+resources: |
+  requests:
+    cpu: "100m"
+    memory: "300Mi"
+  limits:
+    cpu: "300m"
+    memory: "800Mi"
+
+env: |
+  - name: VITE_API_BASE_URL
+    value: ""
+  - name: KEYCLOAK_URL
+    value: "https://{{ .Values.global.domain }}/keycloak"
+  - name: VITE_KEYCLOAK_URL
+    value: "https://{{ .Values.global.domain }}/keycloak"
+  - name: VITE_CERTIFICATE_PROXY_TARGET
+    value: "https://{{ .Values.global.domain }}"
+  - name: VITE_SCHEMA_REGISTRY_PROXY_TARGET
+    value: "https://{{ .Values.global.domain }}"
+  - name: VITE_CALCULATION_PROXY_TARGET
+    value: "https://{{ .Values.global.domain }}"
+  - name: VITE_TENANT_ID
+    value: {{ .Values.tenantId | quote }}
+  - name: VITE_KEYCLOAK_REALM
+    value: {{ .Values.tenantId | quote }}
+  - name: VITE_KEYCLOAK_CLIENT_ID
+    value: "citizen"
+  - name: VITE_FILESTORE_DOCUMENT_MODULE
+    value: "identity"
+  - name: VITE_PAYMENT_CALLBACK_PAUSE_MS
+    value: "7000"

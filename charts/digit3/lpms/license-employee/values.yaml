@@ -1,0 +1,48 @@
+labels:
+  app: "license-employee"
+  group: "lpms"
+
+ingress:
+  enabled: true
+  gateway: false
+  context: "license/employee"
+
+image:
+  repository: "license-employee"
+replicas: 1
+appType: "node"
+httpPort: 80
+
+# tenant/realm defaults; override per env.
+tenantId: "ESMAGICO401"
+
+healthChecks:
+  enabled: true
+  livenessProbePath: "/health"
+  readinessProbePath: "/health"
+
+resources: |
+  requests:
+    cpu: "100m"
+    memory: "300Mi"
+  limits:
+    cpu: "300m"
+    memory: "800Mi"
+
+env: |
+  - name: KEYCLOAK_DIRECT_URL
+    value: "https://{{ .Values.global.domain }}/keycloak"
+  - name: VITE_KEYCLOAK_URL
+    value: "https://{{ .Values.global.domain }}/keycloak"
+  - name: VITE_KEYCLOAK_DIRECT_URL
+    value: "https://{{ .Values.global.domain }}/keycloak"
+  - name: VITE_TENANT_ID
+    value: {{ .Values.tenantId | quote }}
+  - name: VITE_KEYCLOAK_REALM
+    value: {{ .Values.tenantId | quote }}
+  - name: VITE_KEYCLOAK_CLIENT_ID
+    value: "employee"
+  - name: VITE_FILESTORE_DOCUMENT_MODULE
+    value: "identity"
+  - name: VITE_ACCESS_ACTION_MASTER
+    value: "ui-actions"

@@ -1,0 +1,42 @@
+labels:
+  app: "license-validator"
+  group: "lpms"
+
+ingress:
+  enabled: true
+  gateway: false
+  context: "license/validator"
+
+image:
+  repository: "license-validator"
+replicas: 1
+appType: "node"
+httpPort: 80
+
+# tenant default; override per env.
+tenantId: "ESMAGICO"
+
+healthChecks:
+  enabled: true
+  livenessProbePath: "/health"
+  readinessProbePath: "/health"
+
+resources: |
+  requests:
+    cpu: "100m"
+    memory: "300Mi"
+  limits:
+    cpu: "300m"
+    memory: "800Mi"
+
+env: |
+  - name: VITE_API_BASE_URL
+    value: ""
+  - name: VITE_TENANT_ID
+    value: {{ .Values.tenantId | quote }}
+  - name: VITE_ACCOUNTS_API_BASE_URL
+    value: "/accounts"
+  - name: VITE_MDMS_API_BASE_URL
+    value: "/mdms-v2"
+  - name: VITE_LOCALIZATION_BASE_URL
+    value: "/localization/v3"
