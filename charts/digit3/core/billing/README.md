@@ -127,7 +127,6 @@ These are injected from `cluster-configs` resources and must exist in the target
 | `BILLING_IDGEN_HOST` | `egov-service-host` / `idgen` |
 | `BILLING_APPORTION_HOST` | `egov-service-host` / `apportion` |
 | `BILLING_FILESTORE_HOST` | `egov-service-host` / `filestore` |
-| `ACCOUNTS_HOST` | `egov-service-host` / `account` |
 | `MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT` | `egov-config` / `otel-tracing-export-otlp-endpoint` |
 | `DB_URL` / `FLYWAY_LOCATIONS` | `egov-config` (init container) |
 | `FLYWAY_USER` / `FLYWAY_PASSWORD` | secret `db` (init container) |

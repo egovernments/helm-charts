@@ -53,6 +53,9 @@ initContainers:
           value: public
         - name: FLYWAY_DEFAULT_SCHEMA
           value: public
+        # migrate.sh applies the PostGIS migration only when true (must match the service, below)
+        - name: GEO_SEARCH_ENABLED
+          value: {{ index .Values "geo-search-enabled" | quote }}
 
 # ── Container ─────────────────────────────────────────────────────────────────
 image:
@@ -114,6 +117,15 @@ otel-metrics-enabled: "true"
 otel-sampler-arg: "1.0"
 prometheus-port: "9090"
 
+# ── Geo search (PostGIS) ──────────────────────────────────────────────────────
+# DIGIT 3.0 Core is Apache-2.0 and PostGIS is GPL-2.0-or-later, so geo search is OFF in Core: boundary
+# then never writes the PostGIS geom column, and boundary-db (init container) skips the PostGIS
+# migration. One value drives both, so they always match. Code search, create and update are
+# unaffected; a latitude/longitude search returns 400 "Geo search is not enabled".
+# Turn it on only with the optional PostGIS profile (a PostGIS-capable database, e.g. the
+# backbone postgresql chart with type: postgis) - see README "Optional: geo search with PostGIS".
+geo-search-enabled: "false"
+
 # ── Container env ─────────────────────────────────────────────────────────────
 env: |
   # ── Service ──────────────────────────────────────────────────────────────
@@ -126,6 +138,9 @@ env: |
     value: {{ index .Values "boundary-basepath" | quote }}
   - name: CACHE_TYPE
     value: {{ index .Values "cache-type" | quote }}
+  # PostGIS geo search (off in Core; see geo-search-enabled)
+  - name: GEO_SEARCH_ENABLED
+    value: {{ index .Values "geo-search-enabled" | quote }}
 
   # ── Filestore ────────────────────────────────────────────────────────────
   - name: FILESTORE_BASEPATH

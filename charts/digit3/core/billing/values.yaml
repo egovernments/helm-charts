@@ -162,12 +162,6 @@ env: |
     value: {{ index .Values "filestore-upload-path" | quote }}
   - name: BILLING_FILESTORE_DOWNLOAD_PATH
     value: {{ index .Values "filestore-download-path" | quote }}
-  # egov-service-host has no account key (nothing else calls account by host)
-  - name: ACCOUNTS_HOST
-    valueFrom:
-      configMapKeyRef:
-        name: egov-service-host
-        key: account
   # a filestore/account outage must not fail bill generation; PDF backfilled later
   - name: BILLING_PDF_FAIL_ON_ERROR
     value: {{ index .Values "pdf-fail-on-error" | quote }}
