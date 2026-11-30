@@ -84,13 +84,13 @@ beneficiary-idgen:
 
 | Key | Env var | Default |
 |---|---|---|
-| `redis-host` | `SPRING_REDIS_HOST` | `redis.backbone` |
+| `redis-host` | `SPRING_REDIS_HOST` | `valkey.backbone` (Valkey, replaces Redis) |
 | `redis-port` | `SPRING_REDIS_PORT` | `6379` |
 | `cache-type` | `SPRING_CACHE_TYPE` | `redis` |
 | `cache-redis-ttl` | `SPRING_CACHE_REDIS_TIME_TO_LIVE` | `86400` |
 | `cache-autoexpiry` | `SPRING_CACHE_AUTOEXPIRY` | `true` |
 | `redis-ttl-in-days` | `REDIS_TTL_IN_DAYS` | `1` |
-| `redisson-redis-host` | `REDISSON_REDIS_HOST` | `redis.backbone` |
+| `redisson-redis-host` | `REDISSON_REDIS_HOST` | `valkey.backbone` |
 | `redisson-redis-port` | `REDISSON_REDIS_PORT` | `6379` |
 | `redisson-redis-timeout` | `REDISSON_REDIS_TIMEOUT` | `10000` |
 | `redisson-redis-connection-pool-size` | `REDISSON_REDIS_CONNECTION_POOL_SIZE` | `20` |
