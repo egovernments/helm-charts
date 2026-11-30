@@ -226,6 +226,16 @@ third_party:
     licence_ref: common/2.31.4
     licence_url: https://github.com/bitnami/charts/blob/common/2.31.4/LICENSE.md
     licence_sha256: e455871ddb1a8b185a03bc65094a4fc917238174e101b3ed07079255ea988415
+  digit3/backbone/metabase:
+    component: Metabase (LPMS certificate dashboards)
+    package: optional
+    tag_source: appVersion
+    tag: v0.58.22
+    licence: AGPL-3.0
+    licence_ref: v0.58.22
+    licence_url: https://github.com/metabase/metabase/blob/v0.58.22/LICENSE.txt
+    licence_sha256: da3c9b0046ee968890e5f973e69a09c6e8fe7911a9bae3cb17d5109b5c7d8d75
+    note: AGPL-3.0 (Category X); unmodified upstream image, run as an optional analytics component outside the Apache-2.0 Core release.
   digit3/backbone/minio:
     component: MinIO
     package: deprecated
@@ -336,6 +346,15 @@ third_party:
     licence_url: https://github.com/hashicorp/vault/blob/v1.18.1/LICENSE
     licence_sha256: d1eb050545c16480e773ab0c289c26b6560749cf6984ba6c2b95d17cbef4d4fe
     note: Replaced by openbao.
+  digit3/backbone/walt:
+    component: walt.id issuer-api (verifiable credential issuance for LPMS vc)
+    package: optional
+    tag_source: appVersion
+    tag: 0.23.0
+    licence: Apache-2.0
+    licence_ref: v0.23.0
+    licence_url: https://github.com/walt-id/waltid-identity/blob/v0.23.0/LICENSE
+    licence_sha256: c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
   digit3/common:
     component: git-sync (init container of the DIGIT common library chart)
     tag_source: initContainers.gitSync.image.tag
