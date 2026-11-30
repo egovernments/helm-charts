@@ -33,7 +33,7 @@ cluster-configs:
         otp: "http://otp.digit3-core:8080/"
         registry: "http://registry.digit3-core:8080/"
         template-config: "http://template-config.digit3-core:8080/"
-        vault: "http://vault.digit3-core:8200/"
+        vault: "http://openbao.openbao:8200/"
 
   secrets:
     db:

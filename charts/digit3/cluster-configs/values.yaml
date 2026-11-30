@@ -58,9 +58,10 @@ cluster-configs:
         otel-enabled: "false"
         otel-exporter-otlp-endpoint: "open-telemetry-opentelemetry-collector.monitoring:4318"
         otel-tracing-export-otlp-endpoint: "http://open-telemetry-opentelemetry-collector.monitoring:4318/v1/traces"
-        # Redis (backbone), overridable per environment
-        redis-address: "redis.backbone:6379"
-        redis-host: "redis.backbone"
+        # Valkey (backbone, BSD-3-Clause; replaces Redis, same RESP protocol), overridable per environment.
+        # Key names stay redis-* so service charts need no change.
+        redis-address: "valkey.backbone:6379"
+        redis-host: "valkey.backbone"
         redis-port: "6379"
         # Email (SMTP) + SMS provider host/url (credentials stay in secrets), overridable per environment
         smtp-host: "smtp.gmail.com"
@@ -96,14 +97,15 @@ cluster-configs:
         template-config: http://template-config.egov:8080/
         url-shortener: http://url-shortener.egov:8080/
         workflow: http://workflow.egov:8080/
-        vault: http://vault.vault:8200/
+        # OpenBao (MPL-2.0; replaces Vault, same HTTP API). Key name kept so services need no change.
+        vault: http://openbao.openbao:8200/
 
   # ── Secrets ───────────────────────────────────────────────────────────────
   secrets:
     db:                          # username, password, flyway-username, flyway-password
       name: db
       namespace: [ egov ]
-    minio:                       # accesskey, secretkey
+    minio:                       # accesskey, secretkey: filestore's S3 keys (SeaweedFS reads the same Secret; name kept)
       name: minio
       namespace: [ egov ]
     kc-admin:                    # username, password
@@ -112,7 +114,7 @@ cluster-configs:
     kc-db:                       # username, password
       name: kc-db
       namespace: [ keycloak ]
-    vault-approle:               # role-id, secret-id
+    vault-approle:               # role-id, secret-id: OpenBao AppRole (name kept)
       name: vault-approle
       namespace: [ egov ]
     hmac-secret:                 # hmac-secret
