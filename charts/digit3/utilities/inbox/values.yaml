@@ -16,7 +16,7 @@ image:
   repository: "inbox"
 replicas: 1
 appType: "java"            # common injects the datasource, Kafka brokers, pool and timezone env
-tracing-enabled: true
+tracing-enabled: false     # enable per-env only where otel-exporter-otlp-endpoint has a scheme
 heap: "-Xmx256m -Xms256m"
 
 # ── App config (overridable per env) ──────────────────────────────────────────
