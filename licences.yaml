@@ -347,13 +347,13 @@ third_party:
     note: The chart itself is DIGIT's; this entry covers the third-party image it can add.
   digit3/core/keycloak:
     component: Keycloak (egovio/keycloak build)
-    tag_source: image.tag
-    tag: keycloak-spi-custom-build-aardhya-78019f9
+    tag_source: appVersion
+    tag: v3.0.3-beta-d410adc
     licence: Apache-2.0
     licence_ref: 25.0.1
     licence_url: https://github.com/keycloak/keycloak/blob/25.0.1/LICENSE.txt
     licence_sha256: cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
-    note: 'eGov build of Keycloak 25.0.1. Handover row 7: rebuild without the MariaDB/MySQL drivers (LGPL/GPL), then update tag here.'
+    note: "eGov build of Keycloak 25.0.1. The chart deploys egovio/keycloak:<appVersion> (common chart, prod mode); values.yaml image.tag is only used with global.mode dev. KNOWN ISSUE (handover row 7): this image still bundles MySQL Connector/J 8.3.0 (GPL-2.0) and MariaDB Connector/J 3.3.3 (LGPL-2.1); the licence here covers Keycloak itself, the gate does not scan bundled jars. Replace the tag with the digit3 #1290 image."
   digit3/core/kong:
     component: Kong Gateway (egovio/kong build)
     tag_source: image.tag
