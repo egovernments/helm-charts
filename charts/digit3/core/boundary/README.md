@@ -58,6 +58,7 @@ Shared infrastructure endpoints (database, Kafka, Redis, OpenTelemetry) are **no
 |---|---|---|---|
 | `boundary-basepath` | `BOUNDARY_BASEPATH` | Self base URL | `http://boundary:8080/` |
 | `cache-type` | `CACHE_TYPE` | Cache backend (`inmemory` or `redis`) | `inmemory` |
+| `geo-search-enabled` | `GEO_SEARCH_ENABLED` (service **and** boundary-db init container) | PostGIS geo search. Off in Core (PostGIS is GPL-2.0-or-later); see below | `false` |
 
 ### Filestore
 
@@ -127,6 +128,31 @@ Shared infrastructure endpoints (database, Kafka, Redis, OpenTelemetry) are **no
 | `otel-sampler-arg` | `OTEL_TRACES_SAMPLER_ARG` | `1.0` |
 | `prometheus-port` | `PROMETHEUS_PORT` | `9090` |
 | `tracing-export-enabled` | `MANAGEMENT_TRACING_EXPORT_ENABLED` | `false` |
+
+## Optional: geo search with PostGIS
+
+DIGIT 3.0 Core is Apache-2.0 and runs on plain PostgreSQL, so geo search is off by default. With it off,
+boundary never writes the PostGIS `geom` column and boundary-db skips the PostGIS migration. Code search,
+create and update work unchanged. A latitude/longitude search returns `400 BAD_REQUEST`
+"Geo search is not enabled".
+
+Environments that need geo search opt in to PostGIS (GPL-2.0-or-later, an optional package outside Core):
+
+1. Use a PostGIS-capable database, e.g. backbone `postgresql` with `type: postgis`.
+2. In the environment file:
+   ```yaml
+   boundary:
+     geo-search-enabled: "true"      # same value reaches the service and boundary-db
+     # schema-per-tenant deployments also:
+     extraEnv:
+       app: |
+         - name: DIGIT_TENANTMIGRATION_FLYWAYLOCATIONS
+           value: "classpath:db/migration,classpath:db/postgis"
+   ```
+3. Roll out boundary and boundary-db together.
+
+Rows written while geo search was off have no `geom` until they are updated through the API. Needs boundary
+images built from digit3 #1286 (older images ignore the flag and always apply the PostGIS migration).
 
 ## Sourced from the platform (not set in this chart)
 
