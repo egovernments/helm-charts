@@ -1,0 +1,15 @@
+apiVersion: v2
+name: pdf-v3
+description: PDF generation service (v3, Playwright) for DIGIT 3.0
+type: application
+
+version: 3.0.0
+
+# No master build exists yet; newest published tag is a dev build. Update appVersion
+# to the master tag once the image is built from master.
+appVersion: "dev-0abe325-8"
+
+dependencies:
+  - name: common
+    version: 3.1.2
+    repository: https://helm.digit.org/digit3/common
