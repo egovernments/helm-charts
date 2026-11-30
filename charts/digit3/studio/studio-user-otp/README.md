@@ -30,7 +30,7 @@ Every parameter below is overridable. Values resolve from lowest to highest prio
 # environments/<env>.yaml  -- overrides win over the chart defaults
 studio-user-otp:
   otp-host: "http://otp-java.egov:8080/otp"
-  redis-host: "redis.backbone"
+  redis-host: "valkey.backbone"
 ```
 
 Shared infrastructure (database, Kafka, timezone, OpenTelemetry) is injected by `common` for
@@ -60,7 +60,7 @@ Shared infrastructure (database, Kafka, timezone, OpenTelemetry) is injected by 
 
 | Key | Env var | Default |
 |---|---|---|
-| `redis-host` | `SPRING_DATA_REDIS_HOST` | `redis.backbone` |
+| `redis-host` | `SPRING_DATA_REDIS_HOST` | `valkey.backbone` (Valkey, replaces Redis) |
 | `redis-port` | `SPRING_DATA_REDIS_PORT` | `6379` |
 
 ### External services

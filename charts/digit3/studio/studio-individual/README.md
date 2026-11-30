@@ -29,7 +29,7 @@ Every parameter below is overridable. Values resolve from lowest to highest prio
 ```yaml
 # environments/<env>.yaml
 studio-individual:
-  redis-host: "redis.backbone"
+  redis-host: "valkey.backbone"
   notification-sms-enabled: "true"
 ```
 
@@ -62,7 +62,7 @@ the **`studio`** schema, so `SPRING_DATASOURCE_URL` is overridden (via `extraEnv
 
 | Key | Env var | Default |
 |---|---|---|
-| `redis-host` | `SPRING_REDIS_HOST` | `redis.backbone` |
+| `redis-host` | `SPRING_REDIS_HOST` | `valkey.backbone` (Valkey, replaces Redis) |
 | `redis-port` | `SPRING_REDIS_PORT` | `6379` |
 | `cache-ttl` | `SPRING_CACHE_REDIS_TIME-TO-LIVE` | `60` |
 
