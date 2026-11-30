@@ -1,4 +1,13 @@
 releases:
+  - date: "2026-11-30"
+    ref: "PR-191"
+    title: "feat(cluster-configs): default Redis/Vault hosts to Valkey/OpenBao (Apache-2.0)"
+    author: "SriPadma8997-egov"
+    release_type: "minor"
+    charts:
+      - name: "cluster-configs"
+        from: "3.1.1"
+        to: "3.2.0"
   - date: "2026-10-29"
     ref: "PR-104"
     title: "cluster-configs: shared config key updates + README"
