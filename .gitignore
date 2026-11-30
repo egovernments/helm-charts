@@ -7,3 +7,7 @@ index.yaml
 .recall/
 .DS_Store
 Chart.lock
+
+# Python bytecode
+__pycache__/
+*.pyc
