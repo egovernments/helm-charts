@@ -14,6 +14,12 @@ spec:
   resources:
     requests:
         storage: {{ .Values.persistence.dataDirSize | quote }}
+  {{- if .Values.persistence.storageClassName }}
   storageClassName: {{ .Values.persistence.storageClassName | quote }}
+  {{- else if or .Values.persistence.aws .Values.persistence.azure .Values.persistence.gce .Values.persistence.openstack .Values.persistence.iscsi .Values.persistence.csi }}
+  # bind to the static PersistentVolume below, not to a dynamically provisioned one
+  storageClassName: ""
+  volumeName: "filestore-data-egov-filestore"
+  {{- end }}
 {{- end }}
 {{- end }}

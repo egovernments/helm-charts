@@ -2,7 +2,9 @@
 {{- $baseValues := .Values | deepCopy -}}
 {{- $values := dict "Values" (mustMergeOverwrite $baseValues $envOverrides) -}}
 {{- with mustMergeOverwrite . $values -}}
-{{- if .Values.persistence.enabled }}
+{{- $p := .Values.persistence -}}
+{{- /* Static PV only for a pre-created disk; otherwise the PVC is provisioned dynamically. */ -}}
+{{- if and $p.enabled (not $p.existingClaim) (or $p.aws $p.azure $p.gce $p.openstack $p.iscsi $p.csi) }}
 {{- $idx := 0 -}}
 apiVersion: v1
 kind: PersistentVolume
@@ -11,8 +13,10 @@ metadata:
   labels:
     app: {{ template "common.name" $ }}
 {{- if $.Values.persistence.aws }}
-    failure-domain.beta.kubernetes.io/zone: {{ index $.Values "persistence" "aws" $idx "zone" }}
     topology.kubernetes.io/zone: {{ index $.Values "persistence" "aws" $idx "zone" }}
+{{- end }}
+{{- if $.Values.persistence.gce }}
+    topology.kubernetes.io/zone: {{ index $.Values "persistence" "gce" $idx "zone" }}
 {{- end }}
 spec:
  capacity:
@@ -35,6 +39,17 @@ spec:
     diskURI: {{ index $.Values "persistence" "azure" $idx "diskUri" }}
     kind: Managed
     fsType: ext4
+{{- end }}
+{{- if $.Values.persistence.gce }}
+ gcePersistentDisk:
+    pdName: {{ index $.Values "persistence" "gce" $idx "pdName" }}
+    fsType: ext4
+{{- end }}
+{{- with $.Values.persistence.csi }}
+ csi:
+    driver: {{ required "persistence.csi.driver is required" .driver }}
+    volumeHandle: {{ required "persistence.csi.volumeHandle is required" .volumeHandle }}
+    fsType: {{ .fsType | default "ext4" }}
 {{- end }}
 {{- if $.Values.persistence.openstack }}
  cinder:
