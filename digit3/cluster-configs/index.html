@@ -185,13 +185,22 @@
         fetch('./index.yaml').then(r=>{ if(!r.ok) throw new Error(); return r.text(); }),
         fetch('./changelog.yaml').then(r=>{ if(!r.ok) throw new Error(); return r.text(); })
       ]);
-      const charts=idx.status==='fulfilled'?parseIndex(idx.value):[];
-      const releases=cl.status==='fulfilled'?parseChangelog(cl.value):[];
-      document.getElementById('charts-section').innerHTML=renderCharts(module,charts);
-      document.getElementById('changelog-section').innerHTML=renderChangelog(releases);
-      document.getElementById('st-charts').textContent=charts.length;
-      document.getElementById('st-releases').textContent=releases.length;
-      document.getElementById('st-latest').textContent=releases.length?(releases[0].date||'N/A'):'N/A';
+      // Parse each file independently: a failure in one must not blank the other.
+      let charts=[], chartsOk=true, releases=[], releasesOk=true;
+      try { charts=idx.status==='fulfilled'?parseIndex(idx.value):[]; }
+      catch(e){ chartsOk=false; console.error('index.yaml parse failed:', e); }
+      try { releases=cl.status==='fulfilled'?parseChangelog(cl.value):[]; }
+      catch(e){ releasesOk=false; console.error('changelog.yaml parse failed:', e); }
+
+      document.getElementById('charts-section').innerHTML = chartsOk
+        ? renderCharts(module,charts)
+        : `<div class="empty">Could not read <a href="./index.yaml">index.yaml</a>. The file may be malformed.</div>`;
+      document.getElementById('changelog-section').innerHTML = releasesOk
+        ? renderChangelog(releases)
+        : `<div class="empty">Could not read <a href="./changelog.yaml">changelog.yaml</a>. The file may be malformed.</div>`;
+      document.getElementById('st-charts').textContent=chartsOk?charts.length:'-';
+      document.getElementById('st-releases').textContent=releasesOk?releases.length:'-';
+      document.getElementById('st-latest').textContent=releasesOk&&releases.length?(releases[0].date||'N/A'):'N/A';
     }
     main();
 

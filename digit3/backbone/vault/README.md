@@ -1,5 +1,7 @@
 # vault
 
+> **Deprecated.** HashiCorp Vault is BUSL-1.1, which cannot be part of the Apache-2.0 DIGIT 3.0 release. Use [`openbao`](../openbao/README.md) instead. This chart is kept only for environments that still run Vault; it gets no new features and is not covered by the Helm licence gate's Core set.
+
 Official HashiCorp Vault Chart. Vendored from HashiCorp vault-helm for the DIGIT backbone; runs an in-cluster Vault server for secrets management, with DIGIT services calling the HTTP API (approle) directly.
 
 | | |
