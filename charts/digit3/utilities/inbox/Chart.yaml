@@ -2,14 +2,11 @@ apiVersion: v2
 name: inbox
 description: Inbox (unified task list) for DIGIT 3.0 - Postgres-backed item store
 type: application
-
-version: 3.0.0
-
+version: 3.0.1
 # 3.0-compatible build (Postgres item store). Source: DIGIT-Analytics, branch
 # feature/inbox-postgres-store. No -db image: the store table is created by the
 # consuming module, not a flyway init here.
 appVersion: "feature-inbox-postgres-store-ccc8c7d"
-
 dependencies:
   - name: common
     version: 3.1.2
