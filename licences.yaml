@@ -74,6 +74,15 @@ first_party:
 - digit3/studio/studio-pdf-helper-service
 - digit3/studio/studio-service-request
 - digit3/studio/studio-user-otp
+- digit3/lpms/calculator
+- digit3/lpms/license-admin
+- digit3/lpms/license-certificate
+- digit3/lpms/license-citizen
+- digit3/lpms/license-employee
+- digit3/lpms/license-validator
+- digit3/lpms/schema-registry
+- digit3/lpms/ui-access-control
+- digit3/lpms/vc
 - digit3/utilities/inbox
 - digit3/utilities/pdf-v3
 third_party:

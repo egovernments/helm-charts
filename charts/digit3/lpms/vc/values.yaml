@@ -1,0 +1,57 @@
+labels:
+  app: "vc"
+  group: "lpms"
+
+ingress:
+  enabled: true
+  gateway: true
+  context: "credential"
+
+image:
+  repository: "vc"
+replicas: 1
+appType: "java"      # uses SPRING_DATASOURCE only (no DB_* contract)
+heap: "-Xmx1012m -Xms512m"
+
+# cross-namespace deps (walt in backbone, vault in its own ns); override per env.
+waltIssuerUrl: "http://walt:7002/"
+vaultTransitServer: "http://vault:8200/v1/transit"
+
+healthChecks:
+  enabled: true
+  livenessProbePath: "/health"
+  readinessProbePath: "/health"
+
+initContainers:
+  dbMigration:
+    enabled: true
+    image:
+      repository: "vc-db"
+
+resources: |
+  requests:
+    cpu: "100m"
+    memory: "768Mi"
+  limits:
+    cpu: "300m"
+    memory: "1500Mi"
+
+env: |
+  - name: JAVA_OPTS
+    value: {{ .Values.heap | quote }}
+  - name: WALTID_ISSUER_URL
+    value: {{ .Values.waltIssuerUrl | quote }}
+  - name: VAULT_TRANSIT_SERVER
+    value: {{ .Values.vaultTransitServer | quote }}
+  - name: VAULT_AUTH_ROLE_ID
+    valueFrom:
+      secretKeyRef:
+        name: vault-approle
+        key: role-id
+  - name: VAULT_AUTH_SECRET_ID
+    valueFrom:
+      secretKeyRef:
+        name: vault-approle
+        key: secret-id
+  - name: LOCALIZATION_SERVICE_URL
+    value: "http://localization.egov:8080"
