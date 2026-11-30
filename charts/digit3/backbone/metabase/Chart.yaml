@@ -1,0 +1,11 @@
+apiVersion: v2
+name: metabase
+description: Metabase analytics (LPMS certificate dashboards); own Postgres app DB
+type: application
+# digit3 convention seed; not the upstream version (see appVersion/annotations).
+version: 3.0.0
+appVersion: "v0.58.22"
+sources:
+  - https://github.com/metabase/metabase
+annotations:
+  digit.org/upstream-image: metabase/metabase

@@ -1,0 +1,23 @@
+namespace: ""          # defaults to the release namespace
+replicas: 1
+httpPort: 7002
+
+image:
+  repository: waltid/issuer-api
+  tag: "0.23.0"
+  pullPolicy: IfNotPresent
+
+# otel java agent, copied into an emptyDir by an init container
+tracing:
+  enabled: true
+  agentImage: ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-java:latest
+  otlpEndpoint: http://open-telemetry-opentelemetry-collector.monitoring.svc.cluster.local:4317
+  jaegerAgentHost: jaeger.monitoring
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 384Mi
+  limits:
+    cpu: 300m
+    memory: 768Mi
