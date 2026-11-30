@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "seaweedfs.fullname" . }}
+  namespace: {{ include "seaweedfs.namespace" . }}
+  labels:
+    {{- include "seaweedfs.labels" . | nindent 4 }}
+spec:
+  selector:
+    {{- include "seaweedfs.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: s3
+      port: {{ .Values.s3.port }}
+      targetPort: s3

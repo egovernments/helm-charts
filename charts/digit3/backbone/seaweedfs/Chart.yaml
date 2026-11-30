@@ -1,0 +1,22 @@
+apiVersion: v2
+name: seaweedfs
+description: >-
+  SeaweedFS (Apache-2.0) S3 gateway for DIGIT: replaces MinIO (AGPL-3.0) as filestore's object store.
+  One pod runs master + volume + filer + S3; filestore talks S3 to it, so only its endpoint changes.
+type: application
+keywords:
+  - seaweedfs
+  - s3
+  - storage
+  - object-storage
+# Chart version follows this repo's digit3 convention; set by the release workflow.
+version: 3.0.0
+# appVersion tracks the SeaweedFS image release.
+appVersion: "4.51"
+home: https://github.com/seaweedfs/seaweedfs
+sources:
+  - https://github.com/seaweedfs/seaweedfs
+annotations:
+  digit.org/licence: Apache-2.0
+  digit.org/replaces: "digit3/backbone/minio (MinIO, AGPL-3.0)"
+  digit.org/source: "egovernments/DIGIT-DevOps PR #5634 charts/digit3/seaweedfs + existing Secret, bucket provisioning, probes, S3 ingress"

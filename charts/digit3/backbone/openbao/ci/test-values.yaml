@@ -1,0 +1,6 @@
+# Values CI renders this chart with (normally from the environment file).
+autoUnseal:
+  secretName: openbao-unseal
+ingress:
+  enabled: true
+  host: openbao.example.org

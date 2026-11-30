@@ -1,0 +1,19 @@
+# Valkey for DIGIT. Same shape as the Redis it replaces: standalone, no auth, server defaults
+# (noeviction, RDB save rules, no AOF, no maxmemory), no persistent volume.
+# Services and Kong's token-revocation plugin reach it at valkey.backbone:6379
+# (egov-config redis-host / redis-address in cluster-configs).
+#
+# Start on an EMPTY data directory: Valkey 8.0/8.1 exit on data written by Redis 7.4+
+# ("Can't handle RDB format version 12"). This chart keeps no volume, so a new pod is always empty.
+namespace: backbone
+
+# Common Labels
+labels:
+  app: "valkey"
+
+# Container Configs (tag = the chart appVersion; set image.tag only with global.mode: dev)
+image:
+  repository: "valkey/valkey"
+  pullPolicy: IfNotPresent
+replicas: "1"
+httpPort: 6379
