@@ -6,7 +6,7 @@ name: vault
 # Chart version follows this repo's digit3 convention (seed 3.0.0), not the
 # upstream vault-helm version. Upstream chart: 0.29.1. appVersion tracks the
 # Vault release delivered.
-version: 3.0.1
+version: 4.0.0
 # DIGIT 3.0 ships under Apache-2.0: HashiCorp Vault is BUSL-1.1, so use digit3/backbone/openbao instead.
 deprecated: true
 appVersion: 1.18.1
