@@ -65,7 +65,7 @@ cdc-debezium-server-name: "digit"
 cdc-debezium-offset-storage-file: "/tmp/cdc-offsets.dat"
 
 # Vault transit signing. The token is read from a secret (see vault-token-* below), never set here.
-cdc-vault-base-url: "http://vault.vault:8200"
+cdc-vault-base-url: "http://openbao.openbao:8200"   # OpenBao (replaces Vault, same API)
 cdc-vault-transit-mount: "transit"
 cdc-vault-key-type: "ecdsa-p256"
 vault-token-secret: "cdc-audit"

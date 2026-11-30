@@ -64,7 +64,7 @@ heap: "-Xmx256m -Xms256m"
 tracing-export-enabled: "false"
 tracing-enabled: true
 
-# ── Storage (S3 / MinIO); creds from the `minio` secret ───────────────────────
+# ── Storage (S3: AWS S3 or in-cluster SeaweedFS); creds from the `minio` secret ─
 s3-bucket: "digit-filestore-bucket"
 s3-region: "ap-south-1"
 s3-endpoint: "s3.ap-south-1.amazonaws.com"
@@ -145,7 +145,7 @@ env: |
   - name: MIGRATION_SCHEMA_TABLE
     value: {{ .Values.initContainers.dbMigration.schemaTable | quote }}
 
-  # ── Storage (S3 / MinIO) ─────────────────────────────────────────────────
+  # ── Storage (S3: AWS S3 or SeaweedFS) ───────────────────────────────────
   - name: MINIO_USE_SSL
     value: {{ index .Values "minio-use-ssl" | quote }}
   - name: S3_BUCKET

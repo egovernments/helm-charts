@@ -229,7 +229,7 @@ router a host match outranks path length), with `strip_path: false`.
 | `gatewaySync.kongAdminUrl` | Kong Admin API | `http://kong-kong-admin.egov.svc.cluster.local:8001` |
 | `gatewaySync.keycloakBaseUrl` | Keycloak base URL (injected into auth plugins) | `http://keycloak.keycloak.svc.cluster.local:8080/keycloak` |
 | `gatewaySync.clientId` | keycloak-rbac client id | `auth-server` |
-| `gatewaySync.redis.host` / `.port` | token-revocation Redis | `redis.backbone.svc.cluster.local` / `6379` |
+| `gatewaySync.redis.host` / `.port` | token-revocation store (Valkey) | `valkey.backbone.svc.cluster.local` / `6379` |
 | `gatewaySync.namespaces` | Namespaces discovered for annotated Services (empty = cluster-wide) | `[egov]` |
 | `gatewaySync.annotationPrefix` | Annotation key prefix | `gateway` |
 | `gatewaySync.tag` | Ownership tag (reconciler scope) | `gateway-sync` |

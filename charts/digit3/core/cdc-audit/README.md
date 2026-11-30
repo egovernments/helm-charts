@@ -30,7 +30,7 @@ Every parameter below is overridable. Values resolve from lowest to highest prio
 cdc-audit:
   cdc-source: "KAFKA"
   cdc-debezium-slot-name: "cdc_audit_slot_uat"
-  cdc-vault-base-url: "http://vault.vault:8200"
+  cdc-vault-base-url: "http://openbao.openbao:8200"
 ```
 
 This is a Spring Boot (java) app: `appType: java`, so the common chart injects the shared Spring env block. The audit **storage** database is `SPRING_DATASOURCE_*` from common (the platform DB). The app's own Flyway is off (`SPRING_FLYWAY_ENABLED=false` from common); the `cdc-audit-db` init container owns the migration. CDC source, Debezium, Vault and storage settings are set in this chart and overridable per environment.
@@ -71,7 +71,7 @@ The verify API has no public gateway route (`ingress.enabled: false`): auditors 
 
 | Key | Env var | Description | Default |
 |---|---|---|---|
-| `cdc-vault-base-url` | `CDC_VAULT_BASE_URL` | Vault address | `http://vault.vault:8200` |
+| `cdc-vault-base-url` | `CDC_VAULT_BASE_URL` | OpenBao (Vault API) address | `http://openbao.openbao:8200` |
 | `cdc-vault-transit-mount` | `CDC_VAULT_TRANSIT_MOUNT` | Transit secrets-engine mount | `transit` |
 | `cdc-vault-key-type` | `CDC_VAULT_KEY_TYPE` | Signing key type | `ecdsa-p256` |
 | `vault-token-secret` | - | Secret holding the Vault token (`CDC_VAULT_TOKEN`) | `cdc-audit` |
