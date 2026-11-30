@@ -1,0 +1,25 @@
+apiVersion: v2
+name: openbao
+description: >-
+  OpenBao (MPL-2.0) for DIGIT: replaces HashiCorp Vault (BUSL-1.1) so the DIGIT 3.0 backbone has no
+  BUSL component. Single node, integrated Raft storage, Shamir or cloud-KMS seal. OpenBao keeps the
+  Vault HTTP API (transit, AppRole), so DIGIT services keep their VAULT_* settings.
+type: application
+keywords:
+  - openbao
+  - vault
+  - secrets
+  - transit
+  - encryption
+# Chart version follows this repo's digit3 convention; set by the release workflow.
+version: 3.0.0
+# appVersion tracks the OpenBao server image release.
+appVersion: "2.7.2"
+home: https://openbao.org
+sources:
+  - https://github.com/openbao/openbao
+annotations:
+  # Licence of the deployed component (see /licences.yaml and the Helm licence gate).
+  digit.org/licence: MPL-2.0
+  digit.org/replaces: "digit3/backbone/vault (HashiCorp Vault, BUSL-1.1)"
+  digit.org/source: "egovernments/DIGIT-DevOps PR #5634 charts/digit3/openbao + seal, auto-unseal, ingress, service account"

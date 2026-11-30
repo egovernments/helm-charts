@@ -1,0 +1,9 @@
+# Values CI renders this chart with (normally from the environment file).
+auth:
+  existingSecret: minio
+provisioning:
+  buckets:
+    - name: digit-filestore
+apiIngress:
+  enabled: true
+  host: s3.example.org

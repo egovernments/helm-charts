@@ -1,0 +1,26 @@
+apiVersion: v2
+name: valkey
+description: >-
+  Valkey (BSD-3-Clause), the Linux Foundation fork of Redis 7.2.4, for DIGIT: replaces
+  digit3/backbone/redis so the backbone has no RSAL/SSPL/AGPL Redis. Speaks RESP, so services keep
+  their REDIS_* settings and client libraries. Standalone, no auth, no persistent volume.
+type: application
+keywords:
+  - valkey
+  - redis
+  - cache
+# Chart version follows this repo's digit3 convention; set by the release workflow.
+version: 3.0.0
+# appVersion = the valkey/valkey image tag (digit3/common builds the image from it).
+appVersion: "8.1.11"
+home: https://valkey.io
+sources:
+  - https://github.com/valkey-io/valkey
+annotations:
+  digit.org/licence: BSD-3-Clause
+  digit.org/replaces: "digit3/backbone/redis (Redis)"
+  digit.org/source: "egovernments/DIGIT-DevOps PR #5634 charts/digit3/valkey"
+dependencies:
+  - name: common
+    version: 3.1.2
+    repository: https://helm.digit.org/digit3/common
