@@ -39,10 +39,13 @@ securityContext:
 serviceAccount:
   create: true
   name: ""                  # default: the fullname
-  # e.g. azure.workload.identity/client-id for an Azure Key Vault seal
+  # Cloud identity for the KMS seal:
+  #   AWS:   eks.amazonaws.com/role-arn: arn:aws:iam::<account>:role/<role>   (IRSA)
+  #   Azure: azure.workload.identity/client-id: <client id>                   (+ podLabels below)
+  #   GCP:   iam.gke.io/gcp-service-account: <gsa>@<project>.iam.gserviceaccount.com
   annotations: {}
 
-podLabels: {}               # e.g. azure.workload.identity/use: "true"
+podLabels: {}               # Azure Workload Identity: azure.workload.identity/use: "true"
 podAnnotations: {}
 nodeSelector: {}
 tolerations: []
@@ -51,14 +54,31 @@ affinity: {}
 ui: true
 
 # Seal stanza (HCL), added to the server config as-is. Empty = Shamir (unseal keys; see autoUnseal).
-# Production: a cloud KMS seal, so the server unseals itself and no key sits in the cluster, e.g.
-#   seal: |
-#     seal "azurekeyvault" {
-#       tenant_id  = "<tenant>"
-#       vault_name = "<key vault>"
-#       key_name   = "<key>"
-#     }
-# (awskms, gcpckms and transit seals work the same way; give the pod the cloud identity.)
+# Production: the cloud's KMS, so the server unseals itself and no key sits in the cluster. Pick the
+# one for your cloud and give the pod that cloud's workload identity (serviceAccount.annotations /
+# podLabels below; README "Clouds"):
+#   AWS (EKS, IRSA or Pod Identity):
+#     seal: |
+#       seal "awskms" {
+#         region     = "<region>"
+#         kms_key_id = "<key id or alias/...>"
+#       }
+#   Azure (AKS, Workload Identity):
+#     seal: |
+#       seal "azurekeyvault" {
+#         tenant_id  = "<tenant>"
+#         vault_name = "<key vault>"
+#         key_name   = "<key>"
+#       }
+#   GCP (GKE, Workload Identity):
+#     seal: |
+#       seal "gcpckms" {
+#         project    = "<project>"
+#         region     = "<location>"
+#         key_ring   = "<key ring>"
+#         crypto_key = "<key>"
+#       }
+#   Any cloud / on-prem: seal "transit" (another OpenBao), or Shamir + manual unseal.
 seal: ""
 
 # More server configuration (HCL), added to the config as-is (telemetry, log level, ...).

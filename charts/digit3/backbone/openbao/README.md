@@ -33,6 +33,19 @@ Then enable transit + AppRole and create the `digit-services` role (the one-clic
 this; see `helmfile/digit3-one-click/scripts/openbao-bootstrap.sh`). Inside the pod the CLI is `bao`
 (`BAO_ADDR` is set).
 
+## Clouds
+
+The chart is the same on every cloud; only values change.
+
+| | AWS (EKS) | Azure (AKS) | GCP (GKE) | On-prem / any |
+|---|---|---|---|---|
+| `persistence.storageClass` | `""` (default class) or e.g. `gp3` | `""` or e.g. `managed-csi` | `""` or e.g. `standard-rwo` | `""` |
+| `seal` | `seal "awskms" {region, kms_key_id}` | `seal "azurekeyvault" {tenant_id, vault_name, key_name}` | `seal "gcpckms" {project, region, key_ring, crypto_key}` | `seal "transit"` or Shamir |
+| identity | `serviceAccount.annotations`: `eks.amazonaws.com/role-arn` (KMS Encrypt/Decrypt/DescribeKey) | `serviceAccount.annotations`: `azure.workload.identity/client-id` + `podLabels`: `azure.workload.identity/use: "true"` (Key Vault Crypto User) | `serviceAccount.annotations`: `iam.gke.io/gcp-service-account` (Cloud KMS CryptoKey Encrypter/Decrypter) | - |
+| `ingress.className` | `nginx` (or `alb`) | `nginx` | `nginx` (or `gce`) | `nginx` |
+
+Full examples are in `values.yaml` next to `seal`.
+
 ## Switching from the vault chart
 
 Moving existing transit keys from Vault is out of scope of this chart. A new OpenBao has new keys, so

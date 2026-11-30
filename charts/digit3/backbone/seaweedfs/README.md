@@ -37,6 +37,14 @@ filestore then uses `s3-endpoint: "seaweedfs.backbone:8333"`, `s3-use-ssl: "fals
 putObject, getObject, statObject, removeObject, presigned GET/PUT (filestore). Checked against this
 chart's rendered config with SeaweedFS 4.51: all of them work, other buckets and wrong keys are refused.
 
+## Clouds
+
+Same chart on every cloud, and it is what makes filestore cloud-neutral: filestore always talks S3 to
+`seaweedfs.backbone:8333`. Only `persistence.storageClass` differs (`""` = the cluster's default class:
+`gp3`/`gp2` on EKS, `managed-csi` on AKS, `standard-rwo` on GKE, any CSI class on-prem). To use the
+cloud's own object store instead (AWS S3, GCS), point filestore at it and skip this chart (see the
+filestore README); Azure Blob has no S3 API, so Azure keeps SeaweedFS.
+
 ## Switching from the minio chart
 
 Copying existing MinIO objects is out of scope of this chart (use `mc mirror` or `rclone` between the

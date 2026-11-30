@@ -20,6 +20,11 @@ GET/SET/SETEX/EXPIRE/SCAN, sets, streams, PUBLISH/SUBSCRIBE. No Redis 7.4+ comma
 Stack modules, so Valkey 8.1 is a drop-in replacement (callers: account, boundary, localization,
 mdms-v2, individual, notification, Kong token revocation).
 
+## Clouds
+
+No cloud-specific settings: no volume, no cloud identity, no load balancer. The same values work on
+AWS, Azure, GCP and on-prem.
+
 ## Switching from the redis chart
 
 - Valkey starts empty (this chart has no volume). Valkey 8.0/8.1 refuse RDB files written by
