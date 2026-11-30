@@ -9,6 +9,18 @@ mapped to its licence, so a chart change cannot quietly bring a GPL/AGPL/BUSL/SS
 | `license-policy.json` | **licence-review owner only** | Categories A/B/X of the DIGIT 3.0 Licences Review, and licence-owner exceptions. Copied unchanged from DIGIT-DevOps #5634; keep both copies in sync |
 | `check-helm-licences.py` | DevOps | the check (ported from DIGIT-DevOps #5634 for this repo's layout) |
 
+## Two jobs
+
+| Job | Charts | On master |
+|---|---|---|
+| `Helm licence check (core)` | `digit3/common`, `digit3/cluster-configs`, `digit3/core/*`, `digit3/backbone/*`, external charts with `package: core` | **required** status check (blocks merge) |
+| `Helm licence check (products)` | every other module (cms, studio, health, hcm, crest, analytics, security, utilities, ...), other external charts | runs on every PR, not required |
+
+In the products job every problem counts, including a Category X licence of an `extra` chart, so it shows what each
+product still has to fix before it can join the Apache-2.0 release. `optional` and `deprecated` stay notes.
+
+Local: `python3 .github/licence-gate/check-helm-licences.py --all --scope core` (or `products`, or `all`).
+
 ## Packages
 
 | `package` | Meaning | Gated? |
