@@ -29,9 +29,15 @@ resources: |
     cpu: "300m"
     memory: "800Mi"
 
+# ── App config (overridable per env) ──────────────────────────────────────────
+api-base-url: ""
+keycloak-client-id: "citizen"
+filestore-document-module: "identity"
+payment-callback-pause-ms: "7000"
+
 env: |
   - name: VITE_API_BASE_URL
-    value: ""
+    value: {{ index .Values "api-base-url" | quote }}
   - name: KEYCLOAK_URL
     value: "https://{{ .Values.global.domain }}/keycloak"
   - name: VITE_KEYCLOAK_URL
@@ -47,8 +53,8 @@ env: |
   - name: VITE_KEYCLOAK_REALM
     value: {{ .Values.tenantId | quote }}
   - name: VITE_KEYCLOAK_CLIENT_ID
-    value: "citizen"
+    value: {{ index .Values "keycloak-client-id" | quote }}
   - name: VITE_FILESTORE_DOCUMENT_MODULE
-    value: "identity"
+    value: {{ index .Values "filestore-document-module" | quote }}
   - name: VITE_PAYMENT_CALLBACK_PAUSE_MS
-    value: "7000"
+    value: {{ index .Values "payment-callback-pause-ms" | quote }}

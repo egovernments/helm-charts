@@ -28,20 +28,27 @@ resources: |
     cpu: "300m"
     memory: "800Mi"
 
+# ── App config (overridable per env) ──────────────────────────────────────────
+api-base-url: ""
+master-tenant-keycloak-client-id: "auth-server"
+keycloak-client-id: "admin"
+filestore-document-module: "identity"
+boundary-filestore-document-module: "boundary"
+
 env: |
   - name: VITE_API_BASE_URL
-    value: ""
+    value: {{ index .Values "api-base-url" | quote }}
   - name: VITE_APP_BASE_URL
     value: "https://{{ .Values.global.domain }}"
   - name: VITE_MASTER_TENANT_ID
     value: {{ .Values.masterTenantId | quote }}
   - name: VITE_MASTER_TENANT_KEYCLOAK_CLIENT_ID
-    value: "auth-server"
+    value: {{ index .Values "master-tenant-keycloak-client-id" | quote }}
   - name: VITE_KEYCLOAK_URL
     value: "https://{{ .Values.global.domain }}/keycloak"
   - name: VITE_KEYCLOAK_CLIENT_ID
-    value: "admin"
+    value: {{ index .Values "keycloak-client-id" | quote }}
   - name: VITE_FILESTORE_DOCUMENT_MODULE
-    value: "identity"
+    value: {{ index .Values "filestore-document-module" | quote }}
   - name: VITE_BOUNDARY_FILESTORE_DOCUMENT_MODULE
-    value: "boundary"
+    value: {{ index .Values "boundary-filestore-document-module" | quote }}

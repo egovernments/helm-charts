@@ -29,14 +29,20 @@ resources: |
     cpu: "300m"
     memory: "800Mi"
 
+# ── App config (overridable per env) ──────────────────────────────────────────
+api-base-url: ""
+accounts-api-base-url: "/accounts"
+mdms-api-base-url: "/mdms-v2"
+localization-base-url: "/localization/v3"
+
 env: |
   - name: VITE_API_BASE_URL
-    value: ""
+    value: {{ index .Values "api-base-url" | quote }}
   - name: VITE_TENANT_ID
     value: {{ .Values.tenantId | quote }}
   - name: VITE_ACCOUNTS_API_BASE_URL
-    value: "/accounts"
+    value: {{ index .Values "accounts-api-base-url" | quote }}
   - name: VITE_MDMS_API_BASE_URL
-    value: "/mdms-v2"
+    value: {{ index .Values "mdms-api-base-url" | quote }}
   - name: VITE_LOCALIZATION_BASE_URL
-    value: "/localization/v3"
+    value: {{ index .Values "localization-base-url" | quote }}
