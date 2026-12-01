@@ -14,7 +14,7 @@ appType: "node"
 httpPort: 80
 
 # tenant/realm defaults; override per env.
-tenantId: "ESMAGICO401"
+tenantId: ""   # tenant is env-specific; set in the env file (lpms-lts.yaml)
 
 healthChecks:
   enabled: true
@@ -29,6 +29,11 @@ resources: |
     cpu: "300m"
     memory: "800Mi"
 
+# ── App config (overridable per env) ──────────────────────────────────────────
+keycloak-client-id: "employee"
+filestore-document-module: "identity"
+access-action-master: "ui-actions"
+
 env: |
   - name: KEYCLOAK_DIRECT_URL
     value: "https://{{ .Values.global.domain }}/keycloak"
@@ -41,8 +46,8 @@ env: |
   - name: VITE_KEYCLOAK_REALM
     value: {{ .Values.tenantId | quote }}
   - name: VITE_KEYCLOAK_CLIENT_ID
-    value: "employee"
+    value: {{ index .Values "keycloak-client-id" | quote }}
   - name: VITE_FILESTORE_DOCUMENT_MODULE
-    value: "identity"
+    value: {{ index .Values "filestore-document-module" | quote }}
   - name: VITE_ACCESS_ACTION_MASTER
-    value: "ui-actions"
+    value: {{ index .Values "access-action-master" | quote }}
