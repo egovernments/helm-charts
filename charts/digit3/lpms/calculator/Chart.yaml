@@ -2,7 +2,7 @@ apiVersion: v2
 name: calculator
 description: LPMS fee calculation service (digitnxt)
 type: application
-version: 3.0.1
+version: 3.0.2
 # appVersion seeds the image tag; promoted per env by Kargo.
 appVersion: "dev-012afac-15"
 dependencies:
