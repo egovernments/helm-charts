@@ -84,7 +84,7 @@ first_party:
 - digit3/lpms/ui-access-control
 - digit3/lpms/vc
 - digit3/utilities/inbox
-- digit3/utilities/pdf-v3
+- digit3/lpms/pdf-v3
 third_party:
   digit3/analytics/clickhouse:
     component: ClickHouse server/keeper 25.7.8.71
