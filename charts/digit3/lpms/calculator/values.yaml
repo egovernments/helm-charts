@@ -21,6 +21,7 @@ healthChecks:
 
 initContainers:
   dbMigration:
+    schemaTable: "calculator_schema"
     enabled: true
     image:
       repository: "calculator-db"
