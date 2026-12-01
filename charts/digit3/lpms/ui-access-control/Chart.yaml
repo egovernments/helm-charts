@@ -2,7 +2,7 @@ apiVersion: v2
 name: ui-access-control
 description: LPMS UI access control service (digitnxt)
 type: application
-version: 3.0.0
+version: 3.0.1
 # appVersion seeds the image tag; promoted per env by Kargo.
 appVersion: "dev-test-0202fa8-2"
 dependencies:
