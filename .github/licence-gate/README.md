@@ -26,7 +26,7 @@ Local: `python3 .github/licence-gate/check-helm-licences.py --all --scope core` 
 | `package` | Meaning | Gated? |
 |---|---|---|
 | `core` (default) | part of the DIGIT 3.0 Core release: common, cluster-configs, core/*, and the Core backbone (cert-manager, ingress-nginx, kafka-kraft, postgresql, valkey, seaweedfs, openbao), plus the monitoring layer | yes: Category A or B, or a licence-owner exception |
-| `optional` | opt-in package outside Core (Grafana/Loki observability; PostGIS) | reported |
+| `optional` | opt-in package outside Core (Grafana/Loki observability, Argo CD, PostGIS) | reported |
 | `deprecated` | replaced in Core, kept for older environments (vault, redis, minio) | reported |
 | `extra` | other products and tools in this repo | reported |
 
