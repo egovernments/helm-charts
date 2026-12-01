@@ -79,10 +79,11 @@ provisioning:
     limits:
       memory: 128Mi
 
-# Console at <host><path> (nginx ingress, path rewrite). Enabled by default on
-# global.domain; override host or set enabled:false per environment.
+# Console at <host><path> (nginx ingress, path rewrite). Off by default so the chart
+# renders without a domain; enable per environment and it serves on global.domain
+# (or set host). apiIngress + redirect below are likewise env-overridable.
 ingress:
-  enabled: true
+  enabled: false
   className: nginx
   host: ""                  # default: global.domain
   proxyBodySize: "8m"
