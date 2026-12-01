@@ -10,9 +10,11 @@ image:
   tag: "RELEASE.2024-12-18T13-15-44Z"
   pullPolicy: IfNotPresent
 
-# 1 = standalone (one server, one drive). >1 = distributed (minio-{0..N-1} over the
-# headless Service; use 4+ for erasure coding).
-replicas: 1
+# Number of MinIO server pods (one drive each). 1 = standalone; >1 = distributed
+# (minio-{0..N-1} over the headless Service, erasure-coded). Default 3; override per
+# environment (e.g. 1 for a dev standalone, 4+ for more erasure parity). Changing this
+# on a live cluster reshapes the erasure set, so treat it as a data migration.
+replicas: 3
 mountPath: /export
 certsPath: /etc/minio/certs/
 
@@ -77,7 +79,9 @@ provisioning:
     limits:
       memory: 128Mi
 
-# Console at <host><path> (nginx ingress, path rewrite)
+# Console at <host><path> (nginx ingress, path rewrite). Off by default so the chart
+# renders without a domain; enable per environment and it serves on global.domain
+# (or set host). apiIngress + redirect below are likewise env-overridable.
 ingress:
   enabled: false
   className: nginx
