@@ -12,10 +12,10 @@ labels:
 
 ingress:
   enabled: false              # Kafka consumer; no API to expose
-  context: "common-persist"   # app hardcodes server.servlet.context-path=/common-persist; probes use it
+  context: "persister"        # served at /persister (SERVER_SERVLET_CONTEXT_PATH below); probes use it
 
 image:
-  repository: "egov-persister"
+  repository: "persister"
 replicas: 1
 appType: "java"
 
@@ -90,7 +90,7 @@ persist-yml-path: ""
 bulk-enabled: "false"
 batch-topics: ""              # comma-separated topics consumed in batches when bulk-enabled
 
-kafka-consumer-group-id: "egov-infra-persist"
+kafka-consumer-group-id: "persister"
 kafka-producer-acks: "all"
 kafka-producer-idempotence: "true"
 dead-letter-max-retries: "5"
@@ -110,6 +110,7 @@ cpu_limits: "500m"
 memory_limits: "1Gi"
 
 env: |
+  # env name is the app's property egov.persist.yml.repo.path (fixed in the jar)
   - name: EGOV_PERSIST_YML_REPO_PATH
     value: {{ required "persister: set persist-yml-path in the environment file" (index .Values "persist-yml-path") | quote }}
   - name: PERSISTER_BULK_ENABLED
@@ -126,6 +127,8 @@ env: |
     value: {{ index .Values "dead-letter-max-retries" | quote }}
   - name: PERSISTER_DB_HEALTH_CHECK_INTERVAL_MS
     value: {{ index .Values "db-health-check-interval-ms" | quote }}
+  - name: SERVER_SERVLET_CONTEXT_PATH
+    value: {{ printf "/%s" .Values.ingress.context | quote }}
   - name: SERVER_PORT
     value: {{ .Values.httpPort | quote }}
   - name: JAVA_OPTS

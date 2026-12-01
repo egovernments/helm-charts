@@ -2,7 +2,7 @@
 
 Generic Kafka-to-PostgreSQL persister for HCM. It consumes the topics named in its persister
 YAML configs (for example `save-product-topic` in `product-persister.yml`) and writes each
-record to the database. Ported from the 2.x `egov-persister` chart (DIGIT-DevOps, `unified-dev`);
+record to the database. Ported from the 2.x persister chart (DIGIT-DevOps, `unified-dev`);
 DIGIT 3.0 Core no longer ships a persister, so HCM 3.0 runs its own.
 
 | | |
@@ -10,8 +10,8 @@ DIGIT 3.0 Core no longer ships a persister, so HCM 3.0 runs its own.
 | **Project / Module** | `digit3` / `hcm` |
 | **Chart type** | application |
 | **Depends on** | `common` (library chart) |
-| **Backend image** | `egov-persister` (no `-db` image: the persister owns no tables) |
-| **Context path** | `/common-persist` (hardcoded in the jar; `ingress.context` kept in sync for the probes) |
+| **Backend image** | `persister` (no `-db` image: the persister owns no tables) |
+| **Context path** | `/persister` (`ingress.context`, passed to the app as `SERVER_SERVLET_CONTEXT_PATH`; the probes use it) |
 
 ## Install
 
@@ -64,13 +64,14 @@ pod after a config change.
 
 | Key | Env var | Default |
 |---|---|---|
-| `persist-yml-path` | `EGOV_PERSIST_YML_REPO_PATH` | **required** |
+| `persist-yml-path` | `EGOV_PERSIST_YML_REPO_PATH` (the app's property name, fixed in the jar) | **required** |
 | `configSync.enabled` / `repo` / `ref` / `link` | git-sync init container | `false` / - / - / `configs` |
 | `configSync.sshSecret` | SSH key Secret | `git-creds` |
 | `configSync.image` | git-sync image | `registry.k8s.io/git-sync/git-sync:v4.4.0` |
 | `bulk-enabled` | `PERSISTER_BULK_ENABLED` | `false` |
 | `batch-topics` | `PERSISTER_BATCH_TOPICS` | `""` |
-| `kafka-consumer-group-id` | `SPRING_KAFKA_CONSUMER_GROUP_ID` | `egov-infra-persist` |
+| `kafka-consumer-group-id` | `SPRING_KAFKA_CONSUMER_GROUP_ID` | `persister` |
+| `ingress.context` | `SERVER_SERVLET_CONTEXT_PATH` (`/<context>`) | `persister` |
 | `kafka-producer-acks` | `SPRING_KAFKA_PRODUCER_ACKS` | `all` |
 | `kafka-producer-idempotence` | `SPRING_KAFKA_PRODUCER_PROPERTIES_ENABLE_IDEMPOTENCE` | `true` |
 | `dead-letter-max-retries` | `PERSISTER_DEAD_LETTER_MAX_RETRIES` | `5` |
@@ -81,9 +82,10 @@ pod after a config change.
 | `memory_requests` / `memory_limits` | resources | `512Mi` / `1Gi` |
 | datasource, Kafka bootstrap | from `egov-config` / `db` | (shared) |
 
-## Differences from the 2.x `egov-persister` chart
+## Differences from the 2.x persister chart
 
-- Chart and release name `persister` (image is still `egov-persister`).
+- Chart, release, image (`egovio/persister`) and context path (`/persister`, was `/common-persist`) are all
+  named `persister`; the Kafka consumer group is `persister` (was `egov-infra-persist`).
 - The 2.x config list (`egovernments/configs`) and the 2.x HCM batch topics are no longer
   defaults; set both per environment.
 - `JAEGER_SAMPLER_PARAM` dropped: tracing is OpenTelemetry via `common` (`tracing-enabled`).
