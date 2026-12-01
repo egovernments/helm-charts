@@ -1,0 +1,78 @@
+name: appVersion policy
+
+# Enforces the release image-tag policy (docs/release-sop.md §1): a chart published here is a
+# PRODUCTION release, so its Chart.yaml appVersion must be a release tag or a master-<commit>
+# build - never a dev-*/feature/snapshot/latest tag. Dev images are a deploy-time override
+# (global.mode: dev + image.tag), not a chart publish.
+#
+# Wire 'appversion-policy' as a REQUIRED status check on master to block non-compliant tags.
+
+on:
+  pull_request:
+    paths:
+      - 'charts/**'
+
+permissions:
+  contents: read
+
+jobs:
+  appversion-policy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate appVersion of changed charts
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+
+          # Allowed production tags:
+          #   master-<commit>[-<n>]         e.g. master-b66f90b, master-b66f90b-2
+          #   <release>/<semver>            e.g. v1.2.0, 1.2.0, 0.23.0, v0.58.22, v1.2.0-rc1
+          MASTER_RE='^master-[0-9a-f]{7,40}(-[0-9]+)?$'
+          SEMVER_RE='^v?[0-9]+\.[0-9]+\.[0-9]+([.+_-][0-9A-Za-z.+_-]+)?$'
+
+          # map changed files -> chart directories (same rule as chart-ci / chart-image-check)
+          : > /tmp/targets.txt
+          git diff --name-only --diff-filter=ACMR "$BASE" "$HEAD" -- charts \
+            | awk -F/ '$1=="charts" && NF>=3 {print $2"/"$3"/"$4}' | sort -u \
+            | while IFS=/ read -r p m s; do
+                [[ -n "$p" && -n "$m" ]] || continue
+                if [[ -f "charts/$p/$m/Chart.yaml" ]]; then echo "charts/$p/$m"
+                elif [[ -n "$s" && -f "charts/$p/$m/$s/Chart.yaml" ]]; then echo "charts/$p/$m/$s"; fi
+              done | sort -u > /tmp/targets.txt
+
+          if [[ ! -s /tmp/targets.txt ]]; then
+            echo "No chart changes - nothing to check."; exit 0
+          fi
+
+          rc=0
+          while read -r dir; do
+            cy="$dir/Chart.yaml"
+            ctype=$(grep -E '^type:' "$cy" | head -1 | sed -E 's/^type:[[:space:]]*"?([^"]*)"?.*/\1/')
+            av=$(grep -E '^appVersion:' "$cy" | head -1 | sed -E 's/^appVersion:[[:space:]]*"?([^"#]*)"?.*/\1/' | xargs || true)
+
+            # library charts and charts without an appVersion have no image to pin - skip.
+            if [[ "$ctype" == "library" || -z "$av" ]]; then
+              echo "skip  $dir (type=${ctype:-application}, appVersion='${av:-<none>}')"
+              continue
+            fi
+
+            if [[ "$av" =~ $MASTER_RE || "$av" =~ $SEMVER_RE ]]; then
+              echo "ok    $dir appVersion='$av'"
+            else
+              echo "::error file=$cy::$dir: appVersion '$av' is not a production tag. Use a release tag or master-<commit> (not a dev-*/feature/snapshot tag). Dev images are a deploy-time override (global.mode: dev + image.tag), not a release. See docs/release-sop.md section 1."
+              rc=1
+            fi
+          done < /tmp/targets.txt
+
+          if [[ "$rc" -ne 0 ]]; then
+            echo "appVersion policy check failed - see annotations above."
+            exit 1
+          fi
+          echo "All changed charts pin a production appVersion."

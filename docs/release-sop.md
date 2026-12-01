@@ -3,25 +3,34 @@
 How to publish a chart to `helm.digit.org`. Prescriptive and short; the "why" is in
 [packaging-and-releasing.md](packaging-and-releasing.md).
 
+> **Releasing a chart is always a PRODUCTION action.** There is no "dev release." Dev and
+> testing images are **never** packaged into a chart - a dev environment runs them with a
+> deploy-time override, not by publishing a chart (see §1).
+
 ---
 
 ## 1. Image tag policy (read first)
 
-A chart pins the image it ships through **`appVersion`** in `Chart.yaml` (prod mode uses it
-for both the service and its init/db-migration image). The tag you pin decides whether the
-publish is a dev build or a production release.
+A chart pins the image it ships through **`appVersion`** in `Chart.yaml`. In the default
+`global.mode: prod`, that `appVersion` is the image that runs (service **and** its init /
+db-migration image).
 
-| Release kind | `appVersion` (image tag) | Use for |
-|---|---|---|
-| Dev / testing | `dev-<commit>` | iterating on a chart, or a service not yet cut for release |
-| **Production** | **`<release-tag>` (preferred, e.g. `v1.2.0`)** or **`master-<commit>`** | shipping to QA / UAT / prod |
+**Rule:** `appVersion` must be a production tag:
 
-> **Production rule:** a chart published for a real environment **must** pin a
-> `<release-tag>` (preferred) or a `master-<commit>` image. **Never a `dev-*` tag.**
-> Dev tags are mutable, built off feature branches, and not release-certified; a production
-> chart must reference an immutable image built from `master` or a release tag.
+- a **`<release-tag>`** (preferred) - e.g. `v1.2.0`, or the upstream version for a wrapped
+  image (`0.23.0`, `v0.58.22`), **or**
+- **`master-<commit>`** - a build from `master`.
 
-Pick the tag before you open the PR, and set it in `Chart.yaml` `appVersion`.
+**Never** a `dev-*`, feature-branch, `snapshot`, or `latest` tag.
+
+**Running a dev build is a deploy-time concern, not a release.** In a dev environment, set
+`global.mode: dev` and override `image.tag` in that environment's values file; the chart you
+deploy still carries a production `appVersion`, you just run a different image on top. So you
+never publish a chart to test a dev build.
+
+> **Enforced by CI:** the **`appversion-policy`** check fails any PR whose changed chart pins a
+> non-production `appVersion` (anything that isn't `master-<commit>` or a release/semver tag).
+> A `dev-*` tag will be rejected - fix `appVersion` before the PR can merge.
 
 ---
 
@@ -43,9 +52,9 @@ Pick the tag before you open the PR, and set it in `Chart.yaml` `appVersion`.
 - [ ] `git checkout master && git pull` - start from the latest master.
 - [ ] `git checkout -b <type>/<short-name>` - a fresh branch.
 - [ ] Changes are limited to **one** `charts/<project>/<module>/...` module.
-- [ ] `Chart.yaml` `appVersion` follows the [image tag policy](#1-image-tag-policy-read-first)
-      - a `<release-tag>` or `master-<commit>` for production; never a `dev-*` tag.
-- [ ] For a **new chart**: `version` is the seed, `appVersion` is set per the policy, and
+- [ ] `Chart.yaml` `appVersion` is a **production** tag per [§1](#1-image-tag-policy-read-first)
+      (`<release-tag>` or `master-<commit>`; never `dev-*`). The `appversion-policy` check enforces this.
+- [ ] For a **new chart**: `version` is the seed, `appVersion` follows the policy, and
       `dependencies[].version` points at a **published** `common` version.
 - [ ] No vendored `charts/` dir or `Chart.lock` committed.
 - [ ] A `README.md` documenting the chart's values is present (rendered on the registry site).
@@ -65,26 +74,28 @@ Pick the tag before you open the PR, and set it in `Chart.yaml` `appVersion`.
 
    *(A chart's first publish seeds its version from `Chart.yaml`, but still tick one - the gate
    requires it and it is recorded in the changelog.)*
-4. **Confirm the `require-label` check is green** (see [§7](#7-if-require-label-stays-red) if red).
+4. **Confirm the checks are green** - `require-label` **and** `appversion-policy`
+   (see [§7](#7-if-a-check-stays-red) if red).
 5. **Merge.** CI versions, packages, publishes, updates the changelog/site, and tags the run.
 6. **Verify** ([§6](#6-verify)).
 
 ---
 
-## 5. Production release flow (end to end)
+## 5. Shipping a service to an environment (end to end)
 
-For shipping a service to a real environment, not just publishing a chart:
+Releasing the chart is only half of it - here is build to running pod:
 
-1. **Build the image from `master`** (or cut a release tag). The resulting tag is
-   `master-<commit>` or your `<release-tag>`.
-2. **Set `appVersion`** in the chart to that tag ([policy](#1-image-tag-policy-read-first)).
-3. **Release the chart** via [§4](#4-release-steps) - usually a `patch` (image bump) or
-   `minor`/`major` per the change.
-4. **Pin it in the environment.** In the deploy repo's env file, set the service's
-   `chart-version` to the just-published version. In `global.mode: prod` the chart's
-   `appVersion` image is used; in `dev` an `image.tag` override wins, so a prod env must not
-   override `image.tag` with a `dev-*` tag.
-5. **Sync + verify** the running pods use the `master`/release image, not a dev build.
+1. **Build the image from `master`** (or cut a release tag) → the tag is `master-<commit>` or
+   your `<release-tag>`.
+2. **Set `appVersion`** to that tag and **release the chart** ([§4](#4-release-steps)).
+3. **Pin it in the environment.** In the deploy repo's env file, set the service's
+   `chart-version` to the just-published version.
+4. **Prod vs dev at deploy time:**
+   - **Production:** `global.mode: prod` (default) → the chart's `appVersion` image runs. Do **not**
+     set an `image.tag` override.
+   - **Dev/testing:** `global.mode: dev` + `image.tag: <dev-xxxxx>` in that env's values → runs the
+     dev image on top of the same (production-`appVersion`) chart. No separate chart publish.
+5. **Sync + verify** the running pods use the intended image.
 
 ---
 
@@ -101,16 +112,17 @@ curl -sI https://helm.digit.org/<project>/<module>/<svc>/<svc>-<ver>.tgz  # HTTP
 - [ ] The `.tgz` returns HTTP 200.
 - [ ] Chart + changelog entry appear on `https://helm.digit.org/<project>/<module>/`.
 - [ ] The traceability tag `"<project>/<module>/PR-<number>"` exists.
-- [ ] (Production) the published chart's `appVersion` is a `<release-tag>` / `master-<commit>`.
+- [ ] The published `appVersion` is a `<release-tag>` / `master-<commit>` (never `dev-*`).
 
 ---
 
-## 7. If `require-label` stays red
+## 7. If a check stays red
 
-- No version bump ticked -> tick exactly one.
-- More than one module or project changed -> split into separate PRs.
-- Form lists charts you did not touch ("added") -> your branch is off a stale `master`:
-  `git fetch origin master && git rebase origin/master && git push --force-with-lease`.
+- **`require-label`** - no version bump ticked → tick exactly one. More than one module/project
+  changed → split into separate PRs. Form lists charts you did not touch ("added") → your branch
+  is off a stale `master`: `git fetch origin master && git rebase origin/master && git push --force-with-lease`.
+- **`appversion-policy`** - a changed chart's `appVersion` is a non-production tag (e.g. `dev-*`).
+  Set it to a `<release-tag>` or `master-<commit>` ([§1](#1-image-tag-policy-read-first)).
 
 More in [troubleshooting.md](troubleshooting.md).
 
