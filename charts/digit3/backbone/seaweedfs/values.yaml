@@ -1,0 +1,82 @@
+# SeaweedFS (Apache-2.0) S3 gateway. Replaces digit3/backbone/minio (AGPL-3.0).
+#
+# filestore: s3-endpoint "seaweedfs.backbone:8333" (s3-use-ssl "false"), credentials from the
+# same `minio` Secret it already reads (accesskey/secretkey) - see auth below.
+
+# Namespace of every object (default: the release namespace)
+namespace: ""
+# Object names: seaweedfs, seaweedfs-s3 - independent of the release name
+fullnameOverride: seaweedfs
+
+image:
+  repository: chrislusf/seaweedfs
+  # empty = the chart appVersion
+  tag: ""
+  pullPolicy: IfNotPresent
+
+s3:
+  port: 8333
+
+# Server tuning: volume file size and number of volumes (0 = derive from free disk space).
+volumeSizeLimitMB: 1024
+volumeMax: 0
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 256Mi
+  limits:
+    memory: 1Gi
+
+persistence:
+  size: 20Gi
+  storageClass: ""          # "" = the cluster's default StorageClass
+  accessMode: ReadWriteOnce
+
+securityContext: {}
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+probes:
+  enabled: true
+
+# S3 credentials: ONE identity, rendered into the S3 config at pod start from a Secret, so no key
+# is ever in values. Share filestore's Secret: existingSecret: minio (keys accesskey/secretkey).
+# Empty existingSecret = this chart creates Secret <fullname>-auth from accessKey/secretKey below.
+auth:
+  existingSecret: ""
+  existingSecretKeys:
+    accessKey: accesskey
+    secretKey: secretkey
+  accessKey: digit
+  secretKey: "CHANGEME"
+  # What the identity may do. scope: buckets = only on the provisioning.buckets below
+  # (Read/Write/List/Tagging); admin = everything, including creating buckets.
+  scope: buckets
+
+# Buckets created once SeaweedFS is up, by a small sidecar that talks to the master on 127.0.0.1,
+# retries until it answers, then idles. Not a Helm hook: an install never fails on it.
+provisioning:
+  buckets: []
+  #  - name: digit-filestore
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+
+# S3 API on its own host (no path rewrite, so presigned URLs stay valid)
+apiIngress:
+  enabled: false
+  className: nginx
+  host: ""                  # e.g. s3.<domain>
+  clusterIssuer: letsencrypt-prod
+  tls:
+    enabled: true
+    secretName: seaweedfs-s3-tls
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "0"
+    nginx.ingress.kubernetes.io/proxy-request-buffering: "off"

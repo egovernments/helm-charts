@@ -245,6 +245,91 @@ healthChecks:
 actuator base-path to `/` (see 3c), `/health` is the actuator health endpoint - do **not** put the
 context or `/actuator` into the value yourself, or the path double-prefixes.
 
+### 3g. Extension points - init containers, sidecars, volumes
+
+`common` exposes a fixed set of keys for adding containers and storage to a service **without
+touching its templates**. Every one of them is a **`tpl`-rendered string**, so write a `|` block (a
+map here fails to render with `expected map, got &{}`), and you can reference `.Values`/env inside it.
+
+| Key | What it adds | Rendered into |
+|---|---|---|
+| `initContainers.extraInitContainers` | extra init container(s), run before the app **and** before `db-migration` | `spec.initContainers` |
+| `initContainers.dbMigration.extraEnv` | env appended to the `db-migration` init container, without redefining its whole `env` | the db-migration container `env` |
+| `initContainers.gitSync.enabled` (+ `repo`, `branch`, `env`) | the built-in `git-sync` init container and a shared `workdir` volume mounted at `/work-dir` | `spec.initContainers` + a volume/mount |
+| `extraContainers` | sidecar container(s) alongside the app | `spec.containers` |
+| `extraVolumes` | pod volumes | `spec.volumes` |
+| `extraVolumeMounts` | mounts of those volumes into the **app** container | the app container `volumeMounts` |
+
+> **Gotcha:** `extraInitContainers` is read at **`initContainers.extraInitContainers`** (nested), not
+> at the top level. A top-level `extraInitContainers:` is ignored by the template.
+
+> **No `extraInitVolumeMounts` key.** `extraVolumeMounts` mounts into the **app** container only.
+> `extraInitContainers` is a full container spec, so an extra init container mounts a volume by
+> declaring its **own `volumeMounts:` inline** (the volume itself still comes from `extraVolumes`).
+> The built-in `db-migration` and `git-sync` init containers have fixed mounts and no extra-mount key.
+
+Credentials a sidecar or init container needs come from a Secret declared in `cluster-configs` (see
+section 4) and referenced with `valueFrom` / a `secret` volume - never inlined here.
+
+**In the chart `values.yaml`** (defaults the chart ships):
+
+```yaml
+initContainers:
+  extraInitContainers: |
+    - name: seed-data
+      image: busybox:1.36
+      command: ['sh', '-c', 'cp /seed/* /data/']
+      volumeMounts:                 # init-container mounts go INLINE here (no extraInitVolumeMounts key)
+        - { name: shared-data, mountPath: /data }
+  dbMigration:
+    extraEnv: |
+      - name: FLYWAY_IGNORE_MIGRATION_PATTERNS
+        value: "*:missing"
+
+extraContainers: |
+  - name: metrics-sidecar
+    image: "<repo>/metrics-sidecar:<tag>"
+    ports:
+      - { containerPort: 9100, name: metrics }
+    volumeMounts:
+      - { name: shared-data, mountPath: /data }
+
+extraVolumes: |
+  - name: shared-data
+    emptyDir: {}
+
+extraVolumeMounts: |
+  - { name: shared-data, mountPath: /data }
+```
+
+The same keys are overridable **per environment** - put them under the service's block in an
+environment file (see 3d for the override model), which is how operators add these without a chart
+release. A reference environment-file block (illustrative only - do not copy the images/values
+verbatim):
+
+```yaml
+# environments/<env>.yaml  -- REFERENCE ONLY, not a working config
+<service>:
+  initContainers:
+    extraInitContainers: |
+      - name: wait-for-db
+        image: busybox:1.36
+        command: ['sh', '-c', 'until nc -z postgresql-18-rw 5432; do sleep 2; done']
+  extraContainers: |
+    - name: metrics-sidecar
+      image: "<repo>/metrics-sidecar:<tag>"
+      ports:
+        - { containerPort: 9100, name: metrics }
+  extraVolumes: |
+    - name: shared-data
+      emptyDir: {}
+  extraVolumeMounts: |
+    - { name: shared-data, mountPath: /data }
+```
+
+Cron charts (`common.cronjob`) expose the same `extraContainers` / `extraVolumes` /
+`extraVolumeMounts` under a `cron:` block.
+
 ## 4. Shared config and secrets (`cluster-configs`)
 
 Services read shared config from the `egov-config` ConfigMap, internal URLs from `egov-service-host`,

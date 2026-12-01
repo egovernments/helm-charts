@@ -103,7 +103,7 @@ idgen-template-code: "EmployeeCode"
 
 vault-enabled: "true"
 pubsub-type: "kafka"
-redis-host: "redis.backbone.svc.cluster.local"
+redis-host: "valkey.backbone.svc.cluster.local"   # Valkey (replaces Redis)
 redis-port: "6379"
 
 tenant-migration-enabled: "false"

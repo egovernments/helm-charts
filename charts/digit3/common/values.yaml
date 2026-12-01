@@ -12,6 +12,8 @@ namespace: egov
 replicas: 1
 httpPort: 8080
 appType: ""
+# opt-in: inject the digitnxt DB_* env block (extraEnv.db) on top of appType; used by LPMS java backends.
+dbEnv: false
 
 # ── Ingress ───────────────────────────────────────────────────────────────────
 ingress:
@@ -234,6 +236,50 @@ extraEnv:
           configMapKeyRef:
             name: egov-config
             key: otel-exporter-otlp-endpoint
+  # node: appType "node" (React/Vite UIs) - shared gateway-proxy + PostHog wiring only; per-UI
+  # vars (tenant, keycloak, base URLs) stay in each chart.
+  node: |
+      - name: API_PROXY_TARGET
+        valueFrom:
+          configMapKeyRef:
+            name: egov-config
+            key: gateway-proxy-target
+      - name: VITE_API_PROXY_TARGET
+        value: "https://{{ .Values.global.domain }}"
+      - name: VITE_POSTHOG_HOST
+        valueFrom:
+          secretKeyRef:
+            name: posthog
+            key: posthog_host
+            optional: true
+      - name: VITE_POSTHOG_KEY
+        valueFrom:
+          secretKeyRef:
+            name: posthog
+            key: posthog_key
+            optional: true
+  # db: digitnxt DB_* contract (not SPRING_DATASOURCE), opt-in via dbEnv:true on top of appType
+  # "java"; used by calculator, schema-registry, license-certificate.
+  db: |
+      - name: DB_USER
+        valueFrom:
+          secretKeyRef:
+            name: db
+            key: username
+      - name: DB_PASSWORD
+        valueFrom:
+          secretKeyRef:
+            name: db
+            key: password
+      - name: DB_NAME
+        value: "postgres"
+      - name: DB_PORT
+        value: "5432"
+      - name: DB_DATASOURCE_URL
+        valueFrom:
+          configMapKeyRef:
+            name: egov-config
+            key: db-url
   # promote (optional, per service): appended LAST so its entries override earlier duplicates.
 
 # ── Extra containers / volumes ──────────────────────────────────────────────────

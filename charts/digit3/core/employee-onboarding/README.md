@@ -112,7 +112,7 @@ This service reads its datasource via `DB_HOST`/`DB_USER` (not `SPRING_DATASOURC
 |---|---|---|
 | `vault-enabled` | `VAULT_ENABLED` | `true` |
 | `pubsub-type` | `PUBSUB_TYPE` | `kafka` |
-| `redis-host` | `REDIS_HOST` | `redis.backbone.svc.cluster.local` |
+| `redis-host` | `REDIS_HOST` | `valkey.backbone.svc.cluster.local` (Valkey) |
 | `redis-port` | `REDIS_PORT` | `6379` |
 | `tenant-migration-enabled` | `TENANT_MIGRATION_ENABLED` | `false` |
 | `tenant-migration-consumer-group` | `TENANT_MIGRATION_CONSUMER_GROUP` | `employee-onboarding` |

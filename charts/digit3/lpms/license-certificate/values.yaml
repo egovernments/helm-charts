@@ -1,0 +1,178 @@
+labels:
+  app: "license-certificate"
+  group: "lpms"
+
+ingress:
+  enabled: true
+  gateway: true
+  context: "license"
+
+image:
+  repository: "license-certificate"
+replicas: 1
+appType: "java"      # common injects SPRING_DATASOURCE, kafka, pool, tomcat, timezone
+dbEnv: true          # common injects the digitnxt DB_* contract
+heap: "-Xmx1012m -Xms512m"
+
+healthChecks:
+  enabled: true
+  livenessProbePath: "/actuator/health"
+  readinessProbePath: "/actuator/health"
+
+initContainers:
+  dbMigration:
+    enabled: true
+    image:
+      repository: "license-certificate-db"
+
+resources: |
+  requests:
+    cpu: "100m"
+    memory: "768Mi"
+  limits:
+    cpu: "300m"
+    memory: "1500Mi"
+
+env: |
+  - name: JAVA_OPTS
+    value: {{ .Values.heap | quote }}
+  - name: APP_PORT
+    value: {{ .Values.httpPort | quote }}
+  - name: LOGGING_LEVEL_ORG_EGOV_CERTIFICATE
+    value: "DEBUG"
+  - name: MASTER_TENANT_SCHEMA
+    value: "BASETENANT"
+
+  # redis
+  - name: SPRING_DATA_REDIS_HOST
+    value: "redis.backbone"
+  - name: SPRING_DATA_REDIS_PORT
+    value: "6379"
+
+  # intra-lpms services
+  - name: EGOV_CALCULATOR_HOST
+    value: "http://calculator:8080"
+  - name: EGOV_CALCULATOR_INTERNAL_HOST
+    value: "http://calculator:8080"
+  - name: EGOV_SCHEMA_REGISTRY_HOST
+    value: "http://schema-registry:8080"
+  - name: EGOV_SCHEMA_REGISTRY_INTERNAL_HOST
+    value: "http://schema-registry:8080"
+  - name: EGOV_VC_SERVICE_HOST
+    value: "http://vc:8080"
+  - name: EGOV_VC_SERVICE_INTERNAL_HOST
+    value: "http://vc:8080"
+  - name: EGOV_UI_ACCESS_CONTROL_HOST
+    value: "http://ui-access-control:8080"
+  - name: EGOV_PDF_SERVICE_HOST
+    value: "http://pdf-v3:8080"
+  - name: EGOV_PDF_SERVICE_INTERNAL_HOST
+    value: "http://pdf-v3:8080"
+
+  # platform services
+  - name: EGOV_IDGEN_HOST
+    value: "http://idgen.egov:8080"
+  - name: EGOV_WORKFLOW_HOST
+    value: "http://workflow.egov:8080"
+  - name: EGOV_WORKFLOW_INTERNAL_HOST
+    value: "http://workflow.egov:8080"
+  - name: EGOV_WORKFLOW_INTERNAL_TRANSITION_SEGMENT
+    value: "system"
+  - name: EGOV_FILESTORE_HOST
+    value: "http://filestore.egov:8080"
+  - name: EGOV_FILESTORE_INTERNAL_HOST
+    value: "http://filestore.egov:8080"
+  - name: EGOV_MDMS_HOST
+    value: "http://mdms-v2:8080"
+  - name: EGOV_BILLING_HOST
+    value: "http://billing.egov:8080"
+  - name: EGOV_BILLING_INTERNAL_HOST
+    value: "http://billing.egov:8080"
+  - name: EGOV_BOUNDARY_HOST
+    value: "http://boundary.egov:8080"
+  - name: EGOV_INDIVIDUAL_HOST
+    value: "http://individual.egov:8080"
+  - name: EGOV_NOTIFICATION_HOST
+    value: "http://notify:8080"
+  - name: EGOV_REGISTRY_HOST
+    value: "http://registry.egov:8080"
+  - name: EGOV_LOCALIZATION_HOST
+    value: "http://localization.egov:8080"
+  - name: EGOV_EMPLOYEE_HOST
+    value: "http://employee.egov:8080"
+
+  # gateway-fronted services
+  - name: EGOV_CALCULATION_HOST
+    value: "https://{{ .Values.global.domain }}/"
+  - name: EGOV_OTP_HOST
+    value: "https://{{ .Values.global.domain }}/"
+  - name: EGOV_ACCOUNT_HOST
+    value: "https://{{ .Values.global.domain }}/"
+  - name: EGOV_KEYCLOAK_HOST
+    value: "https://{{ .Values.global.domain }}/keycloak"
+  - name: EGOV_KEYCLOAK_CLIENT_ID
+    value: "auth-server"
+  - name: EGOV_KEYCLOAK_CLIENT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: license-certificate
+        key: egov-keycloak-client-secret
+  - name: CERTIFICATE_OTP_BYPASS_CODE
+    valueFrom:
+      secretKeyRef:
+        name: license-certificate
+        key: certificate-otp-bypass-code
+
+  # filestore document categories
+  - name: EGOV_FILESTORE_DOCUMENTCATEGORIES_PATH
+    value: "/filestore/v3/document-categories"
+  - name: EGOV_FILESTORE_DOCUMENTCATEGORIES_BYCODE_PATH
+    value: "/filestore/v3/document-categories/{docCode}"
+
+  # certificate workflow
+  - name: CERTIFICATE_WORKFLOW_PAYMENT_STATE
+    value: "PENDING_PAYMENT"
+  - name: CERTIFICATE_WORKFLOW_PAYMENT_ACTION
+    value: "PAY_LICENSE_FEE"
+  - name: CERTIFICATE_WORKFLOW_TERMINAL_SUCCESS_STATE
+    value: "ISSUED"
+  - name: CERTIFICATE_WORKFLOW_TERMINAL_FAILURE_STATE
+    value: "REJECTED"
+
+  # dashboard refresh
+  - name: CERTIFICATE_DASHBOARD_REFRESH_ENABLED
+    value: "true"
+  - name: CERTIFICATE_DASHBOARD_REFRESH_INCREMENTAL_CRON
+    value: "0 */15 * * * *"
+
+  # metabase (embedded dashboards)
+  - name: EGOV_METABASE_HOST
+    value: "https://{{ .Values.global.domain }}/metabase"
+  - name: EGOV_METABASE_DATABASE_ID
+    value: "3"
+  - name: EGOV_METABASE_COLLECTION_ID
+    value: "8"
+  - name: EGOV_METABASE_API_KEY
+    valueFrom:
+      secretKeyRef:
+        name: egov-metabase
+        key: egov-metabase-api-key
+  - name: EGOV_METABASE_SECRET_KEY
+    valueFrom:
+      secretKeyRef:
+        name: egov-metabase
+        key: egov-metabase-secret-key
+
+  # tracing + metrics (micrometer -> otel collector)
+  - name: MANAGEMENT_TRACING_EXPORT_ENABLED
+    value: "true"
+  - name: MANAGEMENT_TRACING_SAMPLING_PROBABILITY
+    value: "1.0"
+  - name: MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT
+    value: "http://open-telemetry-opentelemetry-collector.monitoring.svc.cluster.local:4318/v1/traces"
+  - name: MANAGEMENT_DEFAULTS_METRICS_EXPORT_ENABLED
+    value: "false"
+  - name: MANAGEMENT_OTLP_METRICS_EXPORT_ENABLED
+    value: "true"
+  - name: MANAGEMENT_OTLP_METRICS_EXPORT_URL
+    value: "http://open-telemetry-opentelemetry-collector.monitoring.svc.cluster.local:4318/v1/metrics"

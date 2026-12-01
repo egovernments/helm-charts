@@ -1,0 +1,11 @@
+apiVersion: v2
+name: walt
+description: walt.id issuer-api (verifiable credential issuance) for the LPMS vc service
+type: application
+# digit3 convention seed; not the upstream version (see appVersion/annotations).
+version: 3.0.0
+appVersion: "0.23.0"
+sources:
+  - https://github.com/walt-id/waltid-identity
+annotations:
+  digit.org/upstream-image: waltid/issuer-api

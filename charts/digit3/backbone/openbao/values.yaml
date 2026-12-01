@@ -1,0 +1,110 @@
+# OpenBao (MPL-2.0), the Linux Foundation fork of Vault. Replaces digit3/backbone/vault.
+#
+# DIGIT services reach it through egov-service-host `vault` (http://openbao.openbao:8200/) and log in
+# with the AppRole in Secret <core-ns>/vault-approle (name kept, so service charts need no change).
+# Ciphertext keeps the `vault:v1:` prefix: transit data written by Vault decrypts after the keys are
+# migrated (migration itself is out of scope of this chart).
+
+# Namespace of every object (default: the release namespace)
+namespace: ""
+# Object names: openbao, openbao-internal (headless), openbao-config - independent of the release name
+fullnameOverride: openbao
+
+image:
+  repository: openbao/openbao
+  # empty = the chart appVersion
+  tag: ""
+  pullPolicy: IfNotPresent
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    memory: 512Mi
+
+persistence:
+  size: 10Gi
+  storageClass: ""          # "" = the cluster's default StorageClass
+  accessMode: ReadWriteOnce
+
+# The image's `openbao` user
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 100
+  runAsGroup: 1000
+  fsGroup: 1000
+  fsGroupChangePolicy: OnRootMismatch
+
+serviceAccount:
+  create: true
+  name: ""                  # default: the fullname
+  # Cloud identity for the KMS seal:
+  #   AWS:   eks.amazonaws.com/role-arn: arn:aws:iam::<account>:role/<role>   (IRSA)
+  #   Azure: azure.workload.identity/client-id: <client id>                   (+ podLabels below)
+  #   GCP:   iam.gke.io/gcp-service-account: <gsa>@<project>.iam.gserviceaccount.com
+  annotations: {}
+
+podLabels: {}               # Azure Workload Identity: azure.workload.identity/use: "true"
+podAnnotations: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+ui: true
+
+# Seal stanza (HCL), added to the server config as-is. Empty = Shamir (unseal keys; see autoUnseal).
+# Production: the cloud's KMS, so the server unseals itself and no key sits in the cluster. Pick the
+# one for your cloud and give the pod that cloud's workload identity (serviceAccount.annotations /
+# podLabels below; README "Clouds"):
+#   AWS (EKS, IRSA or Pod Identity):
+#     seal: |
+#       seal "awskms" {
+#         region     = "<region>"
+#         kms_key_id = "<key id or alias/...>"
+#       }
+#   Azure (AKS, Workload Identity):
+#     seal: |
+#       seal "azurekeyvault" {
+#         tenant_id  = "<tenant>"
+#         vault_name = "<key vault>"
+#         key_name   = "<key>"
+#       }
+#   GCP (GKE, Workload Identity):
+#     seal: |
+#       seal "gcpckms" {
+#         project    = "<project>"
+#         region     = "<location>"
+#         key_ring   = "<key ring>"
+#         crypto_key = "<key>"
+#       }
+#   Any cloud / on-prem: seal "transit" (another OpenBao), or Shamir + manual unseal.
+seal: ""
+
+# More server configuration (HCL), added to the config as-is (telemetry, log level, ...).
+extraConfig: ""
+
+# Shamir seal only, for dev/test installs: a Secret holding one unseal key (key `unseal-key`).
+# When set, a postStart hook unseals the server on every start. Do not use in production:
+# the key that decrypts the barrier then lives next to the data. Prefer `seal`.
+autoUnseal:
+  secretName: ""            # e.g. openbao-unseal (the one-click bootstrap script writes it)
+  secretKey: unseal-key
+
+extraEnv: {}                # NAME: value
+extraVolumes: []
+extraVolumeMounts: []
+
+probes:
+  enabled: true
+
+# UI / API at https://<host> (nginx ingress). The API needs no path rewrite, so it gets its own host.
+ingress:
+  enabled: false
+  className: nginx
+  host: ""                  # e.g. openbao.<domain>
+  clusterIssuer: letsencrypt-prod
+  annotations: {}
+  tls:
+    enabled: true
+    secretName: openbao-tls

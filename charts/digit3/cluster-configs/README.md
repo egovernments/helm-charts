@@ -99,13 +99,13 @@ Rendered into namespace `egov` by default (`configmaps.egov-config.namespace`), 
 | `otel-exporter-otlp-endpoint` | Bare `host:port` exporter endpoint (`OTEL_EXPORTER_OTLP_ENDPOINT`) | `open-telemetry-opentelemetry-collector.monitoring:4318` |
 | `otel-tracing-export-otlp-endpoint` | Full traces URL (`MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT`) | `http://open-telemetry-opentelemetry-collector.monitoring:4318/v1/traces` |
 
-#### Redis
+#### Redis (Valkey)
 
 | Key | Description | Default |
 |---|---|---|
-| `redis-address` | Redis `host:port` | `redis.backbone:6379` |
-| `redis-host` | Redis host | `redis.backbone` |
-| `redis-port` | Redis port | `6379` |
+| `redis-address` | Valkey `host:port` (key name kept from Redis) | `valkey.backbone:6379` |
+| `redis-host` | Valkey host | `valkey.backbone` |
+| `redis-port` | Valkey port | `6379` |
 
 #### SMTP and SMS
 
@@ -151,7 +151,7 @@ Credentials stay in secrets; only hosts/URLs live here.
 | `template-config` | `http://template-config.egov:8080/` |
 | `url-shortener` | `http://url-shortener.egov:8080/` |
 | `workflow` | `http://workflow.egov:8080/` |
-| `vault` | `http://vault.vault:8200/` |
+| `vault` | `http://openbao.openbao:8200/` (OpenBao; key name kept from Vault) |
 
 ### Secrets
 
@@ -160,10 +160,10 @@ Each entry under `secrets` is a shell: `name`, `namespace` (list), optional `typ
 | Secret | Expected keys | Default namespace | Type |
 |---|---|---|---|
 | `db` | `username`, `password`, `flyway-username`, `flyway-password` | `egov` | Opaque |
-| `minio` | `accesskey`, `secretkey` | `egov` | Opaque |
+| `minio` | `accesskey`, `secretkey` (filestore S3 keys, also read by SeaweedFS) | `egov` | Opaque |
 | `kc-admin` | `username`, `password` | `egov` | Opaque |
 | `kc-db` | `username`, `password` | `keycloak` | Opaque |
-| `vault-approle` | `role-id`, `secret-id` | `egov` | Opaque |
+| `vault-approle` | `role-id`, `secret-id` (OpenBao AppRole) | `egov` | Opaque |
 | `hmac-secret` | `hmac-secret` | `egov` | Opaque |
 | `employee-iam-secret` | `employee-iam-client-secret` | `egov` | Opaque |
 | `citizen-broker-secret` | `citizen-broker-client-secret` | `egov` | Opaque |

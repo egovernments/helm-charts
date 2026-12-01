@@ -1,0 +1,71 @@
+# ── Labels ──────────────────────────────────────────────────────────────────
+labels:
+  app: "inbox"
+  group: "utilities"
+
+# ── Ingress ───────────────────────────────────────────────────────────────────
+ingress:
+  enabled: true
+  gateway: true
+  # The app hardcodes server.servlet.context-path=/inbox (no placeholder), so the
+  # context is fixed; set ingress.context to match, and do NOT add a context-path env.
+  context: "inbox"
+
+# ── Container ─────────────────────────────────────────────────────────────────
+image:
+  repository: "inbox"
+replicas: 1
+appType: "java"            # common injects the datasource, Kafka brokers, pool and timezone env
+tracing-enabled: false     # enable per-env only where otel-exporter-otlp-endpoint has a scheme
+heap: "-Xmx256m -Xms256m"
+
+# ── App config (overridable per env) ──────────────────────────────────────────
+# 3.0 Postgres item store: modules push business objects on inbox-item-topic and the
+# inbox stores/serves them from its own table (per-tenant schema). The 2.x module-search
+# / elasticsearch / searcher config is not used in this mode and is left to app defaults.
+inbox-platform: "3.0"
+inbox-item-consumer-enabled: "true"
+inbox-item-topic: "inbox-item-upsert"
+inbox-item-consumer-group: "inbox-item"
+inbox-item-dead-letter-topic: "inbox-item-upsert-dlt"
+cache-expiry-minutes: "10"
+
+healthChecks:
+  enabled: true
+  livenessProbePath: "/health"       # common prepends ingress.context -> /inbox/health
+  readinessProbePath: "/health"
+
+resources: |
+  requests:
+    cpu: "100m"
+    memory: "300Mi"
+  limits:
+    cpu: "500m"
+    memory: "512Mi"
+
+# ── Container env ─────────────────────────────────────────────────────────────
+env: |
+  # ── Service ──────────────────────────────────────────────────────────────
+  - name: JAVA_OPTS
+    value: {{ index .Values "heap" | quote }}
+  - name: SERVER_PORT
+    value: {{ .Values.httpPort | quote }}
+
+  # ── Postgres item store (same coredb as the platform; datasource comes from common) ──
+  - name: INBOX_PLATFORM
+    value: {{ index .Values "inbox-platform" | quote }}
+  - name: INBOX_POSTGRES_STORE_URL
+    valueFrom:
+      configMapKeyRef:
+        name: egov-config
+        key: db-url
+  - name: INBOX_ITEM_CONSUMER_ENABLED
+    value: {{ index .Values "inbox-item-consumer-enabled" | quote }}
+  - name: INBOX_ITEM_TOPIC
+    value: {{ index .Values "inbox-item-topic" | quote }}
+  - name: INBOX_ITEM_CONSUMER_GROUP
+    value: {{ index .Values "inbox-item-consumer-group" | quote }}
+  - name: INBOX_ITEM_DEAD_LETTER_TOPIC
+    value: {{ index .Values "inbox-item-dead-letter-topic" | quote }}
+  - name: CACHE_EXPIRY_MINUTES
+    value: {{ index .Values "cache-expiry-minutes" | quote }}

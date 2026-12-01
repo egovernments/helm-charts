@@ -1,0 +1,455 @@
+# Licence map for every Helm chart in charts/ and every community chart the helmfiles in helmfile/ install.
+# Checked by .github/licence-gate/check-helm-licences.py (workflow "Helm licence gate"), ported from DIGIT-DevOps #5634.
+#
+# package (third_party / external_charts, default core):
+#   core        part of the DIGIT 3.0 Core release (Apache-2.0): the licence must be Category A or B of the DIGIT 3.0
+#               Licences Review (.github/licence-gate/license-policy.json) or carry a licence-owner exception there.
+#   optional    opt-in package outside Core (e.g. Grafana/Loki observability, Argo CD, PostGIS); licence stated, not gated.
+#   deprecated  kept only for environments that still run it; replaced in Core.
+#   extra       other products/tools hosted in this repo, not part of the Core release.
+#   Every entry's licence link is still verified (pinned, reachable, matching, unchanged). Problems with non-core
+#   entries are reported as notes; problems with core entries fail the check.
+#
+# Adding a chart:
+#   - DIGIT's own service  -> add its path (relative to charts/) to first_party.
+#   - third-party software -> add a third_party entry:
+#       component       what the chart deploys
+#       package         core | optional | deprecated | extra
+#       tag_source      where the deployed version lives: appVersion, or a values.yaml path (image.tag)
+#       tag             the deployed tag(s) this licence was checked for
+#       licence         SPDX expression of the component's licence
+#       licence_ref     the upstream release tag or commit the link is pinned to (never main/master/latest)
+#       licence_url     link(s) to the licence text at licence_ref
+#       licence_sha256  sha256 of each linked file: python3 .github/licence-gate/check-helm-licences.py --pin <key>
+#   A community chart installed by a helmfile goes under external_charts, keyed <repo alias>/<chart>.
+
+first_party:
+- digit3/cluster-configs
+- digit3/cms/configurator
+- digit3/cms/digit-config-service
+- digit3/cms/digit-ui
+- digit3/cms/digit-user-preferences-service
+- digit3/cms/identity-bff
+- digit3/cms/identity-bootstrap
+- digit3/cms/novu-bridge
+- digit3/cms/pgr-services
+- digit3/cms/xstate-chatbot
+- digit3/core/account
+- digit3/core/apportion
+- digit3/core/billing
+- digit3/core/boundary
+- digit3/core/boundary-management
+- digit3/core/cdc-audit
+- digit3/core/employee
+- digit3/core/employee-onboarding
+- digit3/core/filestore
+- digit3/core/idgen
+- digit3/core/individual
+- digit3/core/localization
+- digit3/core/localization-management
+- digit3/core/mdms-v2
+- digit3/core/notification
+- digit3/core/notify
+- digit3/core/otp
+- digit3/core/pg-service
+- digit3/core/registry
+- digit3/core/template-config
+- digit3/core/url-shortener
+- digit3/core/workflow
+- digit3/crest/crest
+- digit3/crest/crest-ui
+- digit3/hcm/facility
+- digit3/hcm/product
+- digit3/hcm/project-factory
+- digit3/health/beneficiary-idgen
+- digit3/health/health-service-request
+- digit3/security/dashboard
+- digit3/studio/digit-studio
+- digit3/studio/public-service
+- digit3/studio/public-service-init
+- digit3/studio/studio-calculator-service
+- digit3/studio/studio-hrms
+- digit3/studio/studio-individual
+- digit3/studio/studio-pdf
+- digit3/studio/studio-pdf-helper-service
+- digit3/studio/studio-service-request
+- digit3/studio/studio-user-otp
+- digit3/lpms/calculator
+- digit3/lpms/license-admin
+- digit3/lpms/license-certificate
+- digit3/lpms/license-citizen
+- digit3/lpms/license-employee
+- digit3/lpms/license-validator
+- digit3/lpms/schema-registry
+- digit3/lpms/ui-access-control
+- digit3/lpms/vc
+- digit3/utilities/inbox
+- digit3/utilities/pdf-v3
+third_party:
+  digit3/analytics/clickhouse:
+    component: ClickHouse server/keeper 25.7.8.71
+    package: extra
+    tag_source: appVersion
+    tag: 25.7.8.71
+    licence: Apache-2.0
+    licence_ref: v25.7.8.71-stable
+    licence_url: https://github.com/ClickHouse/ClickHouse/blob/v25.7.8.71-stable/LICENSE
+    licence_sha256: e276e9cd356772864ed82575f081ef1b8225914c3ac39a03c9112821a7e33f62
+  digit3/analytics/clickhouse-operator:
+    component: ClickHouse operator v0.0.8
+    package: extra
+    tag_source: appVersion
+    tag: v0.0.8
+    licence: Apache-2.0
+    licence_ref: v0.0.8
+    licence_url: https://github.com/ClickHouse/clickhouse-operator/blob/v0.0.8/LICENSE
+    licence_sha256: af5d33e7f3dbbd25e889d8bdc61c83562c257d20c22386bb04106cd22937341a
+  digit3/analytics/superset:
+    component: Apache Superset (CARE fork, egovio/superset)
+    package: extra
+    tag_source: image.tag
+    tag: care-20261120
+    licence: Apache-2.0
+    licence_ref: 5.0.0
+    licence_url: https://github.com/apache/superset/blob/5.0.0/LICENSE.txt
+    licence_sha256: ff254eb676d6ed2b36f26a74e7c50411cd57e11823f3e91004ffe48fcfd273cf
+    note: Fork of Apache Superset master; the upstream licence text is pinned to the 5.0.0 release.
+  digit3/backbone/argo-cd:
+    component: Argo CD
+    package: optional
+    tag_source: appVersion
+    tag: v3.3.3
+    licence: Apache-2.0
+    licence_ref: v3.3.3
+    licence_url: https://github.com/argoproj/argo-cd/blob/v3.3.3/LICENSE
+    licence_sha256: c996fc213c94f4a4a838407d355b081226caa7b103a4f239bb87fb8f1d8e3a60
+    note: 'Optional service, not part of DIGIT 3.0 Core (decided 2026-11-30). Argo CD is Apache-2.0, but its single-node Redis is 8.2.3 (RSAL-2.0 OR SSPL-1.0 OR AGPL-3.0); redis-ha (HAProxy GPL-2.0) is disabled.'
+  digit3/backbone/argo-cd/upstream/redis-ha:
+    component: Redis 8 (Argo CD HA cache)
+    package: optional
+    tag_source: image.tag
+    tag: 8.2.1-alpine
+    licence: RSAL-2.0 OR SSPL-1.0 OR AGPL-3.0-only
+    licence_ref: 8.2.1
+    licence_url: https://github.com/redis/redis/blob/8.2.1/LICENSE.txt
+    licence_sha256: 4a0e416b9537688f30dfe69ddaceb2ca64d96b7df02a0a6760d376890ddc4e40
+    note: 'Part of the optional Argo CD package, not Core. Disabled by default in the argo-cd chart (redis-ha.enabled: false). Includes HAProxy (GPL-2.0-or-later).'
+  digit3/backbone/cert-manager:
+    component: cert-manager
+    tag_source: appVersion
+    tag: v1.13.3
+    licence: Apache-2.0
+    licence_ref: v1.13.3
+    licence_url: https://github.com/cert-manager/cert-manager/blob/v1.13.3/LICENSE
+    licence_sha256: cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
+  digit3/backbone/elasticsearch-data:
+    component: Elasticsearch
+    package: extra
+    tag_source: image.tag
+    tag: 8.11.3
+    licence: SSPL-1.0 OR Elastic-2.0
+    licence_ref: v8.11.3
+    licence_url: https://github.com/elastic/elasticsearch/blob/v8.11.3/LICENSE.txt
+    licence_sha256: a69a05eb391034e81caeef8f827be634ecade61d1a41f806985b8b883bd8143f
+    note: Not used by DIGIT 3.0 Core; the one-click backbone still installs it by default (Jaeger storage).
+  digit3/backbone/elasticsearch-master:
+    component: Elasticsearch
+    package: extra
+    tag_source: image.tag
+    tag: 8.11.3
+    licence: SSPL-1.0 OR Elastic-2.0
+    licence_ref: v8.11.3
+    licence_url: https://github.com/elastic/elasticsearch/blob/v8.11.3/LICENSE.txt
+    licence_sha256: a69a05eb391034e81caeef8f827be634ecade61d1a41f806985b8b883bd8143f
+    note: Not used by DIGIT 3.0 Core; the one-click backbone still installs it by default (Jaeger storage).
+  digit3/backbone/ingress-nginx:
+    component: ingress-nginx controller
+    tag_source: appVersion
+    tag: 1.12.1
+    licence: Apache-2.0
+    licence_ref: controller-v1.12.1
+    licence_url: https://github.com/kubernetes/ingress-nginx/blob/controller-v1.12.1/LICENSE
+    licence_sha256: b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1
+  digit3/backbone/jupyterhub:
+    component: JupyterHub 4.1.4
+    package: extra
+    tag_source: appVersion
+    tag: 4.1.4
+    licence: BSD-3-Clause
+    licence_ref: 4.1.4
+    licence_url: https://github.com/jupyterhub/jupyterhub/blob/4.1.4/COPYING.md
+    licence_sha256: 56c65f6c6a625cfcb236f671c1ebe116cf81c7ea324d3504745ab8fd7caa52c0
+  digit3/backbone/kafka-kraft:
+    component: Apache Kafka (Bitnami image, re-tagged egovio/bitnami-kafka)
+    tag_source: image.tag
+    tag: 3.6.0-debian-11-r0
+    licence: Apache-2.0
+    licence_ref: 3.6.0
+    licence_url: https://github.com/apache/kafka/blob/3.6.0/LICENSE
+    licence_sha256: cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
+  digit3/backbone/kibana:
+    component: Kibana
+    package: extra
+    tag_source: image
+    tag: 8.11.3
+    licence: SSPL-1.0 OR Elastic-2.0
+    licence_ref: v8.11.3
+    licence_url: https://github.com/elastic/kibana/blob/v8.11.3/LICENSE.txt
+    licence_sha256: a69a05eb391034e81caeef8f827be634ecade61d1a41f806985b8b883bd8143f
+    note: Not used by DIGIT 3.0 Core; the one-click backbone still installs it by default.
+  digit3/backbone/matomo:
+    component: Matomo 5.3.2 (egovio/matomo rebuild of the Bitnami image)
+    package: extra
+    tag_source: image.tag
+    tag: 5.3.2-debian-12-r12
+    licence: GPL-3.0-or-later
+    licence_ref: 5.3.2
+    licence_url: https://github.com/matomo-org/matomo/blob/5.3.2/LICENSE
+    licence_sha256: 676f9a4f374818186ae4aba7afea6879e910a82368758d075ba70b5be3c219b7
+    note: Web analytics, not part of Core.
+  digit3/backbone/matomo/upstream/common:
+    component: Bitnami common library chart 2.41.0 (templates only, no image)
+    package: extra
+    tag_source: appVersion
+    tag: 2.41.0
+    licence: Apache-2.0
+    licence_ref: common/2.31.10
+    licence_url: https://github.com/bitnami/charts/blob/common/2.31.10/LICENSE.md
+    licence_sha256: e455871ddb1a8b185a03bc65094a4fc917238174e101b3ed07079255ea988415
+    note: 2.41.0 is not in the public bitnami/charts history (Bitnami stopped publishing chart sources); the Apache-2.0 text is pinned to the newest public common tag.
+  digit3/backbone/matomo/upstream/mariadb:
+    component: MariaDB 12.0.2 (Matomo's database)
+    package: extra
+    tag_source: image.tag
+    tag: 12.0.2-debian-12-r0
+    licence: GPL-2.0-only
+    licence_ref: mariadb-12.0.2
+    licence_url: https://github.com/MariaDB/server/blob/mariadb-12.0.2/COPYING
+    licence_sha256: 240a15a1d0f34d3abca462cdb7e5fb89470967563f16b0e71169e51c1e74cf2b
+  digit3/backbone/matomo/upstream/mariadb/charts/common:
+    component: Bitnami common library chart 2.31.4 (templates only, no image)
+    package: extra
+    tag_source: appVersion
+    tag: 2.31.4
+    licence: Apache-2.0
+    licence_ref: common/2.31.4
+    licence_url: https://github.com/bitnami/charts/blob/common/2.31.4/LICENSE.md
+    licence_sha256: e455871ddb1a8b185a03bc65094a4fc917238174e101b3ed07079255ea988415
+  digit3/backbone/metabase:
+    component: Metabase (LPMS certificate dashboards)
+    package: optional
+    tag_source: appVersion
+    tag: v0.58.22
+    licence: AGPL-3.0
+    licence_ref: v0.58.22
+    licence_url: https://github.com/metabase/metabase/blob/v0.58.22/LICENSE.txt
+    licence_sha256: da3c9b0046ee968890e5f973e69a09c6e8fe7911a9bae3cb17d5109b5c7d8d75
+    note: AGPL-3.0 (Category X); unmodified upstream image, run as an optional analytics component outside the Apache-2.0 Core release.
+  digit3/backbone/minio:
+    component: MinIO
+    package: deprecated
+    tag_source: image.tag
+    tag: RELEASE.2024-12-18T13-15-44Z
+    licence: AGPL-3.0-only
+    licence_ref: RELEASE.2024-12-18T13-15-44Z
+    licence_url: https://github.com/minio/minio/blob/RELEASE.2024-12-18T13-15-44Z/LICENSE
+    licence_sha256: 0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0
+    note: Replaced by seaweedfs.
+  digit3/backbone/novu:
+    component: Novu 2.3.0 (notification infrastructure)
+    package: extra
+    tag_source: appVersion
+    tag: 2.3.0
+    licence: MIT
+    licence_ref: v2.3.0
+    licence_url: https://github.com/novuhq/novu/blob/v2.3.0/LICENSE-MIT
+    licence_sha256: 2a9fe38f8e0f785b220a80affffa87aa41381c2c0714760d69f00d5990253fe2
+    note: 'Also runs redis:alpine (floating tag, Redis 8: RSAL-2.0 OR SSPL-1.0 OR AGPL-3.0) and mongo:8.0.3 (SSPL-1.0); Novu''s enterprise/ directory is under a commercial licence. The repo''s LICENSE-ENTERPRISE
+      covers its enterprise code.'
+  digit3/backbone/oauth2-proxy:
+    component: OAuth2 Proxy
+    package: extra
+    tag_source: image.tag
+    tag: v5.1.0
+    licence: MIT
+    licence_ref: v5.1.0
+    licence_url: https://github.com/oauth2-proxy/oauth2-proxy/blob/v5.1.0/LICENSE
+    licence_sha256: 89807acf2309bd285f033404ee78581602f3cd9b819a16ac2f0e5f60ff4a473e
+  digit3/backbone/openbao:
+    component: OpenBao (replaces HashiCorp Vault)
+    tag_source: appVersion
+    tag: 2.7.2
+    licence: MPL-2.0
+    licence_ref: v2.7.2
+    licence_url: https://github.com/openbao/openbao/blob/v2.7.2/LICENSE
+    licence_sha256: d6b1a865f1c8c697d343bd4e0ce61025f91898486a1f00d727f32e8644af77d3
+    note: 'Category B (MPL-2.0): run unmodified as a separate service. The text scan may also find ''Affero'': MPL-2.0 names the AGPL among its Secondary Licenses; OpenBao is not AGPL.'
+  digit3/backbone/pgadmin:
+    component: pgAdmin 4 (re-tagged egovio/pgadmin)
+    package: extra
+    tag_source: image.tag
+    tag: v4.7.7
+    licence: PostgreSQL
+    licence_ref: REL-4_7
+    licence_url: https://github.com/pgadmin-org/pgadmin4/blob/REL-4_7/LICENSE
+    licence_sha256: 79f604ba4c43aef7ccf9b205ac65fd9b2f37df9fd9d71947dc63127f58787d24
+  digit3/backbone/playground:
+    component: playground:1.3 (unknown image)
+    package: extra
+    tag_source: image.tag
+    tag: '1.3'
+    licence: NOASSERTION
+    todo: Image 'playground:1.3' has no identifiable upstream; find its source and licence or remove the chart.
+  digit3/backbone/postgresql:
+    component: PostgreSQL 18 (CloudNativePG standard operand image)
+    tag_source: cluster.imageName
+    tag: 18-standard-trixie
+    licence: PostgreSQL
+    licence_ref: REL_18_0
+    licence_url: https://github.com/postgres/postgres/blob/REL_18_0/COPYRIGHT
+    licence_sha256: 5ed3ce5c9373dff7f98b1fae7a6c7ccd98df7d734d46d24c1bcebf1240be8307
+    note: 'Plain PostgreSQL: PostGIS (GPL-2.0-or-later) is only used when cluster.type is postgis (optional PostGIS profile). The standard image''s bundled extensions are covered by row 13 (image SBOM).'
+  digit3/backbone/prometheus-blackbox-exporter:
+    component: Prometheus blackbox exporter
+    package: extra
+    tag_source: appVersion
+    tag: v0.24.0
+    licence: Apache-2.0
+    licence_ref: v0.24.0
+    licence_url: https://github.com/prometheus/blackbox_exporter/blob/v0.24.0/LICENSE
+    licence_sha256: c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
+    note: Monitoring layer (Apache-2.0).
+  digit3/backbone/redis:
+    component: Redis 7.2.4
+    package: deprecated
+    tag_source: appVersion
+    tag: 7.2.4
+    licence: BSD-3-Clause
+    licence_ref: 7.2.4
+    licence_url: https://github.com/redis/redis/blob/7.2.4/COPYING
+    licence_sha256: 97f0a15b7bbae580d2609dad2e11f1956ae167be296ab60f4691ab9c30ee9828
+    note: Last BSD Redis, no more fixes. Replaced by valkey.
+  digit3/backbone/seaweedfs:
+    component: SeaweedFS S3 gateway (replaces MinIO)
+    tag_source: appVersion
+    tag: '4.51'
+    licence: Apache-2.0
+    licence_ref: '4.51'
+    licence_url: https://github.com/seaweedfs/seaweedfs/blob/4.51/LICENSE
+    licence_sha256: d789d433cc11da163273d1e39be2e8fa67642f9a58ef220d3f258fa9c14ef613
+  digit3/backbone/valkey:
+    component: Valkey (replaces Redis)
+    tag_source: appVersion
+    tag: 8.1.11
+    licence: BSD-3-Clause
+    licence_ref: 8.1.11
+    licence_url: https://github.com/valkey-io/valkey/blob/8.1.11/COPYING
+    licence_sha256: 1a53dca3aab7ce048e91e77b03c0342f3075366f9dede8ec4d19d0cf229e12a0
+  digit3/backbone/vault:
+    component: HashiCorp Vault
+    package: deprecated
+    tag_source: server.image.tag
+    tag: 1.18.1
+    licence: BUSL-1.1
+    licence_ref: v1.18.1
+    licence_url: https://github.com/hashicorp/vault/blob/v1.18.1/LICENSE
+    licence_sha256: d1eb050545c16480e773ab0c289c26b6560749cf6984ba6c2b95d17cbef4d4fe
+    note: Replaced by openbao.
+  digit3/backbone/walt:
+    component: walt.id issuer-api (verifiable credential issuance for LPMS vc)
+    package: optional
+    tag_source: appVersion
+    tag: 0.23.0
+    licence: Apache-2.0
+    licence_ref: v0.23.0
+    licence_url: https://github.com/walt-id/waltid-identity/blob/v0.23.0/LICENSE
+    licence_sha256: c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
+  digit3/common:
+    component: git-sync (init container of the DIGIT common library chart)
+    tag_source: initContainers.gitSync.image.tag
+    tag: v4.4.0
+    licence: Apache-2.0
+    licence_ref: v4.4.0
+    licence_url: https://github.com/kubernetes/git-sync/blob/v4.4.0/LICENSE
+    licence_sha256: b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1
+    note: The chart itself is DIGIT's; this entry covers the third-party image it can add.
+  digit3/core/keycloak:
+    component: Keycloak (egovio/keycloak build)
+    tag_source: appVersion
+    tag: v3.0.3-beta-d410adc
+    licence: Apache-2.0
+    licence_ref: 25.0.1
+    licence_url: https://github.com/keycloak/keycloak/blob/25.0.1/LICENSE.txt
+    licence_sha256: cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
+    note: "eGov build of Keycloak 25.0.1. The chart deploys egovio/keycloak:<appVersion> (common chart, prod mode); values.yaml image.tag is only used with global.mode dev. KNOWN ISSUE (handover row 7): this image still bundles MySQL Connector/J 8.3.0 (GPL-2.0) and MariaDB Connector/J 3.3.3 (LGPL-2.1); the licence here covers Keycloak itself, the gate does not scan bundled jars. Replace the tag with the digit3 #1290 image."
+  digit3/core/kong:
+    component: Kong Gateway (egovio/kong build)
+    tag_source: image.tag
+    tag: v3.0.3-beta-1976d84
+    licence: Apache-2.0
+    licence_ref: 3.5.0
+    licence_url: https://github.com/Kong/kong/blob/3.5.0/LICENSE
+    licence_sha256: 0f5583b23e5a98c666dd65eb705e604a75de5804becf38c6e407c8228c020e98
+    note: 'eGov build of Kong (appVersion 3.5). Handover row 8: rebuild on kong:3.9.5, then update tag/licence_ref here.'
+  digit3/security/kubescape:
+    component: Kubescape operator 1.42.0
+    package: extra
+    tag_source: appVersion
+    tag: 1.42.0
+    licence: Apache-2.0
+    licence_ref: kubescape-operator-1.42.0
+    licence_url: https://github.com/kubescape/helm-charts/blob/kubescape-operator-1.42.0/LICENSE
+    licence_sha256: c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
+  digit3/security/kyverno:
+    component: Kyverno v1.20.0
+    package: extra
+    tag_source: appVersion
+    tag: v1.20.0
+    licence: Apache-2.0
+    licence_ref: v1.20.0
+    licence_url: https://github.com/kyverno/kyverno/blob/v1.20.0/LICENSE
+    licence_sha256: c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
+external_charts:
+  grafana/grafana:
+    component: Grafana 10.3.1
+    package: optional
+    licence: AGPL-3.0-only
+    licence_ref: v10.3.1
+    licence_url: https://github.com/grafana/grafana/blob/v10.3.1/LICENSE
+    licence_sha256: 0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0
+    note: Optional observability package (helmfile/digit3-one-click/helmfiles/observability.yaml.gotmpl), off unless observability.enabled.
+    version: 7.3.0
+  grafana/loki:
+    component: Grafana Loki 3.0.0
+    package: optional
+    licence: AGPL-3.0-only
+    licence_ref: v3.0.0
+    licence_url: https://github.com/grafana/loki/blob/v3.0.0/LICENSE
+    licence_sha256: 0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0
+    note: Optional observability package (helmfile/digit3-one-click/helmfiles/observability.yaml.gotmpl), off unless observability.enabled.
+    version: 6.6.4
+  jaegertracing/jaeger:
+    component: Jaeger 2.14.1
+    package: core
+    licence: Apache-2.0
+    licence_ref: v2.14.1
+    licence_url: https://github.com/jaegertracing/jaeger/blob/v2.14.1/LICENSE
+    licence_sha256: c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
+    version: 4.4.7
+  open-telemetry/opentelemetry-collector:
+    component: OpenTelemetry Collector Contrib 0.147.0
+    package: core
+    licence: Apache-2.0
+    licence_ref: v0.147.0
+    licence_url: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/v0.147.0/LICENSE
+    licence_sha256: c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
+    version: 0.147.0
+  prometheus-community/kube-prometheus-stack:
+    component: Prometheus Operator v0.71.2 (kube-prometheus-stack)
+    package: core
+    licence: Apache-2.0
+    licence_ref: v0.71.2
+    licence_url: https://github.com/prometheus-operator/prometheus-operator/blob/v0.71.2/LICENSE
+    licence_sha256: cb5e8e7e5f4a3988e1063c142c60dc2df75605f4c46515e776e3aca6df976e14
+    note: 'Monitoring layer. Its Grafana subchart must stay disabled (grafana.enabled: false) in Core installs.'
+    version: 56.6.2

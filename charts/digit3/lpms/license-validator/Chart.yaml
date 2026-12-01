@@ -1,0 +1,11 @@
+apiVersion: v2
+name: license-validator
+description: LPMS validator UI (digitnxt)
+type: application
+version: 3.0.0
+# appVersion seeds the image tag; promoted per env by Kargo.
+appVersion: "dev-test-4a9964b"
+dependencies:
+  - name: common
+    version: 3.1.3
+    repository: https://helm.digit.org/digit3/common

@@ -8,7 +8,9 @@ keywords:
   - object-storage
   - s3
 # Chart version follows this repo's digit3 convention; set by the release workflow.
-version: 3.5.0
+version: 4.0.0
+# DIGIT 3.0 ships under Apache-2.0: MinIO is AGPL-3.0, so use digit3/backbone/seaweedfs instead.
+deprecated: true
 # appVersion tracks the MinIO server image release.
 appVersion: "RELEASE.2024-12-18T13-15-44Z"
 sources:
