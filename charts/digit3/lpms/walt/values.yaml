@@ -1,0 +1,80 @@
+labels:
+  app: "walt"
+  group: "lpms"
+
+ingress:
+  enabled: true
+  gateway: true
+  context: "walt"
+
+image:
+  repository: "waltid/issuer-api"
+  tag: "0.23.0"
+replicas: "1"
+httpPort: 7002
+appType: ""
+
+resources: |
+  requests:
+    cpu: "100m"
+    memory: "384Mi"
+  limits:
+    cpu: "300m"
+    memory: "768Mi"
+
+healthChecks:
+  enabled: false
+
+# ── App config (overridable per env) ──────────────────────────────────────────
+# boolean false: digit3 common treats any non-empty string (incl "false") as tracing-on.
+tracing-enabled: false
+otel-agent-image: "ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-java:latest"
+otel-service-name: "walt"
+otel-traces-exporter: "otlp"
+otel-metrics-exporter: "otlp"
+otel-exporter-otlp-endpoint: "http://open-telemetry-opentelemetry-collector.monitoring.svc.cluster.local:4317"
+otel-exporter-otlp-protocol: "grpc"
+otel-traces-sampler: "parentbased_always_on"
+
+# OpenTelemetry java-agent instrumentation, enabled by tracing-enabled.
+extraVolumes: |
+  {{- if eq (index .Values "tracing-enabled" | default "false" | toString) "true" }}
+  - name: otel-agent
+    emptyDir: {}
+  {{- end }}
+
+extraVolumeMounts: |
+  {{- if eq (index .Values "tracing-enabled" | default "false" | toString) "true" }}
+  - name: otel-agent
+    mountPath: /otel
+  {{- end }}
+
+initContainers:
+  extraInitContainers: |
+    {{- if eq (index .Values "tracing-enabled" | default "false" | toString) "true" }}
+    - name: otel-agent-init
+      image: {{ index .Values "otel-agent-image" | quote }}
+      imagePullPolicy: IfNotPresent
+      command: ["cp", "/javaagent.jar", "/otel/opentelemetry-javaagent.jar"]
+      volumeMounts:
+        - name: otel-agent
+          mountPath: /otel
+    {{- end }}
+
+env: |
+  {{- if eq (index .Values "tracing-enabled" | default "false" | toString) "true" }}
+  - name: JAVA_TOOL_OPTIONS
+    value: "-javaagent:/otel/opentelemetry-javaagent.jar"
+  - name: OTEL_SERVICE_NAME
+    value: {{ index .Values "otel-service-name" | quote }}
+  - name: OTEL_TRACES_EXPORTER
+    value: {{ index .Values "otel-traces-exporter" | quote }}
+  - name: OTEL_METRICS_EXPORTER
+    value: {{ index .Values "otel-metrics-exporter" | quote }}
+  - name: OTEL_EXPORTER_OTLP_ENDPOINT
+    value: {{ index .Values "otel-exporter-otlp-endpoint" | quote }}
+  - name: OTEL_EXPORTER_OTLP_PROTOCOL
+    value: {{ index .Values "otel-exporter-otlp-protocol" | quote }}
+  - name: OTEL_TRACES_SAMPLER
+    value: {{ index .Values "otel-traces-sampler" | quote }}
+  {{- end }}
