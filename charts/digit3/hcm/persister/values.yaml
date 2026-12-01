@@ -90,7 +90,7 @@ persist-yml-path: ""
 bulk-enabled: "false"
 batch-topics: ""              # comma-separated topics consumed in batches when bulk-enabled
 
-kafka-consumer-group-id: "persister"
+kafka-consumer-group-id: "infra-persist"
 kafka-producer-acks: "all"
 kafka-producer-idempotence: "true"
 dead-letter-max-retries: "5"

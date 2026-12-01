@@ -70,7 +70,7 @@ pod after a config change.
 | `configSync.image` | git-sync image | `registry.k8s.io/git-sync/git-sync:v4.4.0` |
 | `bulk-enabled` | `PERSISTER_BULK_ENABLED` | `false` |
 | `batch-topics` | `PERSISTER_BATCH_TOPICS` | `""` |
-| `kafka-consumer-group-id` | `SPRING_KAFKA_CONSUMER_GROUP_ID` | `persister` |
+| `kafka-consumer-group-id` | `SPRING_KAFKA_CONSUMER_GROUP_ID` | `infra-persist` |
 | `ingress.context` | `SERVER_SERVLET_CONTEXT_PATH` (`/<context>`) | `persister` |
 | `kafka-producer-acks` | `SPRING_KAFKA_PRODUCER_ACKS` | `all` |
 | `kafka-producer-idempotence` | `SPRING_KAFKA_PRODUCER_PROPERTIES_ENABLE_IDEMPOTENCE` | `true` |
@@ -85,7 +85,7 @@ pod after a config change.
 ## Differences from the 2.x persister chart
 
 - Chart, release, image (`egovio/persister`) and context path (`/persister`, was `/common-persist`) are all
-  named `persister`; the Kafka consumer group is `persister` (was `egov-infra-persist`).
+  named `persister`; the Kafka consumer group is `infra-persist` (was `egov-infra-persist`).
 - The 2.x config list (`egovernments/configs`) and the 2.x HCM batch topics are no longer
   defaults; set both per environment.
 - `JAEGER_SAMPLER_PARAM` dropped: tracing is OpenTelemetry via `common` (`tracing-enabled`).
