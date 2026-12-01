@@ -1,4 +1,13 @@
 releases:
+  - date: "2026-12-01"
+    ref: "PR-218"
+    title: "feat(hcm): persister chart for HCM 3.0"
+    author: "SriPadma8997-egov"
+    release_type: "major"
+    charts:
+      - name: "persister"
+        from: "0.0.0"
+        to: "3.0.0"
   - date: "2026-11-25"
     ref: "PR-177"
     title: "fix(hcm): source redis + service hosts from egov-config/egov-service-host (patch)"
