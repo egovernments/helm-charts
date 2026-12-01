@@ -4,7 +4,7 @@
 # package (third_party / external_charts, default core):
 #   core        part of the DIGIT 3.0 Core release (Apache-2.0): the licence must be Category A or B of the DIGIT 3.0
 #               Licences Review (.github/licence-gate/license-policy.json) or carry a licence-owner exception there.
-#   optional    opt-in package outside Core (e.g. Grafana/Loki observability, PostGIS); licence stated, not gated.
+#   optional    opt-in package outside Core (e.g. Grafana/Loki observability, Argo CD, PostGIS); licence stated, not gated.
 #   deprecated  kept only for environments that still run it; replaced in Core.
 #   extra       other products/tools hosted in this repo, not part of the Core release.
 #   Every entry's licence link is still verified (pinned, reachable, matching, unchanged). Problems with non-core
@@ -116,24 +116,24 @@ third_party:
     note: Fork of Apache Superset master; the upstream licence text is pinned to the 5.0.0 release.
   digit3/backbone/argo-cd:
     component: Argo CD
-    package: extra
+    package: optional
     tag_source: appVersion
     tag: v3.3.3
     licence: Apache-2.0
     licence_ref: v3.3.3
     licence_url: https://github.com/argoproj/argo-cd/blob/v3.3.3/LICENSE
     licence_sha256: c996fc213c94f4a4a838407d355b081226caa7b103a4f239bb87fb8f1d8e3a60
-    note: 'Open question (handover): does Argo CD ship with Core? Its single-node Redis is 8.2.3 (RSAL-2.0 OR SSPL-1.0 OR AGPL-3.0); redis-ha (HAProxy GPL-2.0) is disabled.'
+    note: 'Optional service, not part of DIGIT 3.0 Core (decided 2026-11-30). Argo CD is Apache-2.0, but its single-node Redis is 8.2.3 (RSAL-2.0 OR SSPL-1.0 OR AGPL-3.0); redis-ha (HAProxy GPL-2.0) is disabled.'
   digit3/backbone/argo-cd/upstream/redis-ha:
     component: Redis 8 (Argo CD HA cache)
-    package: extra
+    package: optional
     tag_source: image.tag
     tag: 8.2.1-alpine
     licence: RSAL-2.0 OR SSPL-1.0 OR AGPL-3.0-only
     licence_ref: 8.2.1
     licence_url: https://github.com/redis/redis/blob/8.2.1/LICENSE.txt
     licence_sha256: 4a0e416b9537688f30dfe69ddaceb2ca64d96b7df02a0a6760d376890ddc4e40
-    note: 'Disabled by default in the argo-cd chart (redis-ha.enabled: false). Includes HAProxy (GPL-2.0-or-later).'
+    note: 'Part of the optional Argo CD package, not Core. Disabled by default in the argo-cd chart (redis-ha.enabled: false). Includes HAProxy (GPL-2.0-or-later).'
   digit3/backbone/cert-manager:
     component: cert-manager
     tag_source: appVersion
