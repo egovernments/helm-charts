@@ -1,5 +1,17 @@
 releases:
   - date: "2026-12-01"
+    ref: "PR-210"
+    title: "refactor(lpms): move walt + metabase to lpms on the common library chart"
+    author: "shivam-eGov"
+    release_type: "patch"
+    charts:
+      - name: "metabase"
+        from: "0.0.0"
+        to: "3.0.0"
+      - name: "walt"
+        from: "0.0.0"
+        to: "3.0.0"
+  - date: "2026-12-01"
     ref: "PR-211"
     title: "refactor(lpms): keep charts env-neutral, externalize env/tenant-specific vars"
     author: "shivam-eGov"
