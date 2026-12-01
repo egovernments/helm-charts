@@ -1,0 +1,67 @@
+name: Chart version guard
+
+# Chart.yaml `version:` is owned by the RELEASE MECHANISM, not edited by hand. Versions are
+# derived from the published index.yaml and bumped by the single release:<major|minor|patch>
+# label on merge (see release.yaml / docs/release-sop.md). A PR may therefore set `version`
+# ONLY for a brand-new chart (its Chart.yaml is added in the PR - that value seeds the first
+# publish). For an existing chart the `version` line must be unchanged in the PR; to bump it,
+# merge with the release label instead.
+#
+# Wire 'chart-version-guard' as a REQUIRED status check on master.
+
+on:
+  pull_request:
+    paths:
+      - 'charts/**/Chart.yaml'
+
+permissions:
+  contents: read
+
+jobs:
+  chart-version-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check Chart.yaml version edits
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+
+          ver() { grep -E '^version:' | head -1 | sed -E 's/^version:[[:space:]]*"?([^"#]*)"?.*/\1/' | xargs || true; }
+
+          git diff --name-only --diff-filter=ACMR "$BASE" "$HEAD" -- charts \
+            | grep -E '(^|/)Chart\.yaml$' | sort -u > /tmp/charts.txt || true
+
+          if [[ ! -s /tmp/charts.txt ]]; then
+            echo "No Chart.yaml changes - nothing to check."; exit 0
+          fi
+
+          rc=0
+          while read -r cy; do
+            [[ -n "$cy" ]] || continue
+            # New chart: Chart.yaml did not exist at base -> version is the seed, allowed.
+            if ! git cat-file -e "$BASE:$cy" 2>/dev/null; then
+              echo "ok    $cy (new chart - version is the seed)"
+              continue
+            fi
+            base_v=$(git show "$BASE:$cy" | ver)
+            head_v=$(git show "$HEAD:$cy" | ver)
+            if [[ "$base_v" != "$head_v" ]]; then
+              echo "::error file=$cy::$cy: Chart.yaml version changed by hand ($base_v -> $head_v). Chart version is owned by the release mechanism (index.yaml + the release:<type> label), not edited in PRs. Revert the version line; bump it by merging with the release label. See docs/release-sop.md."
+              rc=1
+            else
+              echo "ok    $cy (version unchanged: ${base_v:-<none>})"
+            fi
+          done < /tmp/charts.txt
+
+          if [[ "$rc" -ne 0 ]]; then
+            echo "Chart version guard failed - see annotations above."
+            exit 1
+          fi
+          echo "All Chart.yaml version edits are allowed (new charts only)."
