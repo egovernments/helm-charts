@@ -35,29 +35,35 @@ resources: |
     cpu: "700m"
     memory: "2560Mi"
 
-# Metabase app DB (own, separate from platform coredb); db-host overridden per env.
+# ── App config (overridable per env) ──────────────────────────────────────────
+heap: "-Xmx1536m -Xms512m"
+# Metabase app DB (own, separate from platform coredb).
+db-type: "postgres"
 db-host: "postgres"
+db-port: "5432"
+db-name: "metabase_db"
+db-secret: "metabase"
 
 env: |
   - name: JAVA_OPTS
-    value: "-Xmx1536m -Xms512m"
+    value: {{ .Values.heap | quote }}
   - name: MB_JETTY_PORT
-    value: "8080"
+    value: {{ .Values.httpPort | quote }}
   - name: MB_DB_TYPE
-    value: "postgres"
+    value: {{ index .Values "db-type" | quote }}
   - name: MB_DB_HOST
     value: {{ index .Values "db-host" | quote }}
   - name: MB_DB_PORT
-    value: "5432"
+    value: {{ index .Values "db-port" | quote }}
   - name: MB_DB_DBNAME
-    value: "metabase_db"
+    value: {{ index .Values "db-name" | quote }}
   - name: MB_DB_USER
     valueFrom:
       secretKeyRef:
-        name: metabase
+        name: {{ index .Values "db-secret" }}
         key: username
   - name: MB_DB_PASS
     valueFrom:
       secretKeyRef:
-        name: metabase
+        name: {{ index .Values "db-secret" }}
         key: password
