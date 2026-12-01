@@ -23,9 +23,10 @@ initContainers:
     enabled: true
     schemaTable: "notify_schema"
     # TENANT_MIGRATION_ON_INIT: before the app starts, migrate every existing tenant's schema
-    # Off by default; set "true" when deploying onto a platform that already has tenants (account must
-    # be reachable: tenants are listed from it, and the pod retries until it is).
-    tenantMigrationOnInit: "false"
+    # On: every pod roll migrates every existing tenant before the app starts (no-op when current).
+    # Account must be reachable (tenants are listed from it; the pod retries until it is). With account's
+    # platform-auth-enabled "true", also set ACCOUNT_TOKEN_URL / ACCOUNT_CLIENT_ID / ACCOUNT_CLIENT_SECRET.
+    tenantMigrationOnInit: "true"
     image:
       repository: "notify-db"
     env: |
@@ -69,6 +70,17 @@ initContainers:
             configMapKeyRef:
               name: egov-service-host
               key: account
+        {{- if index .Values "tenant-migration-token-url" }}
+        - name: ACCOUNT_TOKEN_URL
+          value: {{ index .Values "tenant-migration-token-url" | quote }}
+        - name: ACCOUNT_CLIENT_ID
+          value: {{ index .Values "tenant-migration-client-id" | quote }}
+        - name: ACCOUNT_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: {{ index .Values "tenant-migration-client-secret-name" | quote }}
+              key: client-secret
+        {{- end }}
 
 # ── Container ─────────────────────────────────────────────────────────────────
 image:
@@ -96,6 +108,14 @@ kafka-consumer-group: "notify-service"
 redis-db: "0"
 tenant-migration-enabled: "true"
 tenant-migration-delete-topic: "account-delete-tenant"   # = account's topic-delete-tenant
+tenant-migration-delete-mode: "RENAME"          # RENAME (keep as deleted_<epoch>_<code>, drop after grace) | RETAIN | DROP
+tenant-migration-delete-grace-period: "30d"     # how long a renamed schema is kept (RENAME)
+tenant-migration-reconcile-interval: "15m"      # periodic re-check of every tenant in the running app
+# Platform token for listing tenants; needed only when account's platform-auth-enabled is "true".
+# Leave token-url blank to send no token. The secret is read from tenant-migration-client-secret-name / key client-secret.
+tenant-migration-token-url: ""
+tenant-migration-client-id: ""
+tenant-migration-client-secret-name: ""
 tenant-migration-consumer-group: "notify-service"
 topic-send-enabled: "true"
 
@@ -207,6 +227,29 @@ env: |
   # account's tenant-delete event; tenant-migration drops that tenant's schema
   - name: TENANT_MIGRATION_DELETE_TOPIC
     value: {{ index .Values "tenant-migration-delete-topic" | quote }}
+  # tenant-migration reads account's tenant list: periodic reconcile, delete check, migrate-on-miss
+  - name: DIGIT_TENANTMIGRATION_ACCOUNT_HOST
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: account
+  - name: DIGIT_TENANTMIGRATION_DELETE_MODE
+    value: {{ index .Values "tenant-migration-delete-mode" | quote }}
+  - name: DIGIT_TENANTMIGRATION_DELETE_GRACEPERIOD
+    value: {{ index .Values "tenant-migration-delete-grace-period" | quote }}
+  - name: DIGIT_TENANTMIGRATION_RECONCILE_INTERVAL
+    value: {{ index .Values "tenant-migration-reconcile-interval" | quote }}
+  {{- if index .Values "tenant-migration-token-url" }}
+  - name: DIGIT_TENANTMIGRATION_ACCOUNT_TOKENURL
+    value: {{ index .Values "tenant-migration-token-url" | quote }}
+  - name: DIGIT_TENANTMIGRATION_ACCOUNT_CLIENTID
+    value: {{ index .Values "tenant-migration-client-id" | quote }}
+  - name: DIGIT_TENANTMIGRATION_ACCOUNT_CLIENTSECRET
+    valueFrom:
+      secretKeyRef:
+        name: {{ index .Values "tenant-migration-client-secret-name" | quote }}
+        key: client-secret
+  {{- end }}
   - name: TENANT_MIGRATION_SCHEMA_TABLE
     value: {{ .Values.initContainers.dbMigration.schemaTable | quote }}
   - name: TENANT_MIGRATION_CONSUMER_GROUP
