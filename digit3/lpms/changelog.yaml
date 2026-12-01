@@ -1,5 +1,14 @@
 releases:
   - date: "2026-12-01"
+    ref: "PR-212"
+    title: "refactor(lpms): move pdf-v3 chart from utilities to lpms"
+    author: "shivam-eGov"
+    release_type: "patch"
+    charts:
+      - name: "pdf-v3"
+        from: "0.0.0"
+        to: "3.0.0"
+  - date: "2026-12-01"
     ref: "PR-210"
     title: "refactor(lpms): move walt + metabase to lpms on the common library chart"
     author: "shivam-eGov"
