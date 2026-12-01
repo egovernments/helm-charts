@@ -1,0 +1,6 @@
+# CI render only (chart-ci / image-check): persist-yml-path is required and has no default.
+persist-yml-path: "file:///work-dir/configs/persister/sample-persister.yml"
+configSync:
+  enabled: true
+  repo: "git@github.com:example/configs.git"
+  ref: "main"
