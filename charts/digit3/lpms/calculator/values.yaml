@@ -21,6 +21,7 @@ healthChecks:
 
 initContainers:
   dbMigration:
+    # per-service flyway history table in the shared egov postgres
     schemaTable: "calculator_schema"
     enabled: true
     image:

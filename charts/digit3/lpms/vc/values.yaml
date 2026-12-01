@@ -24,6 +24,7 @@ healthChecks:
 
 initContainers:
   dbMigration:
+    # per-service flyway history table in the shared egov postgres
     schemaTable: "vc_schema"
     enabled: true
     image:

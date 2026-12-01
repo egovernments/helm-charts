@@ -21,6 +21,7 @@ healthChecks:
 
 initContainers:
   dbMigration:
+    # per-service flyway history table in the shared egov postgres
     schemaTable: "license_certificate_schema"
     enabled: true
     image:
