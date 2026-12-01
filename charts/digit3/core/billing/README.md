@@ -97,6 +97,7 @@ Hosts come from `egov-service-host` (see the platform table); the paths below ar
 | Key | Env var | Description | Default |
 |---|---|---|---|
 | `tenant-migration-enabled` | `TENANT_MIGRATION_ENABLED` | Consume tenant-migration events | `true` |
+| `tenant-migration-delete-topic` | `TENANT_MIGRATION_DELETE_TOPIC` | Account's tenant-delete topic; the tenant's schema is dropped on delete | `account-delete-tenant` |
 | `schema-separation-mode` | `SCHEMA_SEPARATION_MODE` | Per-tenant schema isolation | `true` |
 | `tenant-migration-consumer-group` | `TENANT_MIGRATION_CONSUMER_GROUP` | Tenant-migration consumer group | `billing` |
 
@@ -106,6 +107,7 @@ Hosts come from `egov-service-host` (see the platform table); the paths below ar
 |---|---|---|---|
 | `spring-flyway-enabled` | `SPRING_FLYWAY_ENABLED` | App-boot Flyway; off because the init container runs migrations | `false` |
 | `initContainers.dbMigration.schemaTable` | `SCHEMA_TABLE` / `TENANT_MIGRATION_SCHEMA_TABLE` | Flyway history table | `billing_schema` |
+| `initContainers.dbMigration.tenantMigrationOnInit` | `TENANT_MIGRATION_ON_INIT` (init) | Migrate every existing tenant's schema before the app starts (turn on where tenants already exist); the init container also gets `TENANT_MIGRATION_ENABLED` and `ACCOUNT_SERVICE_HOST` (`egov-service-host` key `account`) | `false` |
 
 ### Observability
 
@@ -127,7 +129,7 @@ These are injected from `cluster-configs` resources and must exist in the target
 | `BILLING_IDGEN_HOST` | `egov-service-host` / `idgen` |
 | `BILLING_APPORTION_HOST` | `egov-service-host` / `apportion` |
 | `BILLING_FILESTORE_HOST` | `egov-service-host` / `filestore` |
-| `ACCOUNTS_HOST` | `egov-service-host` / `account` |
+| `ACCOUNT_SERVICE_HOST` | `egov-service-host` / `account` (init container; used only when `tenantMigrationOnInit` is on) |
 | `MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT` | `egov-config` / `otel-tracing-export-otlp-endpoint` |
 | `DB_URL` / `FLYWAY_LOCATIONS` | `egov-config` (init container) |
 | `FLYWAY_USER` / `FLYWAY_PASSWORD` | secret `db` (init container) |

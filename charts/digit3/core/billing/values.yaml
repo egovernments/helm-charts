@@ -24,6 +24,10 @@ initContainers:
   dbMigration:
     enabled: true
     schemaTable: "billing_schema"
+    # TENANT_MIGRATION_ON_INIT: before the app starts, migrate every existing tenant's schema
+    # Off by default; set "true" when deploying onto a platform that already has tenants (account must
+    # be reachable: tenants are listed from it, and the pod retries until it is).
+    tenantMigrationOnInit: "false"
     image:
       repository: "billing-db"
     env: |
@@ -55,6 +59,18 @@ initContainers:
         value: public
       - name: FLYWAY_DEFAULT_SCHEMA
         value: public
+      # ── Existing tenants (tenant-migration reconcile) ──
+      # migrate.sh runs it only when TENANT_MIGRATION_ON_INIT and the app's tenant switch are both true;
+      # it can't see the app's default, so the switch is passed explicitly.
+      - name: TENANT_MIGRATION_ON_INIT
+        value: {{ .Values.initContainers.dbMigration.tenantMigrationOnInit | quote }}
+      - name: TENANT_MIGRATION_ENABLED
+        value: {{ index .Values "tenant-migration-enabled" | quote }}
+      - name: ACCOUNT_SERVICE_HOST
+        valueFrom:
+          configMapKeyRef:
+            name: egov-service-host
+            key: account
 
 # ── Container ─────────────────────────────────────────────────────────────────
 image:
@@ -98,6 +114,7 @@ filestore-download-path: "filestore/v3/files/{id}"
 pdf-fail-on-error: "false"
 pubsub-type: "kafka"
 tenant-migration-enabled: "true"
+tenant-migration-delete-topic: "account-delete-tenant"   # = account's topic-delete-tenant
 schema-separation-mode: "true"
 tenant-migration-consumer-group: "billing"
 metrics-export-enabled: "false"
@@ -162,13 +179,7 @@ env: |
     value: {{ index .Values "filestore-upload-path" | quote }}
   - name: BILLING_FILESTORE_DOWNLOAD_PATH
     value: {{ index .Values "filestore-download-path" | quote }}
-  # egov-service-host has no account key (nothing else calls account by host)
-  - name: ACCOUNTS_HOST
-    valueFrom:
-      configMapKeyRef:
-        name: egov-service-host
-        key: account
-  # a filestore/account outage must not fail bill generation; PDF backfilled later
+  # a PDF or filestore outage must not fail bill generation; PDF backfilled later
   - name: BILLING_PDF_FAIL_ON_ERROR
     value: {{ index .Values "pdf-fail-on-error" | quote }}
 
@@ -186,6 +197,9 @@ env: |
   # SCHEMA_TABLE must equal initContainers.dbMigration.schemaTable above
   - name: TENANT_MIGRATION_ENABLED
     value: {{ index .Values "tenant-migration-enabled" | quote }}
+  # account's tenant-delete event; tenant-migration drops that tenant's schema
+  - name: TENANT_MIGRATION_DELETE_TOPIC
+    value: {{ index .Values "tenant-migration-delete-topic" | quote }}
   - name: SCHEMA_SEPARATION_MODE
     value: {{ index .Values "schema-separation-mode" | quote }}
   - name: TENANT_MIGRATION_SCHEMA_TABLE

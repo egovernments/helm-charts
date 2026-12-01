@@ -45,6 +45,7 @@ Shared infrastructure endpoints (database, Kafka, Redis, OpenTelemetry, Vault) a
 | `image.repository` | Backend image name | `otp` |
 | `httpPort` | Container + service port (`SERVER_PORT`) | `8080` (from common) |
 | `initContainers.dbMigration.schemaTable` | Flyway history table (`SCHEMA_TABLE` / `MIGRATION_SCHEMA_TABLE`) | `otp_schema` |
+| `initContainers.dbMigration.tenantMigrationOnInit` | `TENANT_MIGRATION_ON_INIT` (init) | Migrate every existing tenant's schema before the app starts (turn on where tenants already exist); the init container also gets `TENANT_MIGRATION_ENABLED` and `ACCOUNT_SERVICE_HOST` (`egov-service-host` key `account`) | `false` |
 
 ### Routing
 
@@ -75,6 +76,7 @@ Shared infrastructure endpoints (database, Kafka, Redis, OpenTelemetry, Vault) a
 | Key | Env var | Description | Default |
 |---|---|---|---|
 | `tenant-migration-enabled` | `TENANT_MIGRATION_ENABLED` | Consume tenant-migration events | `true` |
+| `tenant-migration-delete-topic` | `TENANT_MIGRATION_DELETE_TOPIC` | Account's tenant-delete topic; the tenant's schema is dropped on delete | `account-delete-tenant` |
 | `schema-separation-mode` | `SCHEMA_SEPARATION_MODE` | Per-tenant schema isolation | `true` |
 | `schema-separation-topic` | `SCHEMA_SEPARATION_TOPIC` | Migration topic | `account-migration` |
 

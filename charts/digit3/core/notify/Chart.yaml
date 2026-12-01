@@ -3,7 +3,7 @@ name: notify
 description: Multi-channel notifications (SMS, email, WhatsApp, push)
 type: application
 version: 3.1.5
-appVersion: "master-b66f90b"
+appVersion: "master-8f13f66"
 dependencies:
   - name: common
     version: 3.1.2

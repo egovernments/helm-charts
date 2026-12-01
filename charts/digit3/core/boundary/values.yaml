@@ -22,6 +22,10 @@ initContainers:
   dbMigration:
     enabled: true
     schemaTable: "boundary_schema"
+    # TENANT_MIGRATION_ON_INIT: before the app starts, migrate every existing tenant's schema
+    # Off by default; set "true" when deploying onto a platform that already has tenants (account must
+    # be reachable: tenants are listed from it, and the pod retries until it is).
+    tenantMigrationOnInit: "false"
     image:
       repository: "boundary-db"
     env: |
@@ -53,6 +57,21 @@ initContainers:
           value: public
         - name: FLYWAY_DEFAULT_SCHEMA
           value: public
+        # ── Existing tenants (tenant-migration reconcile) ──
+        # migrate.sh runs it only when TENANT_MIGRATION_ON_INIT and the app's tenant switch are both true;
+        # it can't see the app's default, so the switch is passed explicitly.
+        - name: TENANT_MIGRATION_ON_INIT
+          value: {{ .Values.initContainers.dbMigration.tenantMigrationOnInit | quote }}
+        - name: TENANT_MIGRATION_ENABLED
+          value: {{ index .Values "tenant-migration-enabled" | quote }}
+        - name: ACCOUNT_SERVICE_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: egov-service-host
+              key: account
+        # PostGIS migrations (/flyway/postgis) only when geo search is on; keep equal to the app's value.
+        - name: GEO_SEARCH_ENABLED
+          value: {{ index .Values "geo-search-enabled" | quote }}
 
 # ── Container ─────────────────────────────────────────────────────────────────
 image:
@@ -81,8 +100,11 @@ resources: |
 context-path: ""  # blank -> /<ingress.context>
 boundary-basepath: "http://boundary:8080/"
 cache-type: "inmemory"
+# geo (lat/long) search needs PostGIS (GPL-2.0-or-later, optional); off = plain PostgreSQL, geo searches get 400
+geo-search-enabled: "false"
 filestore-endpoint: "/filestore/v1/files"
 tenant-migration-enabled: "true"
+tenant-migration-delete-topic: "account-delete-tenant"   # = account's topic-delete-tenant
 schema-separation-mode: "true"
 schema-separation-topic: "account-migration"
 migration-locations: "classpath:db/migration"
@@ -126,6 +148,9 @@ env: |
     value: {{ index .Values "boundary-basepath" | quote }}
   - name: CACHE_TYPE
     value: {{ index .Values "cache-type" | quote }}
+  # also passed to the migration init container (PostGIS migrations)
+  - name: GEO_SEARCH_ENABLED
+    value: {{ index .Values "geo-search-enabled" | quote }}
 
   # ── Filestore ────────────────────────────────────────────────────────────
   - name: FILESTORE_BASEPATH
@@ -140,6 +165,9 @@ env: |
   # consume account-migration, migrate into the tenant schema
   - name: TENANT_MIGRATION_ENABLED
     value: {{ index .Values "tenant-migration-enabled" | quote }}
+  # account's tenant-delete event; tenant-migration drops that tenant's schema
+  - name: TENANT_MIGRATION_DELETE_TOPIC
+    value: {{ index .Values "tenant-migration-delete-topic" | quote }}
   - name: SCHEMA_SEPARATION_MODE
     value: {{ index .Values "schema-separation-mode" | quote }}
   - name: SCHEMA_SEPARATION_TOPIC

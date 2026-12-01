@@ -31,6 +31,10 @@ initContainers:
   dbMigration:
     enabled: true
     schemaTable: "pg_service_schema"
+    # TENANT_MIGRATION_ON_INIT: before the app starts, migrate every existing tenant's schema
+    # Off by default; set "true" when deploying onto a platform that already has tenants (account must
+    # be reachable: tenants are listed from it, and the pod retries until it is).
+    tenantMigrationOnInit: "false"
     image:
       repository: "pg-service-db"
     env: |
@@ -62,6 +66,22 @@ initContainers:
         value: public
       - name: FLYWAY_DEFAULT_SCHEMA
         value: public
+      # ── Existing tenants (tenant-migration reconcile) ──
+      # migrate.sh runs it only when TENANT_MIGRATION_ON_INIT and the app's tenant switch are both true;
+      # it can't see the app's default, so the switch is passed explicitly.
+      - name: TENANT_MIGRATION_ON_INIT
+        value: {{ .Values.initContainers.dbMigration.tenantMigrationOnInit | quote }}
+      - name: TENANT_MIGRATION_ENABLED
+        value: {{ index .Values "tenant-migration-enabled" | quote }}
+      - name: ACCOUNT_SERVICE_HOST
+        valueFrom:
+          configMapKeyRef:
+            name: egov-service-host
+            key: account
+      # Quartz tables (/flyway/sql/quartz) are public-only; tenant schemas get migration/ only,
+      # matching the app's tenant-migration flyway-locations.
+      - name: TENANT_FLYWAY_LOCATIONS
+        value: "filesystem:/flyway/sql/migration"
 
 # ── Container ─────────────────────────────────────────────────────────────────
 image:
@@ -115,6 +135,7 @@ individual-create-path: "individual/v3/individuals"
 individual-search-path: "individual/v3/individuals"
 user-create-enabled: "false"
 tenant-migration-enabled: "true"
+tenant-migration-delete-topic: "account-delete-tenant"   # = account's topic-delete-tenant
 schema-separation-mode: "true"
 tenant-migration-consumer-group: "pg-service"
 stripe-currency: "inr"
@@ -222,6 +243,9 @@ env: |
   # SCHEMA_TABLE must equal initContainers.dbMigration.schemaTable above; set once at initial deployment
   - name: TENANT_MIGRATION_ENABLED
     value: {{ index .Values "tenant-migration-enabled" | quote }}
+  # account's tenant-delete event; tenant-migration drops that tenant's schema
+  - name: TENANT_MIGRATION_DELETE_TOPIC
+    value: {{ index .Values "tenant-migration-delete-topic" | quote }}
   # some services spell the same switch SCHEMA_SEPARATION_MODE
   - name: SCHEMA_SEPARATION_MODE
     value: {{ index .Values "schema-separation-mode" | quote }}

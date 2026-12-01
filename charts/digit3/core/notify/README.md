@@ -46,6 +46,7 @@ Shared infrastructure endpoints (database, Kafka, Redis, OpenTelemetry) and the 
 | `httpPort` | Container + service port (`SERVER_PORT`) | `8080` (from common) |
 | `heap` | JVM memory flags (`JAVA_TOOL_OPTIONS`) | `-XX:InitialRAMPercentage=50.0 -XX:MaxRAMPercentage=75.0` |
 | `initContainers.dbMigration.schemaTable` | Flyway history table (`SCHEMA_TABLE` / `TENANT_MIGRATION_SCHEMA_TABLE`) | `notify_schema` |
+| `initContainers.dbMigration.tenantMigrationOnInit` | `TENANT_MIGRATION_ON_INIT` (init) | Migrate every existing tenant's schema before the app starts (turn on where tenants already exist); the init container also gets `TENANT_MIGRATION_ENABLED` and `ACCOUNT_SERVICE_HOST` (`egov-service-host` key `account`) | `false` |
 
 ### Routing
 
@@ -84,6 +85,7 @@ Provider credentials are platform-sourced (see below). Jars are baked into the i
 | Key | Env var | Description | Default |
 |---|---|---|---|
 | `tenant-migration-enabled` | `TENANT_MIGRATION_ENABLED` | Consume tenant-migration events | `true` |
+| `tenant-migration-delete-topic` | `TENANT_MIGRATION_DELETE_TOPIC` | Account's tenant-delete topic; the tenant's schema is dropped on delete | `account-delete-tenant` |
 | `tenant-migration-consumer-group` | `TENANT_MIGRATION_CONSUMER_GROUP` | Migration consumer group | `notify-service` |
 
 ### Kafka

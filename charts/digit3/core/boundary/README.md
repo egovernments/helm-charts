@@ -58,6 +58,7 @@ Shared infrastructure endpoints (database, Kafka, Redis, OpenTelemetry) are **no
 |---|---|---|---|
 | `boundary-basepath` | `BOUNDARY_BASEPATH` | Self base URL | `http://boundary:8080/` |
 | `cache-type` | `CACHE_TYPE` | Cache backend (`inmemory` or `redis`) | `inmemory` |
+| `geo-search-enabled` | `GEO_SEARCH_ENABLED` (app and init) | Geo (lat/long) search; `true` needs a PostGIS database and applies the `/flyway/postgis` migrations | `false` |
 
 ### Filestore
 
@@ -70,6 +71,7 @@ Shared infrastructure endpoints (database, Kafka, Redis, OpenTelemetry) are **no
 | Key | Env var | Description | Default |
 |---|---|---|---|
 | `tenant-migration-enabled` | `TENANT_MIGRATION_ENABLED` | Consume tenant-migration events | `true` |
+| `tenant-migration-delete-topic` | `TENANT_MIGRATION_DELETE_TOPIC` | Account's tenant-delete topic; the tenant's schema is dropped on delete | `account-delete-tenant` |
 | `schema-separation-mode` | `SCHEMA_SEPARATION_MODE` | Per-tenant schema isolation | `true` |
 | `schema-separation-topic` | `SCHEMA_SEPARATION_TOPIC` | Migration topic | `account-migration` |
 
@@ -78,6 +80,7 @@ Shared infrastructure endpoints (database, Kafka, Redis, OpenTelemetry) are **no
 | Key | Env var | Description | Default |
 |---|---|---|---|
 | `initContainers.dbMigration.schemaTable` | `SCHEMA_TABLE` / `MIGRATION_SCHEMA_TABLE` | Flyway history table | `boundary_schema` |
+| `initContainers.dbMigration.tenantMigrationOnInit` | `TENANT_MIGRATION_ON_INIT` (init) | Migrate every existing tenant's schema before the app starts (turn on where tenants already exist); the init container also gets `TENANT_MIGRATION_ENABLED` and `ACCOUNT_SERVICE_HOST` (`egov-service-host` key `account`) | `false` |
 | `migration-locations` | `MIGRATION_FLYWAY_LOCATIONS` | App-level migration scripts | `classpath:db/migration` |
 
 ### Kafka
