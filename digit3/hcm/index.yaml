@@ -3,7 +3,7 @@ entries:
   facility:
     - apiVersion: v2
       appVersion: master-c1dc738
-      created: "2026-11-25T12:58:43.046059342Z"
+      created: "2026-12-01T12:08:22.040236481Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -17,7 +17,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: master-c1dc738
-      created: "2026-11-25T12:58:43.04495506Z"
+      created: "2026-12-01T12:08:22.039161595Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -29,10 +29,25 @@ entries:
       urls:
         - https://helm.digit.org/digit3/hcm/facility/facility-3.0.0.tgz
       version: 3.0.0
+  persister:
+    - apiVersion: v2
+      appVersion: master-3b238aa
+      created: "2026-12-01T12:08:22.041289116Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.1.3
+      description: Persister (HCM) - consumes Kafka topics and writes the records to PostgreSQL, driven by persister YAML configs.
+      digest: 7f84ca35a31894d8b9fdc4a35efa84328f1a77262e91d21aa2aad571f4c0544e
+      name: persister
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/hcm/persister/persister-3.0.0.tgz
+      version: 3.0.0
   product:
     - apiVersion: v2
       appVersion: master-c1dc738
-      created: "2026-11-25T12:58:43.047646572Z"
+      created: "2026-12-01T12:08:22.043127238Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -46,7 +61,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: master-c1dc738
-      created: "2026-11-25T12:58:43.046853954Z"
+      created: "2026-12-01T12:08:22.042231891Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -61,7 +76,7 @@ entries:
   project-factory:
     - apiVersion: v2
       appVersion: master-product-2.2.1-76ce514
-      created: "2026-11-25T12:58:43.049431456Z"
+      created: "2026-12-01T12:08:22.04604545Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -75,7 +90,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: master-product-2.2.1-76ce514
-      created: "2026-11-25T12:58:43.048509996Z"
+      created: "2026-12-01T12:08:22.044718996Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -87,4 +102,4 @@ entries:
       urls:
         - https://helm.digit.org/digit3/hcm/project-factory/project-factory-3.0.0.tgz
       version: 3.0.0
-generated: "2026-11-25T12:58:43.043352067Z"
+generated: "2026-12-01T12:08:22.037817449Z"
