@@ -21,6 +21,7 @@ healthChecks:
 
 initContainers:
   dbMigration:
+    schemaTable: "schema_registry_schema"
     enabled: true
     image:
       repository: "schema-registry-db"

@@ -24,6 +24,7 @@ healthChecks:
 
 initContainers:
   dbMigration:
+    schemaTable: "vc_schema"
     enabled: true
     image:
       repository: "vc-db"

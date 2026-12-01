@@ -21,6 +21,7 @@ healthChecks:
 
 initContainers:
   dbMigration:
+    schemaTable: "license_certificate_schema"
     enabled: true
     image:
       repository: "license-certificate-db"
