@@ -14,7 +14,7 @@ appType: "node"
 httpPort: 80
 
 # tenant default; override per env.
-tenantId: "ESMAGICO"
+tenantId: ""   # tenant is env-specific; set in the env file (lpms-lts.yaml)
 
 healthChecks:
   enabled: true

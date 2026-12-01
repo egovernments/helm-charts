@@ -13,6 +13,8 @@ replicas: 1
 appType: "node"         # common injects API_PROXY_TARGET, VITE_API_PROXY_TARGET, VITE_POSTHOG_*
 httpPort: 80
 
+masterTenantId: ""      # env-specific master tenant; set in the env file (lpms-lts.yaml)
+
 healthChecks:
   enabled: true
   livenessProbePath: "/health"
@@ -32,7 +34,7 @@ env: |
   - name: VITE_APP_BASE_URL
     value: "https://{{ .Values.global.domain }}"
   - name: VITE_MASTER_TENANT_ID
-    value: "BASETENANT"
+    value: {{ .Values.masterTenantId | quote }}
   - name: VITE_MASTER_TENANT_KEYCLOAK_CLIENT_ID
     value: "auth-server"
   - name: VITE_KEYCLOAK_URL

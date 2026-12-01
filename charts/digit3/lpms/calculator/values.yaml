@@ -39,7 +39,10 @@ env: |
   - name: SERVER_PORT
     value: {{ .Values.httpPort | quote }}
   - name: EGOV_BILLING_HOST
-    value: "http://billing.egov:8080"
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: billing
   - name: REDIS_HOST
     value: "redis.backbone"
   - name: REDIS_PORT

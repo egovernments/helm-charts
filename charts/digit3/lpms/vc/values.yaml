@@ -54,4 +54,7 @@ env: |
         name: vault-approle
         key: secret-id
   - name: LOCALIZATION_SERVICE_URL
-    value: "http://localization.egov:8080"
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: localization

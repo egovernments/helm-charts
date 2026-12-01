@@ -38,10 +38,6 @@ env: |
     value: {{ .Values.heap | quote }}
   - name: APP_PORT
     value: {{ .Values.httpPort | quote }}
-  - name: LOGGING_LEVEL_ORG_EGOV_CERTIFICATE
-    value: "DEBUG"
-  - name: MASTER_TENANT_SCHEMA
-    value: "BASETENANT"
 
   # redis
   - name: SPRING_DATA_REDIS_HOST
@@ -69,37 +65,79 @@ env: |
   - name: EGOV_PDF_SERVICE_INTERNAL_HOST
     value: "http://pdf-v3:8080"
 
-  # platform services
+  # platform services: hosts come from the egov-service-host configmap (per-env).
   - name: EGOV_IDGEN_HOST
-    value: "http://idgen.egov:8080"
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: idgen
   - name: EGOV_WORKFLOW_HOST
-    value: "http://workflow.egov:8080"
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: workflow
   - name: EGOV_WORKFLOW_INTERNAL_HOST
-    value: "http://workflow.egov:8080"
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: workflow
   - name: EGOV_WORKFLOW_INTERNAL_TRANSITION_SEGMENT
     value: "system"
   - name: EGOV_FILESTORE_HOST
-    value: "http://filestore.egov:8080"
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: filestore
   - name: EGOV_FILESTORE_INTERNAL_HOST
-    value: "http://filestore.egov:8080"
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: filestore
   - name: EGOV_MDMS_HOST
-    value: "http://mdms-v2:8080"
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: mdms-v2
   - name: EGOV_BILLING_HOST
-    value: "http://billing.egov:8080"
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: billing
   - name: EGOV_BILLING_INTERNAL_HOST
-    value: "http://billing.egov:8080"
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: billing
   - name: EGOV_BOUNDARY_HOST
-    value: "http://boundary.egov:8080"
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: boundary
   - name: EGOV_INDIVIDUAL_HOST
-    value: "http://individual.egov:8080"
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: individual
   - name: EGOV_NOTIFICATION_HOST
-    value: "http://notify:8080"
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: notification
   - name: EGOV_REGISTRY_HOST
-    value: "http://registry.egov:8080"
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: registry
   - name: EGOV_LOCALIZATION_HOST
-    value: "http://localization.egov:8080"
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: localization
   - name: EGOV_EMPLOYEE_HOST
-    value: "http://employee.egov:8080"
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: employee
 
   # gateway-fronted services
   - name: EGOV_CALCULATION_HOST
@@ -148,10 +186,6 @@ env: |
   # metabase (embedded dashboards)
   - name: EGOV_METABASE_HOST
     value: "https://{{ .Values.global.domain }}/metabase"
-  - name: EGOV_METABASE_DATABASE_ID
-    value: "3"
-  - name: EGOV_METABASE_COLLECTION_ID
-    value: "8"
   - name: EGOV_METABASE_API_KEY
     valueFrom:
       secretKeyRef:
