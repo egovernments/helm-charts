@@ -59,6 +59,7 @@ first_party:
 - digit3/crest/crest
 - digit3/crest/crest-ui
 - digit3/hcm/facility
+- digit3/hcm/persister
 - digit3/hcm/product
 - digit3/hcm/project-factory
 - digit3/health/beneficiary-idgen
