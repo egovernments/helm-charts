@@ -1,0 +1,63 @@
+labels:
+  app: "metabase"
+  group: "lpms"
+
+ingress:
+  enabled: true
+  gateway: true
+  context: "metabase"
+
+initContainers:
+  dbMigration:
+    enabled: false
+
+image:
+  repository: "metabase/metabase"
+  tag: "v0.58.22"
+replicas: "1"
+appType: ""
+memory_limits: 1500Mi
+memory_requests: 768Mi
+cpu_limits: "700m"
+cpu_requests: "350m"
+
+# Probes: digit3 common prefixes the path with /{ingress.context}, so this is /metabase/{livez,readyz}.
+healthChecks:
+  enabled: true
+  livenessProbePath: "/livez"
+  readinessProbePath: "/readyz"
+
+resources: |
+  requests:
+    cpu: "350m"
+    memory: "1024Mi"
+  limits:
+    cpu: "700m"
+    memory: "2560Mi"
+
+# Metabase app DB (own, separate from platform coredb); db-host overridden per env.
+db-host: "postgres"
+
+env: |
+  - name: JAVA_OPTS
+    value: "-Xmx1536m -Xms512m"
+  - name: MB_JETTY_PORT
+    value: "8080"
+  - name: MB_DB_TYPE
+    value: "postgres"
+  - name: MB_DB_HOST
+    value: {{ index .Values "db-host" | quote }}
+  - name: MB_DB_PORT
+    value: "5432"
+  - name: MB_DB_DBNAME
+    value: "metabase_db"
+  - name: MB_DB_USER
+    valueFrom:
+      secretKeyRef:
+        name: metabase
+        key: username
+  - name: MB_DB_PASS
+    valueFrom:
+      secretKeyRef:
+        name: metabase
+        key: password

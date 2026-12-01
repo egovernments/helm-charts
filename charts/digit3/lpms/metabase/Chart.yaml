@@ -9,3 +9,7 @@ sources:
   - https://github.com/metabase/metabase
 annotations:
   digit.org/upstream-image: metabase/metabase
+dependencies:
+  - name: common
+    version: 3.1.3
+    repository: https://helm.digit.org/digit3/common
