@@ -511,21 +511,6 @@ entries:
       urls:
         - https://helm.digit.org/digit3/backbone/matomo/matomo-3.0.0.tgz
       version: 3.0.0
-  metabase:
-    - annotations:
-        digit.org/upstream-image: metabase/metabase
-      apiVersion: v2
-      appVersion: v0.58.22
-      created: "2026-11-30T13:16:54.803225655Z"
-      description: Metabase analytics (LPMS certificate dashboards); own Postgres app DB
-      digest: d614f225ec3c5513b4cc7d8825905f6600bf228ecc4b6cbf21293ef630fab926
-      name: metabase
-      sources:
-        - https://github.com/metabase/metabase
-      type: application
-      urls:
-        - https://helm.digit.org/digit3/backbone/metabase/metabase-3.0.0.tgz
-      version: 3.0.0
   minio:
     - annotations:
         digit.org/source: egovernments/DIGIT-DevOps digit-lts deploy-as-code/helm/charts/backbone-services/minio (1.0.0) + standalone mode, existingSecretKeys, bucket provisioning sidecar, probes
@@ -1237,20 +1222,5 @@ entries:
         - https://github.com/hashicorp/vault-csi-provider
       urls:
         - https://helm.digit.org/digit3/backbone/vault/vault-3.0.0.tgz
-      version: 3.0.0
-  walt:
-    - annotations:
-        digit.org/upstream-image: waltid/issuer-api
-      apiVersion: v2
-      appVersion: 0.23.0
-      created: "2026-11-30T13:16:54.83782043Z"
-      description: walt.id issuer-api (verifiable credential issuance) for the LPMS vc service
-      digest: 6ab7aff5e49e9aafa33a52bc6766fc2b761479193a02673ac5bc736c7fac834d
-      name: walt
-      sources:
-        - https://github.com/walt-id/waltid-identity
-      type: application
-      urls:
-        - https://helm.digit.org/digit3/backbone/walt/walt-3.0.0.tgz
       version: 3.0.0
 generated: "2026-11-30T13:16:54.756392852Z"

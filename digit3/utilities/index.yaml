@@ -29,19 +29,4 @@ entries:
       urls:
         - https://helm.digit.org/digit3/utilities/inbox/inbox-3.0.0.tgz
       version: 3.0.0
-  pdf-v3:
-    - apiVersion: v2
-      appVersion: dev-0abe325-8
-      created: "2026-11-30T08:56:14.232130572Z"
-      dependencies:
-        - name: common
-          repository: https://helm.digit.org/digit3/common
-          version: 3.1.2
-      description: PDF generation service (v3, Playwright) for DIGIT 3.0
-      digest: 5bc8b03070db2bd8bfc70615e718dffed1669aaa8dd0a1229d3f5ac6dbc6d6fe
-      name: pdf-v3
-      type: application
-      urls:
-        - https://helm.digit.org/digit3/utilities/pdf-v3/pdf-v3-3.0.0.tgz
-      version: 3.0.0
 generated: "2026-11-30T08:56:14.229452604Z"
