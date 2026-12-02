@@ -99,7 +99,7 @@ appType: "java"
 tracing-export-enabled: "false"
 tracing-enabled: false
 # Vault PII encryption: flip per environment (the env block sets it)
-vault-enabled: "false"
+vault-enabled: "true"
 heap: "-XX:InitialRAMPercentage=50.0 -XX:MaxRAMPercentage=75.0"
 
 # ── App config (overridable per env) ──────────────────────────────────────────
@@ -126,7 +126,6 @@ tenant-migration-reconcile-interval: "15m"      # periodic re-check of every ten
 tenant-migration-token-url: ""
 tenant-migration-client-id: ""
 tenant-migration-client-secret-name: ""
-schema-separation-mode: "true"
 tenant-migration-consumer-group: "individual-service"
 
 healthChecks:
@@ -262,8 +261,6 @@ env: |
         key: client-secret
   {{- end }}
   # some services spell the same switch SCHEMA_SEPARATION_MODE
-  - name: SCHEMA_SEPARATION_MODE
-    value: {{ index .Values "schema-separation-mode" | quote }}
   - name: TENANT_MIGRATION_SCHEMA_TABLE
     value: {{ .Values.initContainers.dbMigration.schemaTable | quote }}
   - name: TENANT_MIGRATION_CONSUMER_GROUP

@@ -21,6 +21,7 @@ healthChecks:
 
 initContainers:
   dbMigration:
+    schemaTable: "license_certificate_schema"
     enabled: true
     image:
       repository: "license-certificate-db"
@@ -33,75 +34,143 @@ resources: |
     cpu: "300m"
     memory: "1500Mi"
 
+# ── App config (overridable per env) ──────────────────────────────────────────
+redis-host: "redis.backbone"
+redis-port: "6379"
+# intra-lpms services (co-located in the lpms namespace)
+calculator-host: "http://calculator:8080"
+schema-registry-host: "http://schema-registry:8080"
+vc-service-host: "http://vc:8080"
+ui-access-control-host: "http://ui-access-control:8080"
+pdf-service-host: "http://pdf-v3:8080"
+# keycloak + workflow
+keycloak-client-id: "auth-server"
+workflow-transition-segment: "system"
+workflow-payment-state: "PENDING_PAYMENT"
+workflow-payment-action: "PAY_LICENSE_FEE"
+workflow-terminal-success-state: "ISSUED"
+workflow-terminal-failure-state: "REJECTED"
+# filestore document categories
+filestore-documentcategories-path: "/filestore/v3/document-categories"
+filestore-documentcategories-bycode-path: "/filestore/v3/document-categories/{docCode}"
+# dashboard refresh
+dashboard-refresh-enabled: "true"
+dashboard-refresh-incremental-cron: "0 */15 * * * *"
+# tracing + metrics (micrometer -> otel collector)
+tracing-export-enabled: "true"
+tracing-sampling-probability: "1.0"
+tracing-otlp-traces-endpoint: "http://open-telemetry-opentelemetry-collector.monitoring.svc.cluster.local:4318/v1/traces"
+metrics-export-enabled: "false"
+metrics-otlp-export-enabled: "true"
+metrics-otlp-url: "http://open-telemetry-opentelemetry-collector.monitoring.svc.cluster.local:4318/v1/metrics"
+
 env: |
   - name: JAVA_OPTS
     value: {{ .Values.heap | quote }}
   - name: APP_PORT
     value: {{ .Values.httpPort | quote }}
-  - name: LOGGING_LEVEL_ORG_EGOV_CERTIFICATE
-    value: "DEBUG"
-  - name: MASTER_TENANT_SCHEMA
-    value: "BASETENANT"
 
   # redis
   - name: SPRING_DATA_REDIS_HOST
-    value: "redis.backbone"
+    value: {{ index .Values "redis-host" | quote }}
   - name: SPRING_DATA_REDIS_PORT
-    value: "6379"
+    value: {{ index .Values "redis-port" | quote }}
 
   # intra-lpms services
   - name: EGOV_CALCULATOR_HOST
-    value: "http://calculator:8080"
+    value: {{ index .Values "calculator-host" | quote }}
   - name: EGOV_CALCULATOR_INTERNAL_HOST
-    value: "http://calculator:8080"
+    value: {{ index .Values "calculator-host" | quote }}
   - name: EGOV_SCHEMA_REGISTRY_HOST
-    value: "http://schema-registry:8080"
+    value: {{ index .Values "schema-registry-host" | quote }}
   - name: EGOV_SCHEMA_REGISTRY_INTERNAL_HOST
-    value: "http://schema-registry:8080"
+    value: {{ index .Values "schema-registry-host" | quote }}
   - name: EGOV_VC_SERVICE_HOST
-    value: "http://vc:8080"
+    value: {{ index .Values "vc-service-host" | quote }}
   - name: EGOV_VC_SERVICE_INTERNAL_HOST
-    value: "http://vc:8080"
+    value: {{ index .Values "vc-service-host" | quote }}
   - name: EGOV_UI_ACCESS_CONTROL_HOST
-    value: "http://ui-access-control:8080"
+    value: {{ index .Values "ui-access-control-host" | quote }}
   - name: EGOV_PDF_SERVICE_HOST
-    value: "http://pdf-v3:8080"
+    value: {{ index .Values "pdf-service-host" | quote }}
   - name: EGOV_PDF_SERVICE_INTERNAL_HOST
-    value: "http://pdf-v3:8080"
+    value: {{ index .Values "pdf-service-host" | quote }}
 
-  # platform services
+  # platform services: hosts come from the egov-service-host configmap (per-env).
   - name: EGOV_IDGEN_HOST
-    value: "http://idgen.egov:8080"
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: idgen
   - name: EGOV_WORKFLOW_HOST
-    value: "http://workflow.egov:8080"
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: workflow
   - name: EGOV_WORKFLOW_INTERNAL_HOST
-    value: "http://workflow.egov:8080"
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: workflow
   - name: EGOV_WORKFLOW_INTERNAL_TRANSITION_SEGMENT
-    value: "system"
+    value: {{ index .Values "workflow-transition-segment" | quote }}
   - name: EGOV_FILESTORE_HOST
-    value: "http://filestore.egov:8080"
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: filestore
   - name: EGOV_FILESTORE_INTERNAL_HOST
-    value: "http://filestore.egov:8080"
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: filestore
   - name: EGOV_MDMS_HOST
-    value: "http://mdms-v2:8080"
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: mdms-v2
   - name: EGOV_BILLING_HOST
-    value: "http://billing.egov:8080"
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: billing
   - name: EGOV_BILLING_INTERNAL_HOST
-    value: "http://billing.egov:8080"
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: billing
   - name: EGOV_BOUNDARY_HOST
-    value: "http://boundary.egov:8080"
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: boundary
   - name: EGOV_INDIVIDUAL_HOST
-    value: "http://individual.egov:8080"
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: individual
   - name: EGOV_NOTIFICATION_HOST
-    value: "http://notify:8080"
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: notification
   - name: EGOV_REGISTRY_HOST
-    value: "http://registry.egov:8080"
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: registry
   - name: EGOV_LOCALIZATION_HOST
-    value: "http://localization.egov:8080"
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: localization
   - name: EGOV_EMPLOYEE_HOST
-    value: "http://employee.egov:8080"
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: employee
 
-  # gateway-fronted services
+  # gateway-fronted services (host from global.domain)
   - name: EGOV_CALCULATION_HOST
     value: "https://{{ .Values.global.domain }}/"
   - name: EGOV_OTP_HOST
@@ -111,7 +180,7 @@ env: |
   - name: EGOV_KEYCLOAK_HOST
     value: "https://{{ .Values.global.domain }}/keycloak"
   - name: EGOV_KEYCLOAK_CLIENT_ID
-    value: "auth-server"
+    value: {{ index .Values "keycloak-client-id" | quote }}
   - name: EGOV_KEYCLOAK_CLIENT_SECRET
     valueFrom:
       secretKeyRef:
@@ -125,33 +194,29 @@ env: |
 
   # filestore document categories
   - name: EGOV_FILESTORE_DOCUMENTCATEGORIES_PATH
-    value: "/filestore/v3/document-categories"
+    value: {{ index .Values "filestore-documentcategories-path" | quote }}
   - name: EGOV_FILESTORE_DOCUMENTCATEGORIES_BYCODE_PATH
-    value: "/filestore/v3/document-categories/{docCode}"
+    value: {{ index .Values "filestore-documentcategories-bycode-path" | quote }}
 
   # certificate workflow
   - name: CERTIFICATE_WORKFLOW_PAYMENT_STATE
-    value: "PENDING_PAYMENT"
+    value: {{ index .Values "workflow-payment-state" | quote }}
   - name: CERTIFICATE_WORKFLOW_PAYMENT_ACTION
-    value: "PAY_LICENSE_FEE"
+    value: {{ index .Values "workflow-payment-action" | quote }}
   - name: CERTIFICATE_WORKFLOW_TERMINAL_SUCCESS_STATE
-    value: "ISSUED"
+    value: {{ index .Values "workflow-terminal-success-state" | quote }}
   - name: CERTIFICATE_WORKFLOW_TERMINAL_FAILURE_STATE
-    value: "REJECTED"
+    value: {{ index .Values "workflow-terminal-failure-state" | quote }}
 
   # dashboard refresh
   - name: CERTIFICATE_DASHBOARD_REFRESH_ENABLED
-    value: "true"
+    value: {{ index .Values "dashboard-refresh-enabled" | quote }}
   - name: CERTIFICATE_DASHBOARD_REFRESH_INCREMENTAL_CRON
-    value: "0 */15 * * * *"
+    value: {{ index .Values "dashboard-refresh-incremental-cron" | quote }}
 
   # metabase (embedded dashboards)
   - name: EGOV_METABASE_HOST
     value: "https://{{ .Values.global.domain }}/metabase"
-  - name: EGOV_METABASE_DATABASE_ID
-    value: "3"
-  - name: EGOV_METABASE_COLLECTION_ID
-    value: "8"
   - name: EGOV_METABASE_API_KEY
     valueFrom:
       secretKeyRef:
@@ -165,14 +230,14 @@ env: |
 
   # tracing + metrics (micrometer -> otel collector)
   - name: MANAGEMENT_TRACING_EXPORT_ENABLED
-    value: "true"
+    value: {{ index .Values "tracing-export-enabled" | quote }}
   - name: MANAGEMENT_TRACING_SAMPLING_PROBABILITY
-    value: "1.0"
+    value: {{ index .Values "tracing-sampling-probability" | quote }}
   - name: MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT
-    value: "http://open-telemetry-opentelemetry-collector.monitoring.svc.cluster.local:4318/v1/traces"
+    value: {{ index .Values "tracing-otlp-traces-endpoint" | quote }}
   - name: MANAGEMENT_DEFAULTS_METRICS_EXPORT_ENABLED
-    value: "false"
+    value: {{ index .Values "metrics-export-enabled" | quote }}
   - name: MANAGEMENT_OTLP_METRICS_EXPORT_ENABLED
-    value: "true"
+    value: {{ index .Values "metrics-otlp-export-enabled" | quote }}
   - name: MANAGEMENT_OTLP_METRICS_EXPORT_URL
-    value: "http://open-telemetry-opentelemetry-collector.monitoring.svc.cluster.local:4318/v1/metrics"
+    value: {{ index .Values "metrics-otlp-url" | quote }}

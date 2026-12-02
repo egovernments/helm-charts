@@ -59,6 +59,7 @@ first_party:
 - digit3/crest/crest
 - digit3/crest/crest-ui
 - digit3/hcm/facility
+- digit3/hcm/persister
 - digit3/hcm/product
 - digit3/hcm/project-factory
 - digit3/health/beneficiary-idgen
@@ -84,7 +85,7 @@ first_party:
 - digit3/lpms/ui-access-control
 - digit3/lpms/vc
 - digit3/utilities/inbox
-- digit3/utilities/pdf-v3
+- digit3/lpms/pdf-v3
 third_party:
   digit3/analytics/clickhouse:
     component: ClickHouse server/keeper 25.7.8.71
@@ -235,7 +236,7 @@ third_party:
     licence_ref: common/2.31.4
     licence_url: https://github.com/bitnami/charts/blob/common/2.31.4/LICENSE.md
     licence_sha256: e455871ddb1a8b185a03bc65094a4fc917238174e101b3ed07079255ea988415
-  digit3/backbone/metabase:
+  digit3/lpms/metabase:
     component: Metabase (LPMS certificate dashboards)
     package: optional
     tag_source: appVersion
@@ -355,7 +356,7 @@ third_party:
     licence_url: https://github.com/hashicorp/vault/blob/v1.18.1/LICENSE
     licence_sha256: d1eb050545c16480e773ab0c289c26b6560749cf6984ba6c2b95d17cbef4d4fe
     note: Replaced by openbao.
-  digit3/backbone/walt:
+  digit3/lpms/walt:
     component: walt.id issuer-api (verifiable credential issuance for LPMS vc)
     package: optional
     tag_source: appVersion

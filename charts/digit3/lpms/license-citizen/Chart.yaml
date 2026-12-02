@@ -2,7 +2,7 @@ apiVersion: v2
 name: license-citizen
 description: LPMS citizen UI (digitnxt)
 type: application
-version: 3.0.0
+version: 3.0.1
 # appVersion seeds the image tag; promoted per env by Kargo.
 appVersion: "dev-test-2aaa09a"
 dependencies:

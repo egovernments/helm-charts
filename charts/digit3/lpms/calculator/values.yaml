@@ -21,6 +21,7 @@ healthChecks:
 
 initContainers:
   dbMigration:
+    schemaTable: "calculator_schema"
     enabled: true
     image:
       repository: "calculator-db"
@@ -33,16 +34,24 @@ resources: |
     cpu: "300m"
     memory: "1500Mi"
 
+# ── App config (overridable per env) ──────────────────────────────────────────
+redis-host: "redis.backbone"
+redis-port: "6379"
+cors-allowed-origins: "https://{{ .Values.global.domain }}/license/citizen, https://{{ .Values.global.domain }}/license/employee, https://{{ .Values.global.domain }}/license/admin"
+
 env: |
   - name: JAVA_OPTS
     value: {{ .Values.heap | quote }}
   - name: SERVER_PORT
     value: {{ .Values.httpPort | quote }}
   - name: EGOV_BILLING_HOST
-    value: "http://billing.egov:8080"
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: billing
   - name: REDIS_HOST
-    value: "redis.backbone"
+    value: {{ index .Values "redis-host" | quote }}
   - name: REDIS_PORT
-    value: "6379"
+    value: {{ index .Values "redis-port" | quote }}
   - name: CORS_ALLOWED_ORIGINS
-    value: "https://{{ .Values.global.domain }}/license/citizen, https://{{ .Values.global.domain }}/license/employee, https://{{ .Values.global.domain }}/license/admin"
+    value: {{ tpl (index .Values "cors-allowed-origins") . | quote }}

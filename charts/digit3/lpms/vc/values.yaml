@@ -24,6 +24,7 @@ healthChecks:
 
 initContainers:
   dbMigration:
+    schemaTable: "vc_schema"
     enabled: true
     image:
       repository: "vc-db"
@@ -54,4 +55,7 @@ env: |
         name: vault-approle
         key: secret-id
   - name: LOCALIZATION_SERVICE_URL
-    value: "http://localization.egov:8080"
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: localization

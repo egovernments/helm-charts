@@ -1,0 +1,137 @@
+# Persister (HCM): consumes Kafka topics and writes each record to PostgreSQL, as described by
+# persister YAML configs (one per service, e.g. product-persister.yml). Java service. `common`
+# injects the datasource, Kafka bootstrap, Hikari pool, timezone and Tomcat tuning for
+# appType: java from the egov-config ConfigMap and the db Secret, like core.
+#
+# Which configs it loads (persist-yml-path) and where they come from (configSync)
+# are environment-specific and have NO default: set them in the environment file.
+
+labels:
+  app: "persister"
+  group: "hcm"
+
+ingress:
+  enabled: false              # Kafka consumer; no API to expose
+  context: "persister"        # served at /persister (SERVER_SERVLET_CONTEXT_PATH below); probes use it
+
+image:
+  repository: "persister"
+replicas: 1
+appType: "java"
+
+# Optional: clone the repo holding the persister configs into /work-dir/<link> before start
+# (git-sync v4 over SSH; key + known_hosts from the `sshSecret` Secret, keys `ssh` and `known_hosts`).
+# Own init container rather than common's initContainers.gitSync: in global.mode prod, common
+# tags every image with the chart appVersion, which would break the git-sync image.
+configSync:
+  enabled: false
+  image: "registry.k8s.io/git-sync/git-sync:v4.4.0"
+  repo: ""                    # e.g. git@github.com:<org>/<repo>.git
+  ref: ""                     # branch, tag or commit
+  link: "configs"             # checkout lands at /work-dir/<link>/
+  sshSecret: "git-creds"
+
+initContainers:
+  extraInitContainers: |
+    {{- with .Values.configSync }}{{- if .enabled }}
+    - name: config-sync
+      image: {{ .image | quote }}
+      imagePullPolicy: IfNotPresent
+      securityContext:
+        runAsUser: 65533
+      env:
+        - name: GITSYNC_REPO
+          value: {{ required "persister: set configSync.repo" .repo | quote }}
+        - name: GITSYNC_REF
+          value: {{ required "persister: set configSync.ref" .ref | quote }}
+        - name: GITSYNC_LINK
+          value: {{ .link | quote }}
+        - name: GITSYNC_ROOT
+          value: "/work-dir"
+        - name: GITSYNC_DEPTH
+          value: "1"
+        - name: GITSYNC_ONE_TIME
+          value: "true"
+      volumeMounts:
+        - name: config-sync-ssh
+          mountPath: /etc/git-secret
+          readOnly: true
+        - name: config-workdir
+          mountPath: /work-dir
+    {{- end }}{{- end }}
+
+extraVolumes: |
+  {{- if .Values.configSync.enabled }}
+  - name: config-sync-ssh
+    secret:
+      secretName: {{ .Values.configSync.sshSecret | quote }}
+      defaultMode: 288          # 0440, group-readable via fsGroup
+  - name: config-workdir
+    emptyDir: {}
+  {{- end }}
+
+extraVolumeMounts: |
+  {{- if .Values.configSync.enabled }}
+  - name: config-workdir
+    mountPath: /work-dir
+    readOnly: true
+  {{- end }}
+
+securityContext:
+  fsGroup: 65533              # lets the git-sync user read the SSH key
+
+tracing-enabled: false
+
+# REQUIRED. Comma-separated persister configs: file:///work-dir/<link>/<path>.yml (with configSync),
+# https://... URLs, or folders (every .yml/.yaml inside is loaded).
+persist-yml-path: ""
+
+# Batch (bulk) consumption for high-volume topics.
+bulk-enabled: "false"
+batch-topics: ""              # comma-separated topics consumed in batches when bulk-enabled
+
+kafka-consumer-group-id: "infra-persist"
+kafka-producer-acks: "all"
+kafka-producer-idempotence: "true"
+dead-letter-max-retries: "5"
+db-health-check-interval-ms: "5000"
+
+heap: "-Xmx768m -Xms512m"
+java-args: ""
+
+healthChecks:
+  enabled: true
+  livenessProbePath: "/health"
+  readinessProbePath: "/health"
+
+cpu_requests: "100m"
+memory_requests: "512Mi"
+cpu_limits: "500m"
+memory_limits: "1Gi"
+
+env: |
+  # env name is the app's property egov.persist.yml.repo.path (fixed in the jar)
+  - name: EGOV_PERSIST_YML_REPO_PATH
+    value: {{ required "persister: set persist-yml-path in the environment file" (index .Values "persist-yml-path") | quote }}
+  - name: PERSISTER_BULK_ENABLED
+    value: {{ index .Values "bulk-enabled" | quote }}
+  - name: PERSISTER_BATCH_TOPICS
+    value: {{ index .Values "batch-topics" | quote }}
+  - name: SPRING_KAFKA_CONSUMER_GROUP_ID
+    value: {{ index .Values "kafka-consumer-group-id" | quote }}
+  - name: SPRING_KAFKA_PRODUCER_ACKS
+    value: {{ index .Values "kafka-producer-acks" | quote }}
+  - name: SPRING_KAFKA_PRODUCER_PROPERTIES_ENABLE_IDEMPOTENCE
+    value: {{ index .Values "kafka-producer-idempotence" | quote }}
+  - name: PERSISTER_DEAD_LETTER_MAX_RETRIES
+    value: {{ index .Values "dead-letter-max-retries" | quote }}
+  - name: PERSISTER_DB_HEALTH_CHECK_INTERVAL_MS
+    value: {{ index .Values "db-health-check-interval-ms" | quote }}
+  - name: SERVER_SERVLET_CONTEXT_PATH
+    value: {{ printf "/%s" .Values.ingress.context | quote }}
+  - name: SERVER_PORT
+    value: {{ .Values.httpPort | quote }}
+  - name: JAVA_OPTS
+    value: {{ index .Values "heap" | quote }}
+  - name: JAVA_ARGS
+    value: {{ index .Values "java-args" | quote }}

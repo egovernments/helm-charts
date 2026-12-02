@@ -25,18 +25,25 @@ resources: |
     cpu: "300m"
     memory: "1500Mi"
 
+# ── App config (overridable per env) ──────────────────────────────────────────
+redis-host: "redis.backbone"
+redis-port: "6379"
+mdms-client-id: "ui-access-control"
+keycloak-audience: "auth-server"
+keycloak-super-user-roles: "SUPERUSER"
+
 env: |
   - name: REDIS_HOST
-    value: "redis.backbone"
+    value: {{ index .Values "redis-host" | quote }}
   - name: REDIS_PORT
-    value: "6379"
+    value: {{ index .Values "redis-port" | quote }}
   - name: MDMS_HOST
     value: "https://{{ .Values.global.domain }}"
   - name: MDMS_CLIENT_ID
-    value: "ui-access-control"
+    value: {{ index .Values "mdms-client-id" | quote }}
   - name: KEYCLOAK_HOST
     value: "https://{{ .Values.global.domain }}"
   - name: KEYCLOAK_AUDIENCE
-    value: "auth-server"
+    value: {{ index .Values "keycloak-audience" | quote }}
   - name: KEYCLOAK_SUPER_USER_ROLES
-    value: "SUPERUSER"
+    value: {{ index .Values "keycloak-super-user-roles" | quote }}
