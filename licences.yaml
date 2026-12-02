@@ -390,7 +390,7 @@ third_party:
     licence_ref: 3.9.5
     licence_url: https://github.com/Kong/kong/blob/3.9.5/LICENSE
     licence_sha256: 4e6e46f363d4ea7445b311f6f81e8b6f0078c058fa7896ad70c7e32eb2de4d21
-    note: 'eGov build of Kong on kong:3.9.5 (digit3 src/services/kong/Dockerfile at master-625411a), handover row 8. Chart appVersion stays 3.5; the deployed tag comes from values.yaml image.tag.'
+    note: 'eGov build of Kong on kong:3.9.5 (digit3 src/services/kong/Dockerfile at master-625411a), handover row 8. The deployed tag comes from values.yaml image.tag (appVersion set to the same tag).'
   digit3/security/kubescape:
     component: Kubescape operator 1.42.0
     package: extra

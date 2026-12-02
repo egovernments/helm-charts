@@ -1,5 +1,6 @@
 apiVersion: v2
 description: The Cloud-Native Ingress and API-management
+type: application
 home: https://konghq.com/
 icon: https://s3.amazonaws.com/downloads.kong/universe/assets/icon-kong-inc-large.png
 maintainers:
@@ -9,4 +10,4 @@ name: kong
 sources:
   - https://github.com/Kong/charts/tree/main/charts/kong
 version: 3.1.8
-appVersion: "3.5"
+appVersion: "master-625411a"

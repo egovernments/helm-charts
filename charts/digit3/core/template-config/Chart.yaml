@@ -1,6 +1,7 @@
 apiVersion: v2
 name: template-config
 description: Template configuration and payload enrichment for DIGIT 3.0
+type: application
 version: 3.1.4
 # This is the version number of the application being deployed. This version number should be
 # incremented each time you make changes to the application.
