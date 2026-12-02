@@ -1,4 +1,13 @@
 releases:
+  - date: "2026-12-02"
+    ref: "PR-225"
+    title: "feat(cluster-configs): add auth-server-secret for account #1296"
+    author: "mithunhegde-egov"
+    release_type: "patch"
+    charts:
+      - name: "cluster-configs"
+        from: "3.2.0"
+        to: "3.2.1"
   - date: "2026-11-30"
     ref: "PR-191"
     title: "feat(cluster-configs): default Redis/Vault hosts to Valkey/OpenBao (Apache-2.0)"
