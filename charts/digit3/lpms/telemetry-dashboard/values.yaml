@@ -1,0 +1,147 @@
+# Partner onboarding dashboard (LPMS): its pages and its API in one service. eGov users see every
+# partner instance, a partner user only its own (Keycloak sign-in). It is the only reader of
+# PostHog and holds the PostHog read key. No database, no Kafka.
+#
+# Per-environment values go in the env file block named "telemetry-dashboard"; the two secret
+# values come from the Secret named by `secret-name` (rendered by cluster-configs).
+
+# ── Labels ────────────────────────────────────────────────────────────────────
+labels:
+  app: "telemetry-dashboard"
+  group: "lpms"
+
+# ── Ingress ───────────────────────────────────────────────────────────────────
+# Served at https://<global.domain>/<context>/ straight to this service, NOT through the kong
+# gateway: the dashboard runs its own Keycloak sign-in (browser sessions) and checks the Bearer
+# token itself on its API.
+ingress:
+  enabled: true
+  gateway: false
+  context: "partner-dashboard"
+
+# ── Container ─────────────────────────────────────────────────────────────────
+image:
+  # No "/": common prefixes global.containerRegistry (egovio) -> egovio/telemetry-dashboard, the image
+  # built by the LnP repo. A repository with "/" is used as-is (e.g. easeac/digit-telemetry-dashboard, the 0.1.0 image).
+  repository: "telemetry-dashboard"
+replicas: 1
+httpPort: 8080
+# Not "java": common's java block would inject a datasource (egov-config db-url, Secret db), Kafka
+# and MANAGEMENT_ENDPOINTS_WEB_BASE_PATH=/. This service has no database and no Kafka, and its
+# health endpoints stay at /actuator/health/*, the only paths open without sign-in.
+appType: ""
+tracing-enabled: false
+
+# ── Health checks ─────────────────────────────────────────────────────────────
+# common prepends ingress.context -> /partner-dashboard/actuator/health/liveness and /readiness.
+healthChecks:
+  enabled: true
+  livenessProbePath: "/actuator/health/liveness"
+  readinessProbePath: "/actuator/health/readiness"
+
+# appType is "" so common's java resources template is empty; set explicitly.
+resources: |
+  requests:
+    cpu: "100m"
+    memory: "384Mi"
+  limits:
+    cpu: "500m"
+    memory: "768Mi"
+
+# ── App config (overridable per env) ──────────────────────────────────────────
+# Each key is an override surface: the value here is the default, and the env-file block
+# "telemetry-dashboard" overrides it at deploy time. Keys left blank have no default on purpose:
+# the render stops and names the key that is missing.
+
+# Service
+context-path: ""                  # blank -> derives /<ingress.context>
+forward-headers: "framework"      # trust X-Forwarded-* from the ingress (https sign-in redirects)
+
+# PostHog (the project the forwarder writes into). The read key is in the Secret.
+posthog-host: "https://us.posthog.com"
+posthog-project-id: ""
+# PostHog queries run at once: PostHog Cloud allows 3 per project.
+posthog-concurrency: "3"
+cache-seconds: "300"
+query-wait-seconds: "120"
+
+# Keycloak: the realm and the dashboard's confidential client. eGov users carry `egov-role`; a
+# partner user has an "instances" attribute listing its instance ids (mapped into the token).
+keycloak-issuer-uri: ""
+keycloak-client-id: ""
+egov-role: "egov-viewer"
+
+# Figures: eGov's settings (no defaults).
+stall-days: ""
+dormant-days: ""
+target-business-days: ""
+freshness-window-minutes: ""
+freshness-target-minutes: ""
+excluded-accounts: ""
+# The partner instances, ";"-separated, each "instance|partner|environment|host".
+instances: ""
+# Where use (applications, staff, citizens, payments) counts when no environment is chosen:
+# "production", or on an install with only UAT instances "uat". Must be production or an
+# environment named in `instances`.
+headline-environment: "production"
+
+# Secret with keys posthog-personal-api-key and keycloak-client-secret.
+secret-name: "telemetry-dashboard"
+
+# ── Container env ─────────────────────────────────────────────────────────────
+env: |
+  # -- Service --
+  - name: DASHBOARD_PORT
+    value: {{ .Values.httpPort | quote }}
+  - name: DASHBOARD_CONTEXT_PATH
+    value: {{ index .Values "context-path" | default (printf "/%s" .Values.ingress.context) | quote }}
+  - name: DASHBOARD_FORWARD_HEADERS
+    value: {{ index .Values "forward-headers" | quote }}
+
+  # -- PostHog --
+  - name: POSTHOG_HOST
+    value: {{ index .Values "posthog-host" | quote }}
+  - name: POSTHOG_PROJECT_ID
+    value: {{ required "posthog-project-id is required" (index .Values "posthog-project-id") | quote }}
+  - name: POSTHOG_PERSONAL_API_KEY
+    valueFrom:
+      secretKeyRef:
+        name: {{ index .Values "secret-name" | quote }}
+        key: posthog-personal-api-key
+  - name: DASHBOARD_POSTHOG_CONCURRENCY
+    value: {{ index .Values "posthog-concurrency" | quote }}
+  - name: DASHBOARD_CACHE_SECONDS
+    value: {{ index .Values "cache-seconds" | quote }}
+  - name: DASHBOARD_QUERY_WAIT_SECONDS
+    value: {{ index .Values "query-wait-seconds" | quote }}
+
+  # -- Keycloak --
+  - name: KEYCLOAK_ISSUER_URI
+    value: {{ required "keycloak-issuer-uri is required" (index .Values "keycloak-issuer-uri") | quote }}
+  - name: KEYCLOAK_CLIENT_ID
+    value: {{ required "keycloak-client-id is required" (index .Values "keycloak-client-id") | quote }}
+  - name: KEYCLOAK_CLIENT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: {{ index .Values "secret-name" | quote }}
+        key: keycloak-client-secret
+  - name: DASHBOARD_EGOV_ROLE
+    value: {{ index .Values "egov-role" | quote }}
+
+  # -- Figures --
+  - name: DASHBOARD_STALL_DAYS
+    value: {{ required "stall-days is required (eGov's setting)" (index .Values "stall-days") | quote }}
+  - name: DASHBOARD_DORMANT_DAYS
+    value: {{ required "dormant-days is required (eGov's setting)" (index .Values "dormant-days") | quote }}
+  - name: DASHBOARD_TARGET_BUSINESS_DAYS
+    value: {{ required "target-business-days is required (eGov's setting)" (index .Values "target-business-days") | quote }}
+  - name: DASHBOARD_FRESHNESS_WINDOW_MINUTES
+    value: {{ required "freshness-window-minutes is required (eGov's setting)" (index .Values "freshness-window-minutes") | quote }}
+  - name: DASHBOARD_FRESHNESS_TARGET_MINUTES
+    value: {{ required "freshness-target-minutes is required (eGov's setting)" (index .Values "freshness-target-minutes") | quote }}
+  - name: DASHBOARD_EXCLUDED_ACCOUNTS
+    value: {{ index .Values "excluded-accounts" | quote }}
+  - name: DASHBOARD_INSTANCES
+    value: {{ required "instances is required" (index .Values "instances") | quote }}
+  - name: DASHBOARD_HEADLINE_ENVIRONMENT
+    value: {{ index .Values "headline-environment" | quote }}

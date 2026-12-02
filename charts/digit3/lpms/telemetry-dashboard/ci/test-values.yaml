@@ -1,0 +1,14 @@
+# Values chart-ci renders the chart with: example inputs for the settings that have no default
+# (the render stops on any of them missing). Real values live in the environment's env file.
+global:
+  domain: dashboard.example.org
+posthog-project-id: "12345"
+keycloak-issuer-uri: "https://dashboard.example.org/keycloak/realms/partner-dashboard"
+keycloak-client-id: "partner-dashboard"
+stall-days: "10"
+dormant-days: "30"
+target-business-days: "5"
+freshness-window-minutes: "15"
+freshness-target-minutes: "60"
+excluded-accounts: "BASETENANT"
+instances: "partner-north|example-partner|production|licences.north.example.org"
