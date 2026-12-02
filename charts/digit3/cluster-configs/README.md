@@ -167,7 +167,6 @@ Each entry under `secrets` is a shell: `name`, `namespace` (list), optional `typ
 | `hmac-secret` | `hmac-secret` | `egov` | Opaque |
 | `employee-iam-secret` | `employee-iam-client-secret` | `egov` | Opaque |
 | `citizen-broker-secret` | `citizen-broker-client-secret` | `egov` | Opaque |
-| `auth-server-secret` | `auth-server-client-secret` (account; required from digit3 #1313) | `egov` | Opaque |
 | `egov-notification-mail` | `mailsenderusername`, `mailsenderpassword` | `egov` | Opaque |
 | `egov-notification-sms` | `username`, `password`, optional `secure-key` | `egov` | Opaque |
 | `egov-pg-service` | `stripe-secret-key` + optional payment-gateway keys | `egov` | Opaque |

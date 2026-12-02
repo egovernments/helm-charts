@@ -126,9 +126,6 @@ cluster-configs:
     citizen-broker-secret:       # citizen-broker-client-secret
       name: citizen-broker-secret
       namespace: [ egov ]
-    auth-server-secret:          # auth-server-client-secret (account, required)
-      name: auth-server-secret
-      namespace: [ egov ]
     egov-notification-mail:      # mailsenderusername, mailsenderpassword
       name: egov-notification-mail
       namespace: [ egov ]
