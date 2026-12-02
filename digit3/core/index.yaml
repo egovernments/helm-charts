@@ -2,8 +2,22 @@ apiVersion: v1
 entries:
   account:
     - apiVersion: v2
+      appVersion: master-625411a
+      created: "2026-12-02T09:19:08.724608787Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.1.2
+      description: Tenant management and self-service tenant onboarding for DIGIT 3.0
+      digest: 95197f448ddcc7c8e053c0390e886f0047e0adc218a7b22a24ba94969939404e
+      name: account
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/core/account/account-3.1.5.tgz
+      version: 3.1.5
+    - apiVersion: v2
       appVersion: v3.0.3-beta-1976d84
-      created: "2026-12-02T07:06:21.592304885Z"
+      created: "2026-12-02T09:19:08.722851209Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -17,7 +31,7 @@ entries:
       version: 3.1.4
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.591129145Z"
+      created: "2026-12-02T09:19:08.721255693Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -31,7 +45,7 @@ entries:
       version: 3.1.3
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.590069057Z"
+      created: "2026-12-02T09:19:08.719900061Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -45,7 +59,7 @@ entries:
       version: 3.1.2
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.58898299Z"
+      created: "2026-12-02T09:19:08.718651556Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -59,7 +73,7 @@ entries:
       version: 3.1.1
     - apiVersion: v2
       appVersion: flyway-branch-18c74fe
-      created: "2026-12-02T07:06:21.58790163Z"
+      created: "2026-12-02T09:19:08.717383102Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -73,7 +87,7 @@ entries:
       version: 3.1.0
     - apiVersion: v2
       appVersion: flyway-branch-18c74fe
-      created: "2026-12-02T07:06:21.586933949Z"
+      created: "2026-12-02T09:19:08.7161877Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -87,8 +101,22 @@ entries:
       version: 3.0.0
   apportion:
     - apiVersion: v2
+      appVersion: master-625411a
+      created: "2026-12-02T09:19:08.733571456Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.1.2
+      description: Apportions a collected payment across a bill's tax heads
+      digest: 6a9537a704a0cae91edf7b2ec61ce9c66e0260d9abb551b6bed4444e851422f3
+      name: apportion
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/core/apportion/apportion-3.1.6.tgz
+      version: 3.1.6
+    - apiVersion: v2
       appVersion: v3.0.3-beta-1976d84
-      created: "2026-12-02T07:06:21.598631295Z"
+      created: "2026-12-02T09:19:08.732437168Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -101,7 +129,7 @@ entries:
       version: 3.1.5
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.597818815Z"
+      created: "2026-12-02T09:19:08.731024711Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -114,7 +142,7 @@ entries:
       version: 3.1.4
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.597014197Z"
+      created: "2026-12-02T09:19:08.729613688Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -127,7 +155,7 @@ entries:
       version: 3.1.3
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.59621039Z"
+      created: "2026-12-02T09:19:08.728620438Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -140,7 +168,7 @@ entries:
       version: 3.1.2
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.595386343Z"
+      created: "2026-12-02T09:19:08.727603632Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -153,7 +181,7 @@ entries:
       version: 3.1.1
     - apiVersion: v2
       appVersion: flyway-branch-18c74fe
-      created: "2026-12-02T07:06:21.594556588Z"
+      created: "2026-12-02T09:19:08.726564486Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -166,7 +194,7 @@ entries:
       version: 3.1.0
     - apiVersion: v2
       appVersion: flyway-branch-18c74fe
-      created: "2026-12-02T07:06:21.593761845Z"
+      created: "2026-12-02T09:19:08.725575986Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -179,8 +207,22 @@ entries:
       version: 3.0.0
   billing:
     - apiVersion: v2
+      appVersion: master-625411a
+      created: "2026-12-02T09:19:08.741988013Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.1.2
+      description: Billing, demand and payment management for DIGIT 3.0
+      digest: c11b6a7059d9b2b66ab77f61b687f81377ca7b46b126b80d425ace60c7b7f90c
+      name: billing
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/core/billing/billing-3.1.5.tgz
+      version: 3.1.5
+    - apiVersion: v2
       appVersion: v3.0.3-beta-1976d84
-      created: "2026-12-02T07:06:21.604380379Z"
+      created: "2026-12-02T09:19:08.740748416Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -194,7 +236,7 @@ entries:
       version: 3.1.4
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.603517254Z"
+      created: "2026-12-02T09:19:08.739594747Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -208,7 +250,7 @@ entries:
       version: 3.1.3
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.60264141Z"
+      created: "2026-12-02T09:19:08.737613682Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -222,7 +264,7 @@ entries:
       version: 3.1.2
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.601740098Z"
+      created: "2026-12-02T09:19:08.736507096Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -236,7 +278,7 @@ entries:
       version: 3.1.1
     - apiVersion: v2
       appVersion: flyway-branch-18c74fe
-      created: "2026-12-02T07:06:21.600860238Z"
+      created: "2026-12-02T09:19:08.735458378Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -250,7 +292,7 @@ entries:
       version: 3.1.0
     - apiVersion: v2
       appVersion: flyway-branch-18c74fe
-      created: "2026-12-02T07:06:21.600071354Z"
+      created: "2026-12-02T09:19:08.734540116Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -264,8 +306,22 @@ entries:
       version: 3.0.0
   boundary:
     - apiVersion: v2
+      appVersion: master-625411a
+      created: "2026-12-02T09:19:08.750598815Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.1.2
+      description: Administrative boundaries and hierarchies (GeoJSON) for DIGIT 3.0
+      digest: c64bb438f83dc7edf731ab78923d62b7016efdf9d7a993458904930b838ce134
+      name: boundary
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/core/boundary/boundary-3.1.5.tgz
+      version: 3.1.5
+    - apiVersion: v2
       appVersion: v3.0.3-beta-1976d84
-      created: "2026-12-02T07:06:21.610102123Z"
+      created: "2026-12-02T09:19:08.749370629Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -279,7 +335,7 @@ entries:
       version: 3.1.4
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.609209434Z"
+      created: "2026-12-02T09:19:08.7482427Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -293,7 +349,7 @@ entries:
       version: 3.1.3
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.608314421Z"
+      created: "2026-12-02T09:19:08.746992328Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -307,7 +363,7 @@ entries:
       version: 3.1.2
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.60740683Z"
+      created: "2026-12-02T09:19:08.744927923Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -321,7 +377,7 @@ entries:
       version: 3.1.1
     - apiVersion: v2
       appVersion: flyway-branch-18c74fe
-      created: "2026-12-02T07:06:21.606501342Z"
+      created: "2026-12-02T09:19:08.743814345Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -335,7 +391,7 @@ entries:
       version: 3.1.0
     - apiVersion: v2
       appVersion: flyway-branch-18c74fe
-      created: "2026-12-02T07:06:21.605711706Z"
+      created: "2026-12-02T09:19:08.742893788Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -350,7 +406,7 @@ entries:
   boundary-management:
     - apiVersion: v2
       appVersion: v3.0.3-beta-1976d84
-      created: "2026-12-02T07:06:21.616187343Z"
+      created: "2026-12-02T09:19:08.758460034Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -364,7 +420,7 @@ entries:
       version: 3.1.5
     - apiVersion: v2
       appVersion: v3.0.3-beta-1976d84
-      created: "2026-12-02T07:06:21.615400902Z"
+      created: "2026-12-02T09:19:08.757426856Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -378,7 +434,7 @@ entries:
       version: 3.1.4
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.614604887Z"
+      created: "2026-12-02T09:19:08.756413707Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -392,7 +448,7 @@ entries:
       version: 3.1.3
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.613797184Z"
+      created: "2026-12-02T09:19:08.755330941Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -406,7 +462,7 @@ entries:
       version: 3.1.2
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.613006247Z"
+      created: "2026-12-02T09:19:08.753423926Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -420,7 +476,7 @@ entries:
       version: 3.1.1
     - apiVersion: v2
       appVersion: flyway-branch-18c74fe
-      created: "2026-12-02T07:06:21.612191333Z"
+      created: "2026-12-02T09:19:08.752426727Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -434,7 +490,7 @@ entries:
       version: 3.1.0
     - apiVersion: v2
       appVersion: flyway-branch-18c74fe
-      created: "2026-12-02T07:06:21.611420906Z"
+      created: "2026-12-02T09:19:08.751520889Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -449,7 +505,7 @@ entries:
   cdc-audit:
     - apiVersion: v2
       appVersion: v3.0.3-beta-1976d84
-      created: "2026-12-02T07:06:21.618306017Z"
+      created: "2026-12-02T09:19:08.760369961Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -463,7 +519,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: v3.0.3-beta-1976d84
-      created: "2026-12-02T07:06:21.617191909Z"
+      created: "2026-12-02T09:19:08.759414269Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -477,8 +533,22 @@ entries:
       version: 3.0.0
   employee:
     - apiVersion: v2
+      appVersion: master-625411a
+      created: "2026-12-02T09:19:08.768527671Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.1.2
+      description: Employee records, onboarding and jurisdictions for DIGIT 3.0
+      digest: 60a70d6458741556d76b6cd78e451bd9a37905a55ddfa939e322c52b6722235c
+      name: employee
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/core/employee/employee-3.1.5.tgz
+      version: 3.1.5
+    - apiVersion: v2
       appVersion: v3.0.3-beta-1976d84
-      created: "2026-12-02T07:06:21.62319104Z"
+      created: "2026-12-02T09:19:08.767376197Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -491,7 +561,7 @@ entries:
       version: 3.1.4
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.62233791Z"
+      created: "2026-12-02T09:19:08.766329895Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -504,7 +574,7 @@ entries:
       version: 3.1.3
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.621470489Z"
+      created: "2026-12-02T09:19:08.76523754Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -517,7 +587,7 @@ entries:
       version: 3.1.2
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.620623007Z"
+      created: "2026-12-02T09:19:08.764115019Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -530,7 +600,7 @@ entries:
       version: 3.1.1
     - apiVersion: v2
       appVersion: flyway-branch-18c74fe
-      created: "2026-12-02T07:06:21.619773743Z"
+      created: "2026-12-02T09:19:08.762174111Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -543,7 +613,7 @@ entries:
       version: 3.1.0
     - apiVersion: v2
       appVersion: flyway-branch-18c74fe
-      created: "2026-12-02T07:06:21.619049564Z"
+      created: "2026-12-02T09:19:08.761261067Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -556,8 +626,22 @@ entries:
       version: 3.0.0
   employee-onboarding:
     - apiVersion: v2
+      appVersion: master-625411a
+      created: "2026-12-02T09:19:08.781262809Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.1.2
+      description: Bulk employee onboarding service for DIGIT 3.0 (validates and provisions employees from an uploaded file)
+      digest: 49f4d925205d08e3876c65f4b6ff5d5e8554214438dd6b83f49814a0739c3685
+      name: employee-onboarding
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/core/employee-onboarding/employee-onboarding-3.1.5.tgz
+      version: 3.1.5
+    - apiVersion: v2
       appVersion: v3.0.3-beta-1976d84
-      created: "2026-12-02T07:06:21.633141565Z"
+      created: "2026-12-02T09:19:08.780085755Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -571,7 +655,7 @@ entries:
       version: 3.1.4
     - apiVersion: v2
       appVersion: v3.0.3-beta-1976d84
-      created: "2026-12-02T07:06:21.631575644Z"
+      created: "2026-12-02T09:19:08.77886035Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -585,7 +669,7 @@ entries:
       version: 3.1.3
     - apiVersion: v2
       appVersion: v3.0.3-beta-1976d84
-      created: "2026-12-02T07:06:21.630628924Z"
+      created: "2026-12-02T09:19:08.777642486Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -599,7 +683,7 @@ entries:
       version: 3.1.2
     - apiVersion: v2
       appVersion: v3.0.3-beta-1976d84
-      created: "2026-12-02T07:06:21.629673412Z"
+      created: "2026-12-02T09:19:08.776383419Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -613,7 +697,7 @@ entries:
       version: 3.1.1
     - apiVersion: v2
       appVersion: master-7859366
-      created: "2026-12-02T07:06:21.628703648Z"
+      created: "2026-12-02T09:19:08.7748183Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -627,7 +711,7 @@ entries:
       version: 3.1.0
     - apiVersion: v2
       appVersion: master-7859366
-      created: "2026-12-02T07:06:21.627712342Z"
+      created: "2026-12-02T09:19:08.773159059Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -641,7 +725,7 @@ entries:
       version: 3.0.2
     - apiVersion: v2
       appVersion: master-7859366
-      created: "2026-12-02T07:06:21.62671036Z"
+      created: "2026-12-02T09:19:08.770935706Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -655,7 +739,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: master-7859366
-      created: "2026-12-02T07:06:21.625655079Z"
+      created: "2026-12-02T09:19:08.769717928Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -669,8 +753,22 @@ entries:
       version: 3.0.0
   filestore:
     - apiVersion: v2
+      appVersion: master-625411a
+      created: "2026-12-02T09:19:08.792471663Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.1.2
+      description: File upload/download and document metadata for DIGIT 3.0
+      digest: 23f596a34f38409f25bdea98e1736cd164d7f32af7ae1858d4ff3a971b4a8925
+      name: filestore
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/core/filestore/filestore-3.1.6.tgz
+      version: 3.1.6
+    - apiVersion: v2
       appVersion: v3.0.3-beta-1976d84
-      created: "2026-12-02T07:06:21.639723815Z"
+      created: "2026-12-02T09:19:08.790207026Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -684,7 +782,7 @@ entries:
       version: 3.1.5
     - apiVersion: v2
       appVersion: v3.0.3-beta-1976d84
-      created: "2026-12-02T07:06:21.638574564Z"
+      created: "2026-12-02T09:19:08.788981711Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -698,7 +796,7 @@ entries:
       version: 3.1.4
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.637663918Z"
+      created: "2026-12-02T09:19:08.787787526Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -712,7 +810,7 @@ entries:
       version: 3.1.3
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.636748175Z"
+      created: "2026-12-02T09:19:08.786603504Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -726,7 +824,7 @@ entries:
       version: 3.1.2
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.635856497Z"
+      created: "2026-12-02T09:19:08.785425291Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -740,7 +838,7 @@ entries:
       version: 3.1.1
     - apiVersion: v2
       appVersion: flyway-branch-18c74fe
-      created: "2026-12-02T07:06:21.63493792Z"
+      created: "2026-12-02T09:19:08.78424454Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -754,7 +852,7 @@ entries:
       version: 3.1.0
     - apiVersion: v2
       appVersion: flyway-branch-18c74fe
-      created: "2026-12-02T07:06:21.634036057Z"
+      created: "2026-12-02T09:19:08.78316381Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -768,8 +866,22 @@ entries:
       version: 3.0.0
   idgen:
     - apiVersion: v2
+      appVersion: master-625411a
+      created: "2026-12-02T09:19:08.799399598Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.1.2
+      description: Formatted, unique human-readable ID generation for DIGIT 3.0
+      digest: 891f635b1b78093e04b545652be8ca44bd61a278e91229be205fe12ca5687a17
+      name: idgen
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/core/idgen/idgen-3.1.5.tgz
+      version: 3.1.5
+    - apiVersion: v2
       appVersion: v3.0.3-beta-1976d84
-      created: "2026-12-02T07:06:21.644723549Z"
+      created: "2026-12-02T09:19:08.798278031Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -782,7 +894,7 @@ entries:
       version: 3.1.4
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.643940764Z"
+      created: "2026-12-02T09:19:08.797281323Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -795,7 +907,7 @@ entries:
       version: 3.1.3
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.643154012Z"
+      created: "2026-12-02T09:19:08.796304587Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -808,7 +920,7 @@ entries:
       version: 3.1.2
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.642354222Z"
+      created: "2026-12-02T09:19:08.795330561Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -821,7 +933,7 @@ entries:
       version: 3.1.1
     - apiVersion: v2
       appVersion: flyway-branch-18c74fe
-      created: "2026-12-02T07:06:21.641529884Z"
+      created: "2026-12-02T09:19:08.794350126Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -834,7 +946,7 @@ entries:
       version: 3.1.0
     - apiVersion: v2
       appVersion: flyway-branch-18c74fe
-      created: "2026-12-02T07:06:21.640775101Z"
+      created: "2026-12-02T09:19:08.793461335Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -847,8 +959,22 @@ entries:
       version: 3.0.0
   individual:
     - apiVersion: v2
+      appVersion: master-625411a
+      created: "2026-12-02T09:19:08.808888097Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.1.2
+      description: Individual (person) registry for DIGIT 3.0
+      digest: f093696c6b7b5f5708934180d54dd4af45c6b7126471a00057a04f965701fc95
+      name: individual
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/core/individual/individual-3.1.6.tgz
+      version: 3.1.6
+    - apiVersion: v2
       appVersion: v3.0.3-beta-1976d84
-      created: "2026-12-02T07:06:21.651169025Z"
+      created: "2026-12-02T09:19:08.80775113Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -862,7 +988,7 @@ entries:
       version: 3.1.5
     - apiVersion: v2
       appVersion: v3.0.3-beta-1976d84
-      created: "2026-12-02T07:06:21.650348133Z"
+      created: "2026-12-02T09:19:08.806721113Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -876,7 +1002,7 @@ entries:
       version: 3.1.4
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.649486711Z"
+      created: "2026-12-02T09:19:08.805689897Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -890,7 +1016,7 @@ entries:
       version: 3.1.3
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.648591518Z"
+      created: "2026-12-02T09:19:08.804643649Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -904,7 +1030,7 @@ entries:
       version: 3.1.2
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.647687592Z"
+      created: "2026-12-02T09:19:08.803601055Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -918,7 +1044,7 @@ entries:
       version: 3.1.1
     - apiVersion: v2
       appVersion: flyway-branch-18c74fe
-      created: "2026-12-02T07:06:21.646199406Z"
+      created: "2026-12-02T09:19:08.802510195Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -932,7 +1058,7 @@ entries:
       version: 3.1.0
     - apiVersion: v2
       appVersion: flyway-branch-18c74fe
-      created: "2026-12-02T07:06:21.645459645Z"
+      created: "2026-12-02T09:19:08.800774391Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -946,8 +1072,22 @@ entries:
       version: 3.0.0
   keycloak:
     - apiVersion: v2
+      appVersion: master-625411a
+      created: "2026-12-02T09:19:08.818306265Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.1.2
+      description: Keycloak for DIGIT 3.0 (custom citizen-registration SPI build)
+      digest: 9484acd1db75aedbd24236e191e5d38a60e2a74146f4429277e5190d380ceab4
+      name: keycloak
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/core/keycloak/keycloak-3.1.2.tgz
+      version: 3.1.2
+    - apiVersion: v2
       appVersion: v3.0.3-beta-d410adc
-      created: "2026-12-02T07:06:21.65756612Z"
+      created: "2026-12-02T09:19:08.817100527Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -961,7 +1101,7 @@ entries:
       version: 3.1.1
     - apiVersion: v2
       appVersion: keycloak-spi-custom-build-aardhya-78019f9
-      created: "2026-12-02T07:06:21.656572731Z"
+      created: "2026-12-02T09:19:08.815880394Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -975,7 +1115,7 @@ entries:
       version: 3.1.0
     - apiVersion: v2
       appVersion: keycloak-spi-custom-build-aardhya-78019f9
-      created: "2026-12-02T07:06:21.655567444Z"
+      created: "2026-12-02T09:19:08.814684147Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -989,7 +1129,7 @@ entries:
       version: 3.0.3
     - apiVersion: v2
       appVersion: keycloak-spi-custom-build-aardhya-78019f9
-      created: "2026-12-02T07:06:21.654554186Z"
+      created: "2026-12-02T09:19:08.813460165Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1003,7 +1143,7 @@ entries:
       version: 3.0.2
     - apiVersion: v2
       appVersion: keycloak-spi-custom-build-aardhya-78019f9
-      created: "2026-12-02T07:06:21.653011799Z"
+      created: "2026-12-02T09:19:08.812248485Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1017,7 +1157,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: keycloak-spi-custom-build-aardhya-78019f9
-      created: "2026-12-02T07:06:21.652013072Z"
+      created: "2026-12-02T09:19:08.810900851Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1031,8 +1171,25 @@ entries:
       version: 3.0.0
   kong:
     - apiVersion: v2
+      appVersion: master-625411a
+      created: "2026-12-02T09:19:08.855775509Z"
+      description: The Cloud-Native Ingress and API-management
+      digest: d547d1022e6ae586f391f73d190fe258a62f2bde3f690a6a5d04a63d4281b21e
+      home: https://konghq.com/
+      icon: https://s3.amazonaws.com/downloads.kong/universe/assets/icon-kong-inc-large.png
+      maintainers:
+        - email: team-k8s@konghq.com
+          name: team-k8s-bot
+      name: kong
+      sources:
+        - https://github.com/Kong/charts/tree/main/charts/kong
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/core/kong/kong-3.1.9.tgz
+      version: 3.1.9
+    - apiVersion: v2
       appVersion: "3.5"
-      created: "2026-12-02T07:06:21.683885666Z"
+      created: "2026-12-02T09:19:08.852441773Z"
       description: The Cloud-Native Ingress and API-management
       digest: 24856ca3718dd69f7b39b0d9df4a3755bae20b29093e36fd1d4156b70cddd710
       home: https://konghq.com/
@@ -1048,7 +1205,7 @@ entries:
       version: 3.1.8
     - apiVersion: v2
       appVersion: "3.5"
-      created: "2026-12-02T07:06:21.680815014Z"
+      created: "2026-12-02T09:19:08.848482759Z"
       description: The Cloud-Native Ingress and API-management
       digest: c5744c58135a67cdbc9c640a9f3edeb058e14c2925f5bb4fe38dae4c419a5bb3
       home: https://konghq.com/
@@ -1064,7 +1221,7 @@ entries:
       version: 3.1.7
     - apiVersion: v2
       appVersion: "3.5"
-      created: "2026-12-02T07:06:21.678337996Z"
+      created: "2026-12-02T09:19:08.845273114Z"
       description: The Cloud-Native Ingress and API-management
       digest: 8af91d1a9df9f83af0dde276e6cc1fc716305bf203cbb46f95cba55776ccb159
       home: https://konghq.com/
@@ -1080,7 +1237,7 @@ entries:
       version: 3.1.6
     - apiVersion: v2
       appVersion: "3.5"
-      created: "2026-12-02T07:06:21.675626379Z"
+      created: "2026-12-02T09:19:08.842021238Z"
       description: The Cloud-Native Ingress and API-management
       digest: d4a8810c7ff5d11994f1e95c4b2d0f608cdb48d1fa1d2c2c22b64c89de851c13
       home: https://konghq.com/
@@ -1096,7 +1253,7 @@ entries:
       version: 3.1.5
     - apiVersion: v2
       appVersion: "3.5"
-      created: "2026-12-02T07:06:21.672821042Z"
+      created: "2026-12-02T09:19:08.837931335Z"
       description: The Cloud-Native Ingress and API-management
       digest: ad344019b7ce76834fe55bc7367b33704b6df200268dd3d741c97a319ccaba40
       home: https://konghq.com/
@@ -1112,7 +1269,7 @@ entries:
       version: 3.1.4
     - apiVersion: v2
       appVersion: "3.5"
-      created: "2026-12-02T07:06:21.670281531Z"
+      created: "2026-12-02T09:19:08.834717799Z"
       description: The Cloud-Native Ingress and API-management
       digest: 1073303981606f44104da4c0324f5e2e811049c3699e1d9e1acaf0239897e2c9
       home: https://konghq.com/
@@ -1128,7 +1285,7 @@ entries:
       version: 3.1.3
     - apiVersion: v2
       appVersion: "3.5"
-      created: "2026-12-02T07:06:21.667294254Z"
+      created: "2026-12-02T09:19:08.831507991Z"
       description: The Cloud-Native Ingress and API-management
       digest: 8782f59338d4604570b612effe7a997bc60e114a80e60a4ca9aeb44af2baab6c
       home: https://konghq.com/
@@ -1144,7 +1301,7 @@ entries:
       version: 3.1.2
     - apiVersion: v2
       appVersion: "3.5"
-      created: "2026-12-02T07:06:21.664830836Z"
+      created: "2026-12-02T09:19:08.827301894Z"
       description: The Cloud-Native Ingress and API-management
       digest: cbb0ea953056979415f9d556c35fbec9fb0ac95b2f985834928035d95132b8e5
       home: https://konghq.com/
@@ -1160,7 +1317,7 @@ entries:
       version: 3.1.1
     - apiVersion: v2
       appVersion: "3.5"
-      created: "2026-12-02T07:06:21.662558623Z"
+      created: "2026-12-02T09:19:08.824503698Z"
       description: The Cloud-Native Ingress and API-management
       digest: 1438ffe13ba7864e2c4bdfdfd738bc11af19f7b07524d4da2fa69b58d35db201
       home: https://konghq.com/
@@ -1176,7 +1333,7 @@ entries:
       version: 3.1.0
     - apiVersion: v2
       appVersion: "3.5"
-      created: "2026-12-02T07:06:21.659658415Z"
+      created: "2026-12-02T09:19:08.821801904Z"
       description: The Cloud-Native Ingress and API-management
       digest: 7fe7c6f44e8961bb4155d20d9350cecd6ac1ef5ff25631cc52d0d7e115eca316
       home: https://konghq.com/
@@ -1192,8 +1349,22 @@ entries:
       version: 3.0.0
   localization:
     - apiVersion: v2
+      appVersion: master-625411a
+      created: "2026-12-02T09:19:08.86424107Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.1.2
+      description: DIGIT localization service
+      digest: 8ed003a7a75721b1c1bb685b5a3dabfb2426216a24348377e8492527b9b60493
+      name: localization
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/core/localization/localization-3.1.5.tgz
+      version: 3.1.5
+    - apiVersion: v2
       appVersion: v3.0.3-beta-1976d84
-      created: "2026-12-02T07:06:21.689431228Z"
+      created: "2026-12-02T09:19:08.863062024Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1207,7 +1378,7 @@ entries:
       version: 3.1.4
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.687964369Z"
+      created: "2026-12-02T09:19:08.861976963Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1221,7 +1392,7 @@ entries:
       version: 3.1.3
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.687110968Z"
+      created: "2026-12-02T09:19:08.860803893Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1235,7 +1406,7 @@ entries:
       version: 3.1.2
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.686259761Z"
+      created: "2026-12-02T09:19:08.858756631Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1249,7 +1420,7 @@ entries:
       version: 3.1.1
     - apiVersion: v2
       appVersion: flyway-branch-18c74fe
-      created: "2026-12-02T07:06:21.68539997Z"
+      created: "2026-12-02T09:19:08.857659547Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1263,7 +1434,7 @@ entries:
       version: 3.1.0
     - apiVersion: v2
       appVersion: flyway-branch-18c74fe
-      created: "2026-12-02T07:06:21.684636374Z"
+      created: "2026-12-02T09:19:08.856743765Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1278,7 +1449,7 @@ entries:
   localization-management:
     - apiVersion: v2
       appVersion: v3.0.3-beta-1976d84
-      created: "2026-12-02T07:06:21.696437634Z"
+      created: "2026-12-02T09:19:08.873061862Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1292,7 +1463,7 @@ entries:
       version: 3.1.4
     - apiVersion: v2
       appVersion: v3.0.3-beta-1976d84
-      created: "2026-12-02T07:06:21.695631393Z"
+      created: "2026-12-02T09:19:08.872110976Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1306,7 +1477,7 @@ entries:
       version: 3.1.3
     - apiVersion: v2
       appVersion: v3.0.3-beta-1976d84
-      created: "2026-12-02T07:06:21.694279156Z"
+      created: "2026-12-02T09:19:08.871165478Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1320,7 +1491,7 @@ entries:
       version: 3.1.2
     - apiVersion: v2
       appVersion: v3.0.3-beta-1976d84
-      created: "2026-12-02T07:06:21.693501307Z"
+      created: "2026-12-02T09:19:08.870153129Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1334,7 +1505,7 @@ entries:
       version: 3.1.1
     - apiVersion: v2
       appVersion: develop-modulith-c1f10f6
-      created: "2026-12-02T07:06:21.692660666Z"
+      created: "2026-12-02T09:19:08.869109144Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1348,7 +1519,7 @@ entries:
       version: 3.1.0
     - apiVersion: v2
       appVersion: develop-modulith-c1f10f6
-      created: "2026-12-02T07:06:21.69183035Z"
+      created: "2026-12-02T09:19:08.867450485Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1362,7 +1533,7 @@ entries:
       version: 3.0.2
     - apiVersion: v2
       appVersion: develop-modulith-c1f10f6
-      created: "2026-12-02T07:06:21.691055095Z"
+      created: "2026-12-02T09:19:08.866136414Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1376,7 +1547,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: develop-modulith-c1f10f6
-      created: "2026-12-02T07:06:21.690257077Z"
+      created: "2026-12-02T09:19:08.865184937Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1390,8 +1561,22 @@ entries:
       version: 3.0.0
   mdms-v2:
     - apiVersion: v2
+      appVersion: master-625411a
+      created: "2026-12-02T09:19:08.880403238Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.1.2
+      description: Master Data Management service (v2) for DIGIT 3.0
+      digest: 5f44c50c6018454d68c80c5b7362df0f9797c1275292a389ff43fd0283e9e405
+      name: mdms-v2
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/core/mdms-v2/mdms-v2-3.1.5.tgz
+      version: 3.1.5
+    - apiVersion: v2
       appVersion: v3.0.3-beta-1976d84
-      created: "2026-12-02T07:06:21.701017933Z"
+      created: "2026-12-02T09:19:08.879479335Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1405,7 +1590,7 @@ entries:
       version: 3.1.4
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.699930935Z"
+      created: "2026-12-02T09:19:08.878505225Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1419,7 +1604,7 @@ entries:
       version: 3.1.3
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.699196061Z"
+      created: "2026-12-02T09:19:08.877499594Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1433,7 +1618,7 @@ entries:
       version: 3.1.2
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.698487476Z"
+      created: "2026-12-02T09:19:08.875615789Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1447,7 +1632,7 @@ entries:
       version: 3.1.1
     - apiVersion: v2
       appVersion: flyway-branch-18c74fe
-      created: "2026-12-02T07:06:21.697780904Z"
+      created: "2026-12-02T09:19:08.874733537Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1461,7 +1646,7 @@ entries:
       version: 3.1.0
     - apiVersion: v2
       appVersion: flyway-branch-18c74fe
-      created: "2026-12-02T07:06:21.697124497Z"
+      created: "2026-12-02T09:19:08.873878111Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1475,8 +1660,22 @@ entries:
       version: 3.0.0
   notification:
     - apiVersion: v2
+      appVersion: master-625411a
+      created: "2026-12-02T09:19:08.889169273Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.1.2
+      description: Notification templates with email (SMTP) and SMS delivery
+      digest: 00e477a48716891760dc9705e8de44d3cb12f16cad9fb61f234d1ef62d5d5a04
+      name: notification
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/core/notification/notification-3.1.5.tgz
+      version: 3.1.5
+    - apiVersion: v2
       appVersion: v3.0.3-beta-1976d84
-      created: "2026-12-02T07:06:21.706585738Z"
+      created: "2026-12-02T09:19:08.887961381Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1490,7 +1689,7 @@ entries:
       version: 3.1.4
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.705649785Z"
+      created: "2026-12-02T09:19:08.886757995Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1504,7 +1703,7 @@ entries:
       version: 3.1.3
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.704720591Z"
+      created: "2026-12-02T09:19:08.885493148Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1518,7 +1717,7 @@ entries:
       version: 3.1.2
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.703779671Z"
+      created: "2026-12-02T09:19:08.883451659Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1532,7 +1731,7 @@ entries:
       version: 3.1.1
     - apiVersion: v2
       appVersion: flyway-branch-18c74fe
-      created: "2026-12-02T07:06:21.702856085Z"
+      created: "2026-12-02T09:19:08.882293753Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1546,7 +1745,7 @@ entries:
       version: 3.1.0
     - apiVersion: v2
       appVersion: flyway-branch-18c74fe
-      created: "2026-12-02T07:06:21.702032549Z"
+      created: "2026-12-02T09:19:08.881338319Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1560,8 +1759,22 @@ entries:
       version: 3.0.0
   notify:
     - apiVersion: v2
+      appVersion: master-625411a
+      created: "2026-12-02T09:19:08.898384242Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.1.2
+      description: Multi-channel notifications (SMS, email, WhatsApp, push)
+      digest: ce027044ceab281e3ec005ea9a3ace85befb0ae22f3aa2b62a2e7538f49cb4c3
+      name: notify
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/core/notify/notify-3.1.6.tgz
+      version: 3.1.6
+    - apiVersion: v2
       appVersion: master-b66f90b
-      created: "2026-12-02T07:06:21.712861306Z"
+      created: "2026-12-02T09:19:08.897251155Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1575,7 +1788,7 @@ entries:
       version: 3.1.5
     - apiVersion: v2
       appVersion: v3.0.3-beta-1976d84
-      created: "2026-12-02T07:06:21.712027505Z"
+      created: "2026-12-02T09:19:08.89622968Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1589,7 +1802,7 @@ entries:
       version: 3.1.4
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.711194044Z"
+      created: "2026-12-02T09:19:08.895172474Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1603,7 +1816,7 @@ entries:
       version: 3.1.3
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.710379792Z"
+      created: "2026-12-02T09:19:08.894039383Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1617,7 +1830,7 @@ entries:
       version: 3.1.2
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.709555354Z"
+      created: "2026-12-02T09:19:08.892039024Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1631,7 +1844,7 @@ entries:
       version: 3.1.1
     - apiVersion: v2
       appVersion: flyway-branch-18c74fe
-      created: "2026-12-02T07:06:21.708719249Z"
+      created: "2026-12-02T09:19:08.891007203Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1645,7 +1858,7 @@ entries:
       version: 3.1.0
     - apiVersion: v2
       appVersion: flyway-branch-18c74fe
-      created: "2026-12-02T07:06:21.707966589Z"
+      created: "2026-12-02T09:19:08.890080858Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1659,8 +1872,22 @@ entries:
       version: 3.0.0
   otp:
     - apiVersion: v2
+      appVersion: master-625411a
+      created: "2026-12-02T09:19:08.908520929Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.1.2
+      description: OTP generation, verification and invalidation for DIGIT 3.0
+      digest: 1f55ea08eb308843830f8e2aba28a41f75e09937e4e129ee1a8c236b6531b1da
+      name: otp
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/core/otp/otp-3.2.2.tgz
+      version: 3.2.2
+    - apiVersion: v2
       appVersion: v3.0.3-beta-1976d84
-      created: "2026-12-02T07:06:21.719904448Z"
+      created: "2026-12-02T09:19:08.907220169Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1673,7 +1900,7 @@ entries:
       version: 3.2.1
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.718960483Z"
+      created: "2026-12-02T09:19:08.906028532Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1686,7 +1913,7 @@ entries:
       version: 3.2.0
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.717995015Z"
+      created: "2026-12-02T09:19:08.904817762Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1699,7 +1926,7 @@ entries:
       version: 3.1.3
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.717029608Z"
+      created: "2026-12-02T09:19:08.903592308Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1712,7 +1939,7 @@ entries:
       version: 3.1.2
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.71596354Z"
+      created: "2026-12-02T09:19:08.902339767Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1725,7 +1952,7 @@ entries:
       version: 3.1.1
     - apiVersion: v2
       appVersion: flyway-branch-18c74fe
-      created: "2026-12-02T07:06:21.715023341Z"
+      created: "2026-12-02T09:19:08.90031319Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1738,7 +1965,7 @@ entries:
       version: 3.1.0
     - apiVersion: v2
       appVersion: flyway-branch-18c74fe
-      created: "2026-12-02T07:06:21.714206294Z"
+      created: "2026-12-02T09:19:08.899352951Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1751,8 +1978,22 @@ entries:
       version: 3.0.0
   pg-service:
     - apiVersion: v2
+      appVersion: master-625411a
+      created: "2026-12-02T09:19:08.918313022Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.1.2
+      description: Payment gateway integration (initiate, callback, verify)
+      digest: 7041ffdfbf17a79780e5d8a53c066512afdd6d3dfb50ed0676a4247fa1428a36
+      name: pg-service
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/core/pg-service/pg-service-3.1.5.tgz
+      version: 3.1.5
+    - apiVersion: v2
       appVersion: v3.0.3-beta-1976d84
-      created: "2026-12-02T07:06:21.726539842Z"
+      created: "2026-12-02T09:19:08.916912423Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1766,7 +2007,7 @@ entries:
       version: 3.1.4
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.725520815Z"
+      created: "2026-12-02T09:19:08.915631513Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1780,7 +2021,7 @@ entries:
       version: 3.1.3
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.72451021Z"
+      created: "2026-12-02T09:19:08.914375386Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1794,7 +2035,7 @@ entries:
       version: 3.1.2
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.723494387Z"
+      created: "2026-12-02T09:19:08.913101676Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1808,7 +2049,7 @@ entries:
       version: 3.1.1
     - apiVersion: v2
       appVersion: flyway-branch-18c74fe
-      created: "2026-12-02T07:06:21.722420529Z"
+      created: "2026-12-02T09:19:08.911790237Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1822,7 +2063,7 @@ entries:
       version: 3.1.0
     - apiVersion: v2
       appVersion: flyway-branch-18c74fe
-      created: "2026-12-02T07:06:21.721390185Z"
+      created: "2026-12-02T09:19:08.910585216Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1836,8 +2077,22 @@ entries:
       version: 3.0.0
   registry:
     - apiVersion: v2
+      appVersion: master-625411a
+      created: "2026-12-02T09:19:08.92694235Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.1.2
+      description: Configurable JSON registry (dynamic schemas + JSONB data)
+      digest: 15702e13efee0d1f54167eb483ada49798b897148bd0232627c993d2ea1cb6f3
+      name: registry
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/core/registry/registry-3.1.5.tgz
+      version: 3.1.5
+    - apiVersion: v2
       appVersion: v3.0.3-beta-1976d84
-      created: "2026-12-02T07:06:21.732323463Z"
+      created: "2026-12-02T09:19:08.925705081Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1851,7 +2106,7 @@ entries:
       version: 3.1.4
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.731447138Z"
+      created: "2026-12-02T09:19:08.924609943Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1865,7 +2120,7 @@ entries:
       version: 3.1.3
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.730532296Z"
+      created: "2026-12-02T09:19:08.923496692Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1879,7 +2134,7 @@ entries:
       version: 3.1.2
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.7295005Z"
+      created: "2026-12-02T09:19:08.92237927Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1893,7 +2148,7 @@ entries:
       version: 3.1.1
     - apiVersion: v2
       appVersion: flyway-branch-18c74fe
-      created: "2026-12-02T07:06:21.728230228Z"
+      created: "2026-12-02T09:19:08.921254194Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1907,7 +2162,7 @@ entries:
       version: 3.1.0
     - apiVersion: v2
       appVersion: flyway-branch-18c74fe
-      created: "2026-12-02T07:06:21.727305852Z"
+      created: "2026-12-02T09:19:08.920247756Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1921,8 +2176,22 @@ entries:
       version: 3.0.0
   template-config:
     - apiVersion: v2
+      appVersion: master-625411a
+      created: "2026-12-02T09:19:08.935042163Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.1.2
+      description: Template configuration and payload enrichment for DIGIT 3.0
+      digest: c4607cf9367bf209cff8697434fc469b667a29b39fc0e65de9393d5befe3eb87
+      name: template-config
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/core/template-config/template-config-3.1.5.tgz
+      version: 3.1.5
+    - apiVersion: v2
       appVersion: v3.0.3-beta-1976d84
-      created: "2026-12-02T07:06:21.737502323Z"
+      created: "2026-12-02T09:19:08.933921088Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1935,7 +2204,7 @@ entries:
       version: 3.1.4
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.736696083Z"
+      created: "2026-12-02T09:19:08.932895908Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1948,7 +2217,7 @@ entries:
       version: 3.1.3
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.735902942Z"
+      created: "2026-12-02T09:19:08.931916244Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1961,7 +2230,7 @@ entries:
       version: 3.1.2
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.734523498Z"
+      created: "2026-12-02T09:19:08.930917967Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1974,7 +2243,7 @@ entries:
       version: 3.1.1
     - apiVersion: v2
       appVersion: flyway-branch-18c74fe
-      created: "2026-12-02T07:06:21.733746982Z"
+      created: "2026-12-02T09:19:08.929862789Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1987,7 +2256,7 @@ entries:
       version: 3.1.0
     - apiVersion: v2
       appVersion: flyway-branch-18c74fe
-      created: "2026-12-02T07:06:21.733062163Z"
+      created: "2026-12-02T09:19:08.928821786Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -2000,8 +2269,22 @@ entries:
       version: 3.0.0
   url-shortener:
     - apiVersion: v2
+      appVersion: master-625411a
+      created: "2026-12-02T09:19:08.943289187Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.1.2
+      description: URL shortener (base62 keys) with HTTP redirects
+      digest: 6bba5351b60a0b9a91bd5842d91288bbee9c1881d55436b99756fa61f7a96f4c
+      name: url-shortener
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/core/url-shortener/url-shortener-3.1.5.tgz
+      version: 3.1.5
+    - apiVersion: v2
       appVersion: v3.0.3-beta-1976d84
-      created: "2026-12-02T07:06:21.742881813Z"
+      created: "2026-12-02T09:19:08.942146636Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -2014,7 +2297,7 @@ entries:
       version: 3.1.4
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.742021311Z"
+      created: "2026-12-02T09:19:08.941106556Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -2027,7 +2310,7 @@ entries:
       version: 3.1.3
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.740566896Z"
+      created: "2026-12-02T09:19:08.94007619Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -2040,7 +2323,7 @@ entries:
       version: 3.1.2
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.739742529Z"
+      created: "2026-12-02T09:19:08.938978434Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -2053,7 +2336,7 @@ entries:
       version: 3.1.1
     - apiVersion: v2
       appVersion: flyway-branch-18c74fe
-      created: "2026-12-02T07:06:21.738956168Z"
+      created: "2026-12-02T09:19:08.937836699Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -2066,7 +2349,7 @@ entries:
       version: 3.1.0
     - apiVersion: v2
       appVersion: flyway-branch-18c74fe
-      created: "2026-12-02T07:06:21.738242495Z"
+      created: "2026-12-02T09:19:08.935969061Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -2079,8 +2362,22 @@ entries:
       version: 3.0.0
   workflow:
     - apiVersion: v2
+      appVersion: master-625411a
+      created: "2026-12-02T09:19:08.953701239Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.1.2
+      description: Configurable workflow / state-machine engine for DIGIT 3.0
+      digest: dbcd7ffc4a06e90afd3ba9113270e4de34475694ac9de295b2f9788fb4337481
+      name: workflow
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/core/workflow/workflow-3.1.6.tgz
+      version: 3.1.6
+    - apiVersion: v2
       appVersion: master-b66f90b
-      created: "2026-12-02T07:06:21.749513391Z"
+      created: "2026-12-02T09:19:08.952429396Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -2094,7 +2391,7 @@ entries:
       version: 3.1.5
     - apiVersion: v2
       appVersion: v3.0.3-beta-1976d84
-      created: "2026-12-02T07:06:21.748570708Z"
+      created: "2026-12-02T09:19:08.951278942Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -2108,7 +2405,7 @@ entries:
       version: 3.1.4
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.747038261Z"
+      created: "2026-12-02T09:19:08.950110001Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -2122,7 +2419,7 @@ entries:
       version: 3.1.3
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.746147915Z"
+      created: "2026-12-02T09:19:08.94886984Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -2136,7 +2433,7 @@ entries:
       version: 3.1.2
     - apiVersion: v2
       appVersion: dev-flyway-7068862
-      created: "2026-12-02T07:06:21.745255126Z"
+      created: "2026-12-02T09:19:08.947649151Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -2150,7 +2447,7 @@ entries:
       version: 3.1.1
     - apiVersion: v2
       appVersion: flyway-branch-18c74fe
-      created: "2026-12-02T07:06:21.744361305Z"
+      created: "2026-12-02T09:19:08.945244628Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -2164,7 +2461,7 @@ entries:
       version: 3.1.0
     - apiVersion: v2
       appVersion: flyway-branch-18c74fe
-      created: "2026-12-02T07:06:21.743620172Z"
+      created: "2026-12-02T09:19:08.944216778Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -2176,4 +2473,4 @@ entries:
       urls:
         - https://helm.digit.org/digit3/core/workflow/workflow-3.0.0.tgz
       version: 3.0.0
-generated: "2026-12-02T07:06:21.585059718Z"
+generated: "2026-12-02T09:19:08.71393518Z"
