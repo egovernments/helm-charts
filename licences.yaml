@@ -377,21 +377,21 @@ third_party:
   digit3/core/keycloak:
     component: Keycloak (egovio/keycloak build)
     tag_source: appVersion
-    tag: v3.0.3-beta-d410adc
+    tag: master-625411a
     licence: Apache-2.0
     licence_ref: 25.0.1
     licence_url: https://github.com/keycloak/keycloak/blob/25.0.1/LICENSE.txt
     licence_sha256: cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
-    note: "eGov build of Keycloak 25.0.1. The chart deploys egovio/keycloak:<appVersion> (common chart, prod mode); values.yaml image.tag is only used with global.mode dev. KNOWN ISSUE (handover row 7): this image still bundles MySQL Connector/J 8.3.0 (GPL-2.0) and MariaDB Connector/J 3.3.3 (LGPL-2.1); the licence here covers Keycloak itself, the gate does not scan bundled jars. Replace the tag with the digit3 #1290 image."
+    note: "eGov build of Keycloak 25.0.1 (digit3 src/services/keycloak/Dockerfile at master-625411a). The chart deploys egovio/keycloak:<appVersion> (common chart, prod mode); values.yaml image.tag is only used with global.mode dev. Handover row 7: this build removes the MySQL Connector/J (GPL-2.0) and MariaDB Connector/J (LGPL-2.1) jars (digit3 #1290); the gate does not scan bundled jars."
   digit3/core/kong:
     component: Kong Gateway (egovio/kong build)
     tag_source: image.tag
-    tag: v3.0.3-beta-1976d84
+    tag: master-625411a
     licence: Apache-2.0
-    licence_ref: 3.5.0
-    licence_url: https://github.com/Kong/kong/blob/3.5.0/LICENSE
-    licence_sha256: 0f5583b23e5a98c666dd65eb705e604a75de5804becf38c6e407c8228c020e98
-    note: 'eGov build of Kong (appVersion 3.5). Handover row 8: rebuild on kong:3.9.5, then update tag/licence_ref here.'
+    licence_ref: 3.9.5
+    licence_url: https://github.com/Kong/kong/blob/3.9.5/LICENSE
+    licence_sha256: 4e6e46f363d4ea7445b311f6f81e8b6f0078c058fa7896ad70c7e32eb2de4d21
+    note: 'eGov build of Kong on kong:3.9.5 (digit3 src/services/kong/Dockerfile at master-625411a), handover row 8. The deployed tag comes from values.yaml image.tag (appVersion set to the same tag).'
   digit3/security/kubescape:
     component: Kubescape operator 1.42.0
     package: extra

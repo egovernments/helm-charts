@@ -26,7 +26,7 @@ service:
 image:
   repository: "keycloak"
   # Kargo (digit-core3-0) writes keycloak.image.tag in the env file.
-  tag: "keycloak-spi-custom-build-aardhya-78019f9"
+  tag: "master-625411a"
 replicas: "1"
 
 tracing-enabled: "true"

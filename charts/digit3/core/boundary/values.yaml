@@ -22,6 +22,11 @@ initContainers:
   dbMigration:
     enabled: true
     schemaTable: "boundary_schema"
+    # TENANT_MIGRATION_ON_INIT: before the app starts, migrate every existing tenant's schema
+    # On: every pod roll migrates every existing tenant before the app starts (no-op when current).
+    # Account must be reachable (tenants are listed from it; the pod retries until it is). With account's
+    # platform-auth-enabled "true", also set ACCOUNT_TOKEN_URL / ACCOUNT_CLIENT_ID / ACCOUNT_CLIENT_SECRET.
+    tenantMigrationOnInit: "true"
     image:
       repository: "boundary-db"
     env: |
@@ -53,6 +58,32 @@ initContainers:
           value: public
         - name: FLYWAY_DEFAULT_SCHEMA
           value: public
+        # ── Existing tenants (tenant-migration reconcile) ──
+        # migrate.sh runs it only when TENANT_MIGRATION_ON_INIT and the app's tenant switch are both true;
+        # it can't see the app's default, so the switch is passed explicitly.
+        - name: TENANT_MIGRATION_ON_INIT
+          value: {{ .Values.initContainers.dbMigration.tenantMigrationOnInit | quote }}
+        - name: TENANT_MIGRATION_ENABLED
+          value: {{ index .Values "tenant-migration-enabled" | quote }}
+        - name: ACCOUNT_SERVICE_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: egov-service-host
+              key: account
+        {{- if index .Values "tenant-migration-token-url" }}
+        - name: ACCOUNT_TOKEN_URL
+          value: {{ index .Values "tenant-migration-token-url" | quote }}
+        - name: ACCOUNT_CLIENT_ID
+          value: {{ index .Values "tenant-migration-client-id" | quote }}
+        - name: ACCOUNT_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: {{ index .Values "tenant-migration-client-secret-name" | quote }}
+              key: client-secret
+        {{- end }}
+        # PostGIS migrations (/flyway/postgis) only when geo search is on; keep equal to the app's value.
+        - name: GEO_SEARCH_ENABLED
+          value: {{ index .Values "geo-search-enabled" | quote }}
 
 # ── Container ─────────────────────────────────────────────────────────────────
 image:
@@ -81,8 +112,19 @@ resources: |
 context-path: ""  # blank -> /<ingress.context>
 boundary-basepath: "http://boundary:8080/"
 cache-type: "inmemory"
+# geo (lat/long) search needs PostGIS (GPL-2.0-or-later, optional); off = plain PostgreSQL, geo searches get 400
+geo-search-enabled: "false"
 filestore-endpoint: "/filestore/v1/files"
 tenant-migration-enabled: "true"
+tenant-migration-delete-topic: "account-delete-tenant"   # = account's topic-delete-tenant
+tenant-migration-delete-mode: "RENAME"          # RENAME (keep as deleted_<epoch>_<code>, drop after grace) | RETAIN | DROP
+tenant-migration-delete-grace-period: "30d"     # how long a renamed schema is kept (RENAME)
+tenant-migration-reconcile-interval: "15m"      # periodic re-check of every tenant in the running app
+# Platform token for listing tenants; needed only when account's platform-auth-enabled is "true".
+# Leave token-url blank to send no token. The secret is read from tenant-migration-client-secret-name / key client-secret.
+tenant-migration-token-url: ""
+tenant-migration-client-id: ""
+tenant-migration-client-secret-name: ""
 schema-separation-mode: "true"
 schema-separation-topic: "account-migration"
 migration-locations: "classpath:db/migration"
@@ -126,6 +168,9 @@ env: |
     value: {{ index .Values "boundary-basepath" | quote }}
   - name: CACHE_TYPE
     value: {{ index .Values "cache-type" | quote }}
+  # also passed to the migration init container (PostGIS migrations)
+  - name: GEO_SEARCH_ENABLED
+    value: {{ index .Values "geo-search-enabled" | quote }}
 
   # ── Filestore ────────────────────────────────────────────────────────────
   - name: FILESTORE_BASEPATH
@@ -140,6 +185,32 @@ env: |
   # consume account-migration, migrate into the tenant schema
   - name: TENANT_MIGRATION_ENABLED
     value: {{ index .Values "tenant-migration-enabled" | quote }}
+  # account's tenant-delete event; tenant-migration drops that tenant's schema
+  - name: TENANT_MIGRATION_DELETE_TOPIC
+    value: {{ index .Values "tenant-migration-delete-topic" | quote }}
+  # tenant-migration reads account's tenant list: periodic reconcile, delete check, migrate-on-miss
+  - name: DIGIT_TENANTMIGRATION_ACCOUNT_HOST
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: account
+  - name: DIGIT_TENANTMIGRATION_DELETE_MODE
+    value: {{ index .Values "tenant-migration-delete-mode" | quote }}
+  - name: DIGIT_TENANTMIGRATION_DELETE_GRACEPERIOD
+    value: {{ index .Values "tenant-migration-delete-grace-period" | quote }}
+  - name: DIGIT_TENANTMIGRATION_RECONCILE_INTERVAL
+    value: {{ index .Values "tenant-migration-reconcile-interval" | quote }}
+  {{- if index .Values "tenant-migration-token-url" }}
+  - name: DIGIT_TENANTMIGRATION_ACCOUNT_TOKENURL
+    value: {{ index .Values "tenant-migration-token-url" | quote }}
+  - name: DIGIT_TENANTMIGRATION_ACCOUNT_CLIENTID
+    value: {{ index .Values "tenant-migration-client-id" | quote }}
+  - name: DIGIT_TENANTMIGRATION_ACCOUNT_CLIENTSECRET
+    valueFrom:
+      secretKeyRef:
+        name: {{ index .Values "tenant-migration-client-secret-name" | quote }}
+        key: client-secret
+  {{- end }}
   - name: SCHEMA_SEPARATION_MODE
     value: {{ index .Values "schema-separation-mode" | quote }}
   - name: SCHEMA_SEPARATION_TOPIC
