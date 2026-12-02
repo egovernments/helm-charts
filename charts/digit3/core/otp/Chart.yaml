@@ -2,7 +2,7 @@ apiVersion: v2
 name: otp
 description: OTP generation, verification and invalidation for DIGIT 3.0
 type: application
-version: 3.2.1
+version: 3.2.2
 # This is the version number of the application being deployed. This version number should be
 # incremented each time you make changes to the application.
 appVersion: "master-625411a"

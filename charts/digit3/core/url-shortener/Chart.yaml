@@ -2,7 +2,7 @@ apiVersion: v2
 name: url-shortener
 description: URL shortener (base62 keys) with HTTP redirects
 type: application
-version: 3.1.4
+version: 3.1.5
 # This is the version number of the application being deployed. This version number should be
 # incremented each time you make changes to the application.
 appVersion: "master-625411a"
