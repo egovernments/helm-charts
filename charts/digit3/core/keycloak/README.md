@@ -7,7 +7,7 @@ Keycloak for DIGIT 3.0 (custom citizen-registration SPI build). Identity and acc
 | **Project / Module** | `digit3` / `core` |
 | **Chart type** | application |
 | **Depends on** | `common` (library chart) |
-| **Backend image** | `keycloak` (tag `master-60229ae`) |
+| **Backend image** | `keycloak` (tag `master-625411a`) |
 
 ## Install
 
@@ -29,7 +29,7 @@ Every parameter below is overridable. Values resolve from lowest to highest prio
 # environments/<env>.yaml  -- overrides win over the chart defaults
 keycloak:
   image:
-    tag: "master-60229ae"   # Kargo (digit-core3-0) writes this
+    tag: "master-625411a"   # Kargo (digit-core3-0) writes this
   hostname-strict: "true"
   otp-host: "http://otp:8080/"
 ```
@@ -46,7 +46,7 @@ Before Keycloak starts, a `db-init` init container reads the JDBC URL from `egov
 |---|---|---|
 | `replicas` | Number of pods | `1` |
 | `image.repository` | Backend image name | `keycloak` |
-| `image.tag` | Image tag (written per env by Kargo) | `master-60229ae` |
+| `image.tag` | Image tag (written per env by Kargo) | `master-625411a` |
 | `httpPort` | Container + service port (`SERVER_PORT`) | `8080` (from common) |
 | `namespace` | Target namespace (`global.namespace` in the env file wins) | `digit3-core` |
 | `cpu_requests` / `memory_requests` | Resource requests | `250m` / `512Mi` |

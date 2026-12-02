@@ -168,6 +168,12 @@ env: |
       secretKeyRef:
         name: employee-iam-secret
         key: employee-iam-client-secret
+  # Required from master-625411a (digit3 #1313): account refuses to start while this is blank.
+  - name: AUTH_SERVER_CLIENT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: auth-server-secret
+        key: auth-server-client-secret
   - name: CLIENT_REDIRECT_URL
     value: https://{{ .Values.global.domain }}/*
   - name: FIRST_LOGIN_URLS

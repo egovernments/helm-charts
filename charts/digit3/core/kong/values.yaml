@@ -205,10 +205,10 @@ extraLabels: {}
 
 # Specify Kong's Docker image and repository details here
 image:
-  # DIGIT's kong build (kong:3.9.5 base + gateway customizations), digit3 master-60229ae.
+  # DIGIT's kong build (kong:3.9.5 base + gateway customizations), digit3 master-625411a.
   # Plain kong:3.5 lacks the DIGIT gateway customizations, and egovio/kong:3.5 does not exist.
   repository: egovio/kong
-  tag: "master-60229ae"
+  tag: "master-625411a"
   # Kong Enterprise
   # repository: kong/kong-gateway
   # tag: "3.5"

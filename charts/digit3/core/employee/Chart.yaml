@@ -4,7 +4,7 @@ description: Employee records, onboarding and jurisdictions for DIGIT 3.0
 version: 3.1.4
 # This is the version number of the application being deployed. This version number should be
 # incremented each time you make changes to the application.
-appVersion: "master-8f13f66"
+appVersion: "master-625411a"
 dependencies:
   - name: common
     version: 3.1.2
