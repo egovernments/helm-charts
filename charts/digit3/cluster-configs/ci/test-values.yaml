@@ -60,6 +60,9 @@ cluster-configs:
     citizen-broker-secret:
       namespace: [ digit3-core ]
       data: { citizen-broker-client-secret: ci }
+    auth-server-secret:
+      namespace: [ digit3-core ]
+      data: { auth-server-client-secret: ci }
     egov-notification-mail:
       namespace: [ digit3-core ]
       data: { mailsenderusername: ci, mailsenderpassword: ci }
