@@ -148,6 +148,7 @@ These are injected from `cluster-configs` resources and must exist in the target
 | `KEYCLOAK_ADMIN_USER` / `KEYCLOAK_ADMIN_PASS` | secret `kc-admin` |
 | `CITIZEN_BROKER_CLIENT_SECRET` | secret `citizen-broker-secret` |
 | `EMPLOYEE_IAM_CLIENT_SECRET` | secret `employee-iam-secret` |
+| `AUTH_SERVER_CLIENT_SECRET` | secret `auth-server-secret` / `auth-server-client-secret` (required; account won't start without it) |
 | `SMTP_HOST` | `egov-config` / `smtp-host` |
 | `SMTP_PORT` | `egov-config` / `smtp-port` |
 | `SMTP_FROM_NAME` | `egov-config` / `mail-sender-name` |
