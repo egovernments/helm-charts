@@ -6,9 +6,11 @@ type: application
 version: 3.0.0                          # seed baseline. First publish uses this as-is;
                                         # later releases bump it from the registry, never by hand.
 
-appVersion: "dev-flyway-7068862"        # the REAL image tag (the CI build tag, e.g. dev-flyway-<build>).
-                                        # In prod mode this drives BOTH the <service> image and the
-                                        # <service>-db init image. Do NOT leave a helm-create default.
+appVersion: "master-b66f90b"            # PRODUCTION image tag ONLY: a release tag (e.g. v1.2.0) or
+                                        # master-<commit>. NEVER a dev-*/snapshot/latest tag - the
+                                        # appversion-policy CI check rejects it (docs/release-sop.md #1).
+                                        # In prod mode this drives BOTH the <service> and <service>-db
+                                        # images. Do NOT leave a helm-create default (1.16.0).
 
 dependencies:
   - name: common

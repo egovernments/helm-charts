@@ -57,10 +57,12 @@ exactly one Release option ticked.
 default `prod` mode, `common.image` uses `Chart.AppVersion` as the image tag, so the pod pulls
 `<service>:1.16.0` - which does not exist.
 
-**Fix:** set `appVersion` in `Chart.yaml` to the **real CI build tag** (e.g. `dev-flyway-7068862`,
-the same tag the `<service>-db` images use; check `egovio/<service>` on Docker Hub). It drives both
-the service image and the db-migration init-image. Do **not** set `image.tag` in prod mode - it is ignored; only `global.mode: dev` reads
-`image.tag`. See [onboarding-a-service.md](onboarding-a-service.md).
+**Fix:** set `appVersion` in `Chart.yaml` to a **production tag** - a release tag (e.g. `v1.2.0`) or
+`master-<commit>`, never a `dev-*` tag (the `appversion-policy` check rejects dev tags). It is the
+same tag the `<service>` and `<service>-db` images use; check `egovio/<service>` on Docker Hub. It
+drives both the service image and the db-migration init-image. Do **not** set `image.tag` in prod
+mode - it is ignored; only `global.mode: dev` reads `image.tag`. See
+[release-sop.md #1](release-sop.md#1-image-tag-policy-read-first).
 
 ## The chart published under the wrong name (`digit-<name>`)
 

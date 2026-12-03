@@ -117,7 +117,8 @@ in `environments/<env>.yaml`.
 `common.image` resolves the tag from `global.mode` (default `prod`, set in `common`):
 
 - **prod** (default): the image tag is always the chart's `Chart.AppVersion`. `image.tag` in
-  `values.yaml` is ignored. Set `appVersion` to the real CI build tag (currently `dev-flyway-<build>`, e.g. `dev-flyway-7068862`); it
+  `values.yaml` is ignored. Set `appVersion` to a **production** tag - a release tag (e.g. `v1.2.0`)
+  or `master-<commit>`, never a `dev-*` tag (the `appversion-policy` check enforces this); it
   drives both the service image and the `<service>-db` init-image.
 - **dev**: uses `.Values.image.tag` if set, else falls back to `appVersion`.
 

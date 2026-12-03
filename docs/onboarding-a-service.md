@@ -73,7 +73,8 @@ type: application
 version: 3.0.0                         # seed baseline. First publish uses this as-is;
                                        # later releases bump it from the registry, not by hand.
 
-appVersion: "dev-flyway-7068862"       # the REAL image tag (see 3a). In prod mode this drives BOTH
+appVersion: "master-b66f90b"           # PRODUCTION tag only (see 3a): a release tag (v1.2.0) or
+                                       # master-<commit>; never dev-*. In prod mode this drives BOTH
                                        # the <service> image and the <service>-db init image.
 
 dependencies:
@@ -88,12 +89,21 @@ Key points:
   mis-named chart - strip the prefix.
 - **`description`** is shown on the registry website; give it a short, relevant one-liner.
 - **`version: 3.0.0`** is the seed; first publish takes it as-is. You will not edit it again by hand.
-- **`appVersion`** is the image tag - never leave a `helm create` default (`1.16.0`).
+- **`appVersion`** is the **production** image tag - a release tag (e.g. `v1.2.0`) or `master-<commit>`;
+  never a `dev-*` tag (the `appversion-policy` check rejects it) and never a `helm create` default (`1.16.0`).
 - **`dependencies[].version`** must be a `common` version that already exists in the registry.
 
 ## 3. Write `values.yaml`
 
 ### 3a. Image tag - the `global.mode` mechanism
+
+> **What a production release must handle.** Publishing a chart is a production release, so its
+> `appVersion` must be a **production tag** - a release tag (e.g. `v1.2.0`) or `master-<commit>`,
+> never a `dev-*`/`snapshot`/`latest` tag. In the default `prod` mode that `appVersion` is the image
+> that actually runs, both the `<service>` and its `<service>-db` migration image, and CI
+> (`appversion-policy`) fails the PR on anything else. A dev build is a deploy-time override
+> (`global.mode: dev` + `image.tag`), not an `appVersion`. Source of truth:
+> [release-sop.md #1](release-sop.md#1-image-tag-policy-read-first).
 
 `global.mode` (default **`prod`**, set in `common`) decides the tag:
 
@@ -101,9 +111,9 @@ Key points:
 - **dev**: uses `.Values.image.tag` if set, else falls back to `appVersion`. Environment files set
   `global.mode: dev` and an `image.tag` to pin a specific build.
 
-The tag itself is a **CI build tag**, currently `dev-flyway-<build>` (e.g. `dev-flyway-7068862`); the
-same tag exists for the `<service>` and `<service>-db` images. Check Docker Hub (`egovio/<service>`)
-for the current build and set `appVersion` to it. Two services carry their own tags: `keycloak`
+The same tag exists for the `<service>` and `<service>-db` images. Check Docker Hub
+(`egovio/<service>`) and set `appVersion` to a production build (a release tag or `master-<commit>`,
+per the callout above). Two services carry their own tags: `keycloak`
 (`keycloak-spi-custom-build-<hash>`) and `kong` (set via `image.tag`, not `appVersion`).
 
 ```yaml
