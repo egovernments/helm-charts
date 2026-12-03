@@ -10,7 +10,7 @@ ingress:
 image:
   repository: "license-citizen"
 replicas: 1
-appType: "node"
+appType: "react"
 httpPort: 80
 
 # tenant/realm defaults; override per env.
