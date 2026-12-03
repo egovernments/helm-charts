@@ -6,9 +6,9 @@ type: application
 version: 3.0.0                           # seed baseline. First publish uses this as-is;
                                          # later releases bump it from the registry, never by hand.
 
-appVersion: "0.1.0-c4267c9"                      # the REAL image tag. Set it to the release build of
-                                         # egovio/telemetry-dashboard (0.1.0-<sha>, built from branch
-                                         # release/0.1.0) before the PR: the image must exist (image-check)
+appVersion: "0.2.0-584239e"                      # the REAL image tag. Set it to the release build of
+                                         # egovio/telemetry-dashboard (0.2.0-<sha>, built from branch
+                                         # release/0.2.0) before the PR: the image must exist (image-check)
                                          # and be a release tag (appversion-policy).
 
 dependencies:

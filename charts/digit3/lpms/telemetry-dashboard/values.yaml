@@ -62,8 +62,20 @@ posthog-host: "https://us.posthog.com"
 posthog-project-id: ""
 # PostHog queries run at once: PostHog Cloud allows 3 per project.
 posthog-concurrency: "3"
-cache-seconds: "300"
 query-wait-seconds: "120"
+# Answers are held in memory and read again in the background (minutes); the minute-level health figures more often.
+# The queries read stored copies PostHog refreshes every 15 minutes (posthog-views/README.md in the service's source).
+refresh-minutes: "15"
+live-refresh-minutes: "5"
+# An answer nobody opened for this many hours stops being refreshed.
+keep-warm-hours: "24"
+# Below this much of PostHog's hourly read budget (MB) left, background refreshes wait; pages keep their answers.
+budget-floor-mb: "2000"
+# Read the default pages once at start, so the first visitor waits for nothing.
+warm-at-start: "true"
+# Requests the background refresh may send to PostHog's query API per hour (PostHog allows 2400; the rest is left
+# for pages).
+posthog-requests-per-hour: "1800"
 
 # Keycloak: the realm and the dashboard's confidential client. eGov users carry `egov-role`; a
 # partner user has an "instances" attribute listing its instance ids (mapped into the token).
@@ -110,10 +122,20 @@ env: |
         key: posthog-personal-api-key
   - name: DASHBOARD_POSTHOG_CONCURRENCY
     value: {{ index .Values "posthog-concurrency" | quote }}
-  - name: DASHBOARD_CACHE_SECONDS
-    value: {{ index .Values "cache-seconds" | quote }}
   - name: DASHBOARD_QUERY_WAIT_SECONDS
     value: {{ index .Values "query-wait-seconds" | quote }}
+  - name: DASHBOARD_REFRESH_MINUTES
+    value: {{ index .Values "refresh-minutes" | quote }}
+  - name: DASHBOARD_LIVE_REFRESH_MINUTES
+    value: {{ index .Values "live-refresh-minutes" | quote }}
+  - name: DASHBOARD_KEEP_WARM_HOURS
+    value: {{ index .Values "keep-warm-hours" | quote }}
+  - name: DASHBOARD_BUDGET_FLOOR_MB
+    value: {{ index .Values "budget-floor-mb" | quote }}
+  - name: DASHBOARD_WARM_AT_START
+    value: {{ index .Values "warm-at-start" | quote }}
+  - name: DASHBOARD_POSTHOG_REQUESTS_PER_HOUR
+    value: {{ index .Values "posthog-requests-per-hour" | quote }}
 
   # -- Keycloak --
   - name: KEYCLOAK_ISSUER_URI
