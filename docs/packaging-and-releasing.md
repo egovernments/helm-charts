@@ -3,6 +3,40 @@
 Releases are automated. You never run `helm package`, create a version tag, or upload a `.tgz`
 by hand. You open a PR, pick a release type, and merge. This doc explains exactly what happens.
 
+## Do I need to release a chart?
+
+Release a chart only when a file under `charts/` changes. A new image or an environment
+value does **not** need a chart release.
+
+| Your change | Release a chart? | Where it belongs |
+|-------------|------------------|------------------|
+| Chart templates, `values.yaml`, or `Chart.yaml` under `charts/<project>/<module>/<service>/` | **Yes** | a PR here (this flow) |
+| The shared `common` library | **Yes - first**, before any chart that depends on it | a PR here |
+| `cluster-configs` (a new `egov-config` key, service host, or Secret declaration) | **Yes** - it is a published chart | a PR here |
+| A new container image only (no chart file changed) | **No** | the image tag is pinned into the environment file (Kargo), not the chart |
+| An environment value, chart version, image tag, or secret value | **No** | DIGIT-DevOps `environments/<env>.yaml` (Kargo / Argo CD) |
+| Docs, CI, or the registry website only | **No** - the gate auto-passes, no version is cut | a PR here |
+
+> **Rule of thumb:** a file under `charts/` changed -> release. Only an image or an
+> environment value changed -> no release.
+
+## What to release for a new service or product
+
+Release these units in this order, **one module per PR**:
+
+1. **`common`** - must already be published; pin that version in the service chart. Release
+   it first *only if you are also changing it*.
+2. **The service chart(s)** - the `charts/<project>/<module>/<service>/` directory. A brand-new
+   module is created by its first PR (and added to the `workflow_dispatch` dropdowns in
+   `release.yaml` so later manual backfills can target it).
+3. **`cluster-configs`** - only if the service needs a new shared config key, internal host, or
+   Secret declaration.
+
+That packages the service. **Wiring it into an environment** - the Kargo service and Freight,
+the `environments/<env>.yaml` block, the SOPS secret values, and the Argo CD appset entry -
+happens in **[DIGIT-DevOps](https://github.com/egovernments/DIGIT-DevOps/tree/master/docs/3.%20Helm%20Packaging%20%26%20Releasing)**,
+not here.
+
 ## The workflows
 
 | Workflow file | Trigger | Job | What it does |
