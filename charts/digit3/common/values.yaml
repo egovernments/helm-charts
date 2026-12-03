@@ -236,9 +236,10 @@ extraEnv:
           configMapKeyRef:
             name: egov-config
             key: otel-exporter-otlp-endpoint
-  # node: appType "node" (React/Vite UIs) - shared gateway-proxy + PostHog wiring only; per-UI
-  # vars (tenant, keycloak, base URLs) stay in each chart.
-  node: |
+  # react: appType "react" (React/Vite UIs) - shared gateway-proxy + PostHog wiring only; per-UI
+  # vars (tenant, keycloak, base URLs) stay in each chart. appType "node" is a transitional
+  # alias for this block and will be repurposed for node backends (see extraEnv.db) in a later release.
+  react: |
       - name: API_PROXY_TARGET
         valueFrom:
           configMapKeyRef:
