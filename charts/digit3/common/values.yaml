@@ -280,6 +280,11 @@ extraEnv:
           configMapKeyRef:
             name: egov-config
             key: db-url
+      - name: DB_HOST
+        valueFrom:
+          configMapKeyRef:
+            name: egov-config
+            key: db-host
   # promote (optional, per service): appended LAST so its entries override earlier duplicates.
 
 # ── Extra containers / volumes ──────────────────────────────────────────────────
