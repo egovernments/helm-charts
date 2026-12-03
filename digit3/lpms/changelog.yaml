@@ -1,4 +1,13 @@
 releases:
+  - date: "2026-12-03"
+    ref: "PR-229"
+    title: "lpms: telemetry-dashboard 0.2.0 (stored copies in PostHog, answers held in memory)"
+    author: "kansalshivam"
+    release_type: "minor"
+    charts:
+      - name: "telemetry-dashboard"
+        from: "3.0.0"
+        to: "3.1.0"
   - date: "2026-12-02"
     ref: "PR-226"
     title: "lpms: add telemetry-dashboard chart (partner onboarding dashboard)"
