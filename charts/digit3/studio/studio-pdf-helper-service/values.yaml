@@ -65,11 +65,11 @@ initContainers:
 image:
   repository: "studio-pdf-helper-service"
 replicas: 1
-appType: ""
+appType: "node"    # Node.js backend; common injects the DB_* contract (dbEnv.node)
 tracing-enabled: false
 
 # ── App config (overridable per env) ──────────────────────────────────────────
-db-port: "5432"
+# DB_* contract (incl DB_PORT) comes from common via appType: node; only app-specific sslmode stays here.
 db-sslmode: "disable"
 github-owner: "egovernments"
 github-config-repo: "configs"
@@ -101,28 +101,7 @@ resources: |
 # ── Container env ─────────────────────────────────────────────────────────────
 env: |
   # ── Database ───────────────────────────────────────────────────────────────
-  - name: DB_HOST
-    valueFrom:
-      configMapKeyRef:
-        name: egov-config
-        key: db-host
-  - name: DB_NAME
-    valueFrom:
-      configMapKeyRef:
-        name: egov-config
-        key: db-name
-  - name: DB_USER
-    valueFrom:
-      secretKeyRef:
-        name: db
-        key: username
-  - name: DB_PASSWORD
-    valueFrom:
-      secretKeyRef:
-        name: db
-        key: password
-  - name: DB_PORT
-    value: {{ index .Values "db-port" | quote }}
+  # DB_HOST/DB_NAME/DB_USER/DB_PASSWORD/DB_PORT/DB_DATASOURCE_URL come from common (appType: node).
   - name: DB_SSLMODE
     value: {{ index .Values "db-sslmode" | quote }}
 
