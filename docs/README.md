@@ -23,6 +23,10 @@ every release is driven from a pull request (no manual packaging, tagging or upl
 4. On merge, CI versions the chart, packages it, and publishes it to
    `https://helm.digit.org/<project>/<module>/<service>`.
 
+> **Not sure your change needs a release?** See
+> [Do I need to release a chart?](packaging-and-releasing.md#do-i-need-to-release-a-chart) -
+> a new image or an environment value does not; a change under `charts/` does.
+
 ```bash
 # consume a published chart
 helm repo add digit3-core https://helm.digit.org/digit3/core

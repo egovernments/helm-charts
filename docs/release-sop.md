@@ -7,6 +7,10 @@ How to publish a chart to `helm.digit.org`. Prescriptive and short; the "why" is
 > testing images are **never** packaged into a chart - a dev environment runs them with a
 > deploy-time override, not by publishing a chart (see §1).
 
+Before you start, confirm you actually need a release - only a change under `charts/` does:
+[Do I need to release a chart?](packaging-and-releasing.md#do-i-need-to-release-a-chart) and
+[What to release for a new service or product](packaging-and-releasing.md#what-to-release-for-a-new-service-or-product).
+
 ---
 
 ## 1. Image tag policy (read first)
