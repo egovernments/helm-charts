@@ -1,5 +1,14 @@
 releases:
   - date: "2026-12-03"
+    ref: "PR-235"
+    title: "feat(common): appType scheme — react=UI, node=DB (dbEnv compat)"
+    author: "shivam-eGov"
+    release_type: "minor"
+    charts:
+      - name: "common"
+        from: "3.2.0"
+        to: "3.3.0"
+  - date: "2026-12-03"
     ref: "PR-233"
     title: "fix(common): source DB_NAME/DB_PORT from egov-config, not hardcoded"
     author: "shivam-eGov"
