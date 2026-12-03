@@ -1,0 +1,76 @@
+{{- /*
+  Cluster RBAC. OFF by default; the one cluster-configs install per cluster that owns
+  cluster-scoped objects sets cluster-roles.enabled: true. Per-namespace RoleBindings
+  render from the optional cluster-configs.rbac list.
+*/ -}}
+{{- if index .Values "cluster-configs" "cluster-roles" "enabled" }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: digit-user
+rules:
+- apiGroups: ["extensions"]
+  resources: ["deployments"]
+  verbs: ["patch"]
+- apiGroups: [""]
+  resources: ["pods/portforward", "pods/proxy"]
+  verbs: ["create", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: digit-admin
+rules:
+- apiGroups: ["extensions"]
+  resources: ["deployments"]
+  verbs: ["patch"]
+- apiGroups: [""]
+  resources: ["pods/portforward", "pods/proxy", "pods/exec"]
+  verbs: ["create", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: global-readonly
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: view
+subjects:
+- apiGroup: rbac.authorization.k8s.io
+  kind: Group
+  name: global-readonly
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: digit-user-read
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: view
+subjects:
+- apiGroup: rbac.authorization.k8s.io
+  kind: Group
+  name: digit-user
+{{- end }}
+{{- with index .Values "cluster-configs" "rbac" }}
+{{- range $idx, $v := . }}
+{{- range $nsidx, $nsval := .namespaces }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: digit-{{ $v.role }}
+  namespace: {{ $nsval }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: digit-{{ $v.role }}
+subjects:
+- apiGroup: rbac.authorization.k8s.io
+  kind: Group
+  name: digit-user
+{{- end }}
+{{- end }}
+{{- end }}
