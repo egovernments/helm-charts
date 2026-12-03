@@ -155,13 +155,13 @@ spec:
         {{- end }}
       {{- $hasTracing := or (index .Values "global" "tracing-enabled") (index .Values "tracing-enabled") }}
       {{- if or .Values.env (eq .Values.appType "java") (eq .Values.appType "react") (eq .Values.appType "node") .Values.dbEnv $hasTracing .Values.extraEnv.app .Values.extraEnv.promote }}
-        {{- /* Merged by name, last wins: env < extraEnv.java/react < db < otel < app < promote. Keep every value quoted. */ -}}
+        {{- /* Merged by name, last wins: env < extraEnv.java/react < node < otel < app < promote. Keep every value quoted. */ -}}
         {{- $envList := list }}
         {{- if .Values.env }}{{- $envList = concat $envList (tpl (printf "\n%s" .Values.env) . | fromYamlArray | default (list)) }}{{- end }}
         {{- if eq .Values.appType "java" }}{{- $envList = concat $envList (tpl (printf "\n%s" .Values.extraEnv.java) . | fromYamlArray | default (list)) }}{{- end }}
-        {{- /* react = React/Vite UI env. "node" is a transitional alias (to be repurposed for node backends); both read extraEnv.react for now. */ -}}
-        {{- if or (eq .Values.appType "react") (eq .Values.appType "node") }}{{- $envList = concat $envList (tpl (printf "\n%s" .Values.extraEnv.react) . | fromYamlArray | default (list)) }}{{- end }}
-        {{- if .Values.dbEnv }}{{- $envList = concat $envList (tpl (printf "\n%s" .Values.extraEnv.db) . | fromYamlArray | default (list)) }}{{- end }}
+        {{- /* react = React/Vite UI env; node = node-backend DB_* contract. dbEnv is a compat alias for appType node. */ -}}
+        {{- if eq .Values.appType "react" }}{{- $envList = concat $envList (tpl (printf "\n%s" .Values.extraEnv.react) . | fromYamlArray | default (list)) }}{{- end }}
+        {{- if or (eq .Values.appType "node") .Values.dbEnv }}{{- $envList = concat $envList (tpl (printf "\n%s" .Values.extraEnv.node) . | fromYamlArray | default (list)) }}{{- end }}
         {{- if $hasTracing }}{{- $envList = concat $envList (tpl (printf "\n%s" .Values.extraEnv.otel) . | fromYamlArray | default (list)) }}{{- end }}
         {{- if .Values.extraEnv.app }}{{- $envList = concat $envList (tpl (printf "\n%s" .Values.extraEnv.app) . | fromYamlArray | default (list)) }}{{- end }}
         {{- if .Values.extraEnv.promote }}{{- $envList = concat $envList (tpl (printf "\n%s" .Values.extraEnv.promote) . | fromYamlArray | default (list)) }}{{- end }}
