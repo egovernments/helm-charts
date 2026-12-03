@@ -1,0 +1,82 @@
+labels:
+  app: stock
+  group: hcm
+
+ingress:
+  enabled: true
+  gateway: true
+  context: stock
+
+image:
+  repository: stock
+replicas: 1
+appType: java
+
+initContainers:
+  dbMigration:
+    enabled: true
+    schemaTable: stock_schema
+    image:
+      repository: stock-db
+    extraEnv: |
+      - name: SCHEMA_NAME
+        value: public
+      - name: FLYWAY_SCHEMAS
+        value: public
+      - name: FLYWAY_DEFAULT_SCHEMA
+        value: public
+
+# Supply a compatible user API before enabling workflows that look up a person.
+legacyUserHost: http://127.0.0.1:8080
+
+healthChecks:
+  enabled: true
+  readinessProbe: |
+    tcpSocket:
+      port: http
+    periodSeconds: 5
+  livenessProbe: |
+    tcpSocket:
+      port: http
+    initialDelaySeconds: 30
+    periodSeconds: 30
+
+resources: |
+  requests:
+    cpu: 100m
+    memory: 512Mi
+  limits:
+    cpu: 500m
+    memory: 1Gi
+
+env: |
+  - name: EGOV_USER_HOST
+    value: {{ .Values.legacyUserHost | quote }}
+  # DIGIT 3 has no user search API, so Stock does not look up STAFF senders and receivers.
+  - name: STOCK_STAFF_VALIDATION_ENABLED
+    value: "false"
+  - name: DIGIT_IDGEN_BASE_URL
+    valueFrom:
+      configMapKeyRef: { name: egov-service-host, key: idgen }
+  - name: EGOV_FACILITY_HOST
+    valueFrom:
+      configMapKeyRef: { name: egov-service-host, key: facility }
+  - name: EGOV_PRODUCT_HOST
+    valueFrom:
+      configMapKeyRef: { name: egov-service-host, key: product }
+  - name: EGOV_PROJECT_FACILITY_HOST
+    valueFrom:
+      configMapKeyRef: { name: egov-service-host, key: project }
+  # These paths are relative to the service-host entries, which end in a slash.
+  - name: EGOV_SEARCH_FACILITY_URL
+    value: facility/v1/_search
+  - name: EGOV_SEARCH_PRODUCT_VARIANT_URL
+    value: product/variant/v1/_search
+  - name: EGOV_SEARCH_PROJECT_FACILITY_URL
+    value: project/facility/v1/_search
+  - name: SPRING_REDIS_HOST
+    valueFrom:
+      configMapKeyRef: { name: egov-config, key: redis-host }
+  - name: SPRING_REDIS_PORT
+    valueFrom:
+      configMapKeyRef: { name: egov-config, key: redis-port }

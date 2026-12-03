@@ -1,0 +1,80 @@
+labels:
+  app: project
+  group: hcm
+
+ingress:
+  enabled: true
+  gateway: true
+  context: project
+
+image:
+  repository: project
+replicas: 1
+appType: java
+
+initContainers:
+  dbMigration:
+    enabled: true
+    schemaTable: project_schema
+    image:
+      repository: project-db
+    extraEnv: |
+      - name: SCHEMA_NAME
+        value: public
+      - name: FLYWAY_SCHEMAS
+        value: public
+      - name: FLYWAY_DEFAULT_SCHEMA
+        value: public
+
+# Supply a compatible user API before enabling workflows that look up a person.
+legacyUserHost: http://127.0.0.1:8080
+
+healthChecks:
+  enabled: true
+  readinessProbe: |
+    tcpSocket:
+      port: http
+    periodSeconds: 5
+  livenessProbe: |
+    tcpSocket:
+      port: http
+    initialDelaySeconds: 30
+    periodSeconds: 30
+
+resources: |
+  requests:
+    cpu: 100m
+    memory: 512Mi
+  limits:
+    cpu: 500m
+    memory: 1Gi
+
+env: |
+  - name: EGOV_USER_HOST
+    value: {{ .Values.legacyUserHost | quote }}
+  - name: DIGIT_IDGEN_BASE_URL
+    valueFrom:
+      configMapKeyRef: { name: egov-service-host, key: idgen }
+  - name: DIGIT_SERVICES_BOUNDARY_BASE_URL
+    valueFrom:
+      configMapKeyRef: { name: egov-service-host, key: boundary }
+  - name: DIGIT_SERVICES_MDMS_BASE_URL
+    valueFrom:
+      configMapKeyRef: { name: egov-service-host, key: mdms-v2 }
+  - name: EGOV_FACILITY_HOST
+    valueFrom:
+      configMapKeyRef: { name: egov-service-host, key: facility }
+  - name: EGOV_PRODUCT_HOST
+    valueFrom:
+      configMapKeyRef: { name: egov-service-host, key: product }
+  # These paths are relative to the service-host entries, which end in a slash.
+  - name: EGOV_SEARCH_FACILITY_URL
+    value: facility/v1/_search
+  - name: EGOV_SEARCH_PRODUCT_VARIANT_URL
+    value: product/variant/v1/_search
+  - name: SPRING_REDIS_HOST
+    valueFrom:
+      configMapKeyRef: { name: egov-config, key: redis-host }
+  - name: SPRING_REDIS_PORT
+    valueFrom:
+      configMapKeyRef: { name: egov-config, key: redis-port }
