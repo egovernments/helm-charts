@@ -1,5 +1,14 @@
 releases:
   - date: "2026-12-03"
+    ref: "PR-233"
+    title: "fix(common): source DB_NAME/DB_PORT from egov-config, not hardcoded"
+    author: "shivam-eGov"
+    release_type: "minor"
+    charts:
+      - name: "common"
+        from: "3.1.4"
+        to: "3.2.0"
+  - date: "2026-12-03"
     ref: "PR-231"
     title: "feat(common): add DB_HOST to the dbEnv DB_* contract"
     author: "shivam-eGov"
