@@ -76,8 +76,17 @@ endpoints stay at `/actuator/health/*`, the only paths open without sign-in.
 | `posthog-host` | `POSTHOG_HOST` | PostHog address (the one the forwarder writes to) | `https://us.posthog.com` |
 | `posthog-project-id` | `POSTHOG_PROJECT_ID` | PostHog project id | required |
 | `posthog-concurrency` | `DASHBOARD_POSTHOG_CONCURRENCY` | PostHog queries run at once (PostHog Cloud allows 3 per project) | `3` |
-| `cache-seconds` | `DASHBOARD_CACHE_SECONDS` | How long a figure is kept before PostHog is asked again | `300` |
 | `query-wait-seconds` | `DASHBOARD_QUERY_WAIT_SECONDS` | How long one PostHog query may run before its card shows an error | `120` |
+| `refresh-minutes` | `DASHBOARD_REFRESH_MINUTES` | How often a held answer is read again in the background | `15` |
+| `live-refresh-minutes` | `DASHBOARD_LIVE_REFRESH_MINUTES` | The same for the minute-level health figures | `5` |
+| `keep-warm-hours` | `DASHBOARD_KEEP_WARM_HOURS` | An answer nobody opened for this long stops being refreshed | `24` |
+| `budget-floor-mb` | `DASHBOARD_BUDGET_FLOOR_MB` | Below this much of PostHog's hourly read budget left, background refreshes wait | `2000` |
+| `warm-at-start` | `DASHBOARD_WARM_AT_START` | Read the default pages once at start | `true` |
+| `posthog-requests-per-hour` | `DASHBOARD_POSTHOG_REQUESTS_PER_HOUR` | Requests the background refresh may send to PostHog's query API per hour (PostHog allows 2400) | `1800` |
+
+The queries read three stored copies of the events that PostHog refreshes every 15 minutes. They are created once
+per PostHog project with `services/telemetry/dashboard/posthog-views/create_views.py` in the LnP repository (see the
+README there) before this chart is installed or upgraded to 0.2.0.
 
 ### Sign-in (Keycloak)
 
