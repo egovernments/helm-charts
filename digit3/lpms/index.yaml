@@ -3,7 +3,7 @@ entries:
   calculator:
     - apiVersion: v2
       appVersion: dev-012afac-15
-      created: "2026-12-02T11:50:54.639450411Z"
+      created: "2026-12-03T08:56:14.464206192Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -17,7 +17,7 @@ entries:
       version: 3.0.2
     - apiVersion: v2
       appVersion: dev-012afac-15
-      created: "2026-12-02T11:50:54.638471137Z"
+      created: "2026-12-03T08:56:14.463188819Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -31,7 +31,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: dev-012afac-15
-      created: "2026-12-02T11:50:54.636910009Z"
+      created: "2026-12-03T08:56:14.461998653Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -46,7 +46,7 @@ entries:
   license-admin:
     - apiVersion: v2
       appVersion: dev-test-2aaa09a
-      created: "2026-12-02T11:50:54.641358566Z"
+      created: "2026-12-03T08:56:14.46795621Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -60,7 +60,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: dev-test-2aaa09a
-      created: "2026-12-02T11:50:54.640373158Z"
+      created: "2026-12-03T08:56:14.466800991Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -75,7 +75,7 @@ entries:
   license-certificate:
     - apiVersion: v2
       appVersion: dev-test-10e642c
-      created: "2026-12-02T11:50:54.644580871Z"
+      created: "2026-12-03T08:56:14.471020616Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -89,7 +89,7 @@ entries:
       version: 3.0.2
     - apiVersion: v2
       appVersion: dev-test-10e642c
-      created: "2026-12-02T11:50:54.643473404Z"
+      created: "2026-12-03T08:56:14.470089948Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -103,7 +103,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: dev-test-10e642c
-      created: "2026-12-02T11:50:54.642342149Z"
+      created: "2026-12-03T08:56:14.469099149Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -118,7 +118,7 @@ entries:
   license-citizen:
     - apiVersion: v2
       appVersion: dev-test-2aaa09a
-      created: "2026-12-02T11:50:54.647440235Z"
+      created: "2026-12-03T08:56:14.473000134Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -132,7 +132,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: dev-test-2aaa09a
-      created: "2026-12-02T11:50:54.64649551Z"
+      created: "2026-12-03T08:56:14.471816343Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -147,7 +147,7 @@ entries:
   license-employee:
     - apiVersion: v2
       appVersion: dev-test-2aaa09a
-      created: "2026-12-02T11:50:54.649316218Z"
+      created: "2026-12-03T08:56:14.475672867Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -161,7 +161,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: dev-test-2aaa09a
-      created: "2026-12-02T11:50:54.648364266Z"
+      created: "2026-12-03T08:56:14.474535538Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -176,7 +176,7 @@ entries:
   license-validator:
     - apiVersion: v2
       appVersion: dev-test-4a9964b
-      created: "2026-12-02T11:50:54.651004286Z"
+      created: "2026-12-03T08:56:14.47759023Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -190,7 +190,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: dev-test-4a9964b
-      created: "2026-12-02T11:50:54.650163401Z"
+      created: "2026-12-03T08:56:14.476826934Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -207,7 +207,7 @@ entries:
         digit.org/upstream-image: metabase/metabase
       apiVersion: v2
       appVersion: v0.58.22
-      created: "2026-12-02T11:50:54.651910001Z"
+      created: "2026-12-03T08:56:14.478335286Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -224,7 +224,7 @@ entries:
   pdf-v3:
     - apiVersion: v2
       appVersion: dev-0abe325-8
-      created: "2026-12-02T11:50:54.653065994Z"
+      created: "2026-12-03T08:56:14.479238283Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -239,7 +239,7 @@ entries:
   schema-registry:
     - apiVersion: v2
       appVersion: dev-test-a2a564a-2
-      created: "2026-12-02T11:50:54.656368643Z"
+      created: "2026-12-03T08:56:14.481334962Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -253,7 +253,7 @@ entries:
       version: 3.0.2
     - apiVersion: v2
       appVersion: dev-test-a2a564a-2
-      created: "2026-12-02T11:50:54.655494253Z"
+      created: "2026-12-03T08:56:14.480660846Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -267,7 +267,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: dev-test-a2a564a-2
-      created: "2026-12-02T11:50:54.654578822Z"
+      created: "2026-12-03T08:56:14.479931048Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -281,8 +281,22 @@ entries:
       version: 3.0.0
   telemetry-dashboard:
     - apiVersion: v2
+      appVersion: 0.2.0-584239e
+      created: "2026-12-03T08:56:14.483228463Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.1.3
+      description: Partner onboarding dashboard for LPMS - pages and API over PostHog, Keycloak sign-in, no database
+      digest: 0caf331c1c3386d59baa82718a2e260a5c9302ac2a7bd1b5423739ca46aa50be
+      name: telemetry-dashboard
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/lpms/telemetry-dashboard/telemetry-dashboard-3.1.0.tgz
+      version: 3.1.0
+    - apiVersion: v2
       appVersion: 0.1.0-c4267c9
-      created: "2026-12-02T11:50:54.657421794Z"
+      created: "2026-12-03T08:56:14.482247466Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -297,7 +311,7 @@ entries:
   ui-access-control:
     - apiVersion: v2
       appVersion: dev-test-0202fa8-2
-      created: "2026-12-02T11:50:54.659122854Z"
+      created: "2026-12-03T08:56:14.48558258Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -311,7 +325,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: dev-test-0202fa8-2
-      created: "2026-12-02T11:50:54.658243238Z"
+      created: "2026-12-03T08:56:14.484785497Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -326,7 +340,7 @@ entries:
   vc:
     - apiVersion: v2
       appVersion: dev-c1dd782-2
-      created: "2026-12-02T11:50:54.662604659Z"
+      created: "2026-12-03T08:56:14.487729703Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -340,7 +354,7 @@ entries:
       version: 3.0.2
     - apiVersion: v2
       appVersion: dev-c1dd782-2
-      created: "2026-12-02T11:50:54.660837606Z"
+      created: "2026-12-03T08:56:14.487021169Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -354,7 +368,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: dev-c1dd782-2
-      created: "2026-12-02T11:50:54.65998062Z"
+      created: "2026-12-03T08:56:14.486282439Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -371,7 +385,7 @@ entries:
         digit.org/upstream-image: waltid/issuer-api
       apiVersion: v2
       appVersion: 0.23.0
-      created: "2026-12-02T11:50:54.663574256Z"
+      created: "2026-12-03T08:56:14.48848665Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -385,4 +399,4 @@ entries:
       urls:
         - https://helm.digit.org/digit3/lpms/walt/walt-3.0.0.tgz
       version: 3.0.0
-generated: "2026-12-02T11:50:54.63534436Z"
+generated: "2026-12-03T08:56:14.460902674Z"
