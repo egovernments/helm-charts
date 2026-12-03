@@ -103,8 +103,8 @@ confirm-parent-enabled: "false"
 
 # ── Container env ─────────────────────────────────────────────────────────────
 # Path defaults in src/server/config/index.ts already target the digit3 paths, so only
-# hosts and DB_HOST are set here; the rest of the DB connection comes from the common
-# chart via dbEnv. Without them the app falls back to localhost:5432.
+# non-DB hosts are set here; the whole DB connection (DB_HOST + creds) comes from the
+# common chart via dbEnv: true.
 # Job status rows go straight to Postgres (PERSISTENCE_MODE=db).
 env: |
   # ── Service ──────────────────────────────────────────────────────────────
@@ -133,14 +133,8 @@ env: |
     value: {{ .Values.filestoreModule | quote }}
 
   # ── Database ─────────────────────────────────────────────────────────────
-  # the app reads DB_HOST up to the first ':', so egov-config's host:port is fine
-  - name: DB_HOST
-    valueFrom:
-      configMapKeyRef:
-        name: egov-config
-        key: db-host
-  # DB_USER / DB_PASSWORD / DB_NAME / DB_PORT come from the common chart (dbEnv: true);
-  # DB_HOST is not in that block, so it is set here.
+  # DB_HOST / DB_USER / DB_PASSWORD / DB_NAME / DB_PORT / DB_DATASOURCE_URL all come from the
+  # common chart via dbEnv: true (DB_HOST joined the contract in common 3.1.4).
   - name: DB_SCHEMA
     value: {{ .Values.dbSchema | quote }}
   - name: DB_SSL
