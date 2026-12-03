@@ -44,12 +44,16 @@ not here.
 | `.github/workflows/pr-release-form.yaml` | PR opened / reopened / synchronize | `form` | Detects the project+module your branch changed and appends a **Release selection** form to the PR description. |
 | `.github/workflows/require-release-label.yaml` | PR opened / reopened / synchronize / edited | `require-label` | The mandatory gate. Blocks merge until the form is valid. **Required status check** on `master`. |
 | `.github/workflows/chart-ci.yaml` | PR opened / reopened / synchronize | `lint-template` | `helm lint` + `helm template` every changed chart. Blocks merge until they render cleanly. **Required status check** on `master`. |
-| `.github/workflows/chart-image-check.yaml` | PR opened / reopened / synchronize | `image-check` | Renders every changed chart and verifies each image it references actually exists in its registry (and is not a deprecated Bitnami/bitnamilegacy image). **Required status check** on `master`. |
+| `.github/workflows/chart-image-check.yaml` | PR opened / reopened / synchronize | `image-check` | Renders every changed chart and verifies each image it references actually exists in its registry (and is not a deprecated Bitnami/bitnamilegacy image). Runs on every chart PR. |
+| `.github/workflows/appversion-policy.yaml` | PR opened / reopened / synchronize (paths `charts/**`) | `appversion-policy` | Fails any changed chart whose `Chart.yaml` `appVersion` is not a **production** tag (`master-<commit>` or a release/semver tag); a `dev-*`/`snapshot`/`latest` tag is rejected. See [release-sop.md #1](release-sop.md#1-image-tag-policy-read-first). |
 | `.github/workflows/release.yaml` | PR merged to `master`, or manual `workflow_dispatch` | `release` | Versions, packages, publishes to `gh-pages`, updates changelog/discovery files, and cuts the traceability tag. |
 
-Three checks must be green before a chart PR can merge: **`require-label`** (valid release selection),
-**`lint-template`** (charts lint and render), and **`image-check`** (every referenced image exists).
-All three auto-pass on PRs with no chart changes.
+Four checks run on a chart PR and should be green before it merges: **`require-label`** (valid release
+selection), **`lint-template`** (charts lint and render), **`image-check`** (every referenced image
+exists), and **`appversion-policy`** (`appVersion` is a production tag). `require-label` and
+`lint-template` are branch-protection-required on `master` (with a per-module licence check);
+`image-check` and `appversion-policy` run on every chart PR and go red on a violation. All auto-pass
+on PRs with no chart changes.
 
 ## Step 1 - the Release selection form (automatic)
 
@@ -142,6 +146,8 @@ dropdowns you must add it to the `workflow_dispatch` `options` in `release.yaml`
 
 ## Branch protection and auto-delete
 
-- `master` requires the `require-label` and `lint-template` status checks to pass; `enforce_admins` is on.
+- `master` requires the `require-label`, `lint-template` and the per-module licence-check status
+  checks to pass; `enforce_admins` is on. (`image-check` and `appversion-policy` run on chart PRs but
+  are not branch-protection-required yet.)
 - Direct pushes and force-pushes to `master` are blocked; everything goes through a PR.
 - Merged PR branches are auto-deleted (`delete_branch_on_merge`).
