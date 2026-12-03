@@ -54,7 +54,7 @@ jobs:
           rc=0
           while read -r dir; do
             cy="$dir/Chart.yaml"
-            ctype=$(grep -E '^type:' "$cy" | head -1 | sed -E 's/^type:[[:space:]]*"?([^"]*)"?.*/\1/')
+            ctype=$(grep -E '^type:' "$cy" | head -1 | sed -E 's/^type:[[:space:]]*"?([^"]*)"?.*/\1/' || true)
             av=$(grep -E '^appVersion:' "$cy" | head -1 | sed -E 's/^appVersion:[[:space:]]*"?([^"#]*)"?.*/\1/' | xargs || true)
 
             # library charts and charts without an appVersion have no image to pin - skip.
