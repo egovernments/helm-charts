@@ -60,6 +60,8 @@ image:
 replicas: 1
 # Node.js app: no appType so the common chart does not inject the Spring env block.
 appType: ""
+# common injects the DB_* contract (DB_USER, DB_PASSWORD, DB_NAME, DB_PORT); needs common >= 3.1.3
+dbEnv: true
 tracing-enabled: false
 
 healthChecks:
@@ -100,8 +102,10 @@ bulk-relationship-enabled: "true"
 confirm-parent-enabled: "false"
 
 # ── Container env ─────────────────────────────────────────────────────────────
-# Defaults in src/server/config/index.ts already target the digit3 paths, so only
-# hosts are set here. Job status rows go straight to Postgres (PERSISTENCE_MODE=db).
+# Path defaults in src/server/config/index.ts already target the digit3 paths, so only
+# hosts and DB_HOST are set here; the rest of the DB connection comes from the common
+# chart via dbEnv. Without them the app falls back to localhost:5432.
+# Job status rows go straight to Postgres (PERSISTENCE_MODE=db).
 env: |
   # ── Service ──────────────────────────────────────────────────────────────
   - name: APP_PORT
@@ -130,6 +134,13 @@ env: |
 
   # ── Database ─────────────────────────────────────────────────────────────
   # the app reads DB_HOST up to the first ':', so egov-config's host:port is fine
+  - name: DB_HOST
+    valueFrom:
+      configMapKeyRef:
+        name: egov-config
+        key: db-host
+  # DB_USER / DB_PASSWORD / DB_NAME / DB_PORT come from the common chart (dbEnv: true);
+  # DB_HOST is not in that block, so it is set here.
   - name: DB_SCHEMA
     value: {{ .Values.dbSchema | quote }}
   - name: DB_SSL
