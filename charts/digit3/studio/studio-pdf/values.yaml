@@ -29,7 +29,7 @@ appType: ""        # Node.js service; reads DB_*/KAFKA_* directly (common does n
 
 # ── App config (overridable per env) ──────────────────────────────────────────
 context-path: ""   # blank -> /<ingress.context>
-db-port: "5432"
+# DB_PORT now comes from egov-config (db-port); no local default needed.
 
 # ── Health checks ─────────────────────────────────────────────────────────────
 healthChecks:
@@ -97,7 +97,8 @@ env: |
     valueFrom:
       secretKeyRef: { name: db, key: password }
   - name: DB_PORT
-    value: {{ index .Values "db-port" | quote }}
+    valueFrom:
+      configMapKeyRef: { name: egov-config, key: db-port }
 
   # ── Kafka ────────────────────────────────────────────────────────────────
   - name: KAFKA_BROKER_HOST

@@ -75,7 +75,7 @@ healthChecks:
 
 # ── App config (overridable per env) ──────────────────────────────────────────
 # Database (app reads DB_* directly; Spring datasource is injected by common)
-db-port: "5432"
+# DB_PORT now comes from egov-config (db-port); no local default needed.
 db-sslmode: "disable"
 
 # Sibling-service endpoint paths (v1 APIs)
@@ -162,7 +162,10 @@ env: |
         name: db
         key: password
   - name: DB_PORT
-    value: {{ index .Values "db-port" | quote }}
+    valueFrom:
+      configMapKeyRef:
+        name: egov-config
+        key: db-port
   - name: DB_SSLMODE
     value: {{ index .Values "db-sslmode" | quote }}
 
