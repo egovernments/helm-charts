@@ -1,17 +1,16 @@
 apiVersion: v2
-name: telemetry-dashboard                # = directory = registry name = Kargo service = env-file section
+name: telemetry-dashboard # = directory = registry name = Kargo service = env-file section
 description: Partner onboarding dashboard for LPMS - pages and API over PostHog, Keycloak sign-in, no database
 type: application
+version: 3.1.0 # seed baseline. First publish uses this as-is;
+# later releases bump it from the registry, never by hand.
 
-version: 3.0.0                           # seed baseline. First publish uses this as-is;
-                                         # later releases bump it from the registry, never by hand.
-
-appVersion: "0.2.0-584239e"                      # the REAL image tag. Set it to the release build of
-                                         # egovio/telemetry-dashboard (0.2.0-<sha>, built from branch
-                                         # release/0.2.0) before the PR: the image must exist (image-check)
-                                         # and be a release tag (appversion-policy).
+appVersion: "0.2.0-584239e" # the REAL image tag. Set it to the release build of
+# egovio/telemetry-dashboard (0.2.0-<sha>, built from branch
+# release/0.2.0) before the PR: the image must exist (image-check)
+# and be a release tag (appversion-policy).
 
 dependencies:
   - name: common
-    version: 3.1.3                       # as the other digit3/lpms charts (newest published, 1 Dec 2026)
+    version: 3.1.3 # as the other digit3/lpms charts (newest published, 1 Dec 2026)
     repository: https://helm.digit.org/digit3/common
