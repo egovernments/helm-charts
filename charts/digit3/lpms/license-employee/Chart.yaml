@@ -7,5 +7,5 @@ version: 3.0.1
 appVersion: "dev-test-2aaa09a"
 dependencies:
   - name: common
-    version: 3.1.3
+    version: 3.3.0
     repository: https://helm.digit.org/digit3/common

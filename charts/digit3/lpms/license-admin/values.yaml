@@ -10,7 +10,7 @@ ingress:
 image:
   repository: "license-admin"
 replicas: 1
-appType: "node"         # common injects API_PROXY_TARGET, VITE_API_PROXY_TARGET, VITE_POSTHOG_*
+appType: "react"        # common injects API_PROXY_TARGET, VITE_API_PROXY_TARGET, VITE_POSTHOG_*
 httpPort: 80
 
 masterTenantId: ""      # env-specific master tenant; set in the env file (lpms-lts.yaml)

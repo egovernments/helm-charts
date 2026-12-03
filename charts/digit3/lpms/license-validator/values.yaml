@@ -10,7 +10,7 @@ ingress:
 image:
   repository: "license-validator"
 replicas: 1
-appType: "node"
+appType: "react"
 httpPort: 80
 
 # tenant default; override per env.
