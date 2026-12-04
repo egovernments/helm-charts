@@ -96,7 +96,7 @@ Rendered into namespace `egov` by default (`configmaps.egov-config.namespace`), 
 | Key | Description | Default |
 |---|---|---|
 | `otel-enabled` | Enable tracing | `false` |
-| `otel-exporter-otlp-endpoint` | Bare `host:port` exporter endpoint (`OTEL_EXPORTER_OTLP_ENDPOINT`) | `open-telemetry-opentelemetry-collector.monitoring:4318` |
+| `otel-exporter-otlp-endpoint` | Exporter base URL, scheme required (`OTEL_EXPORTER_OTLP_ENDPOINT`) | `http://open-telemetry-opentelemetry-collector.monitoring:4318` |
 | `otel-tracing-export-otlp-endpoint` | Full traces URL (`MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT`) | `http://open-telemetry-opentelemetry-collector.monitoring:4318/v1/traces` |
 
 #### Redis (Valkey)

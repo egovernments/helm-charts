@@ -1,4 +1,13 @@
 releases:
+  - date: "2026-12-04"
+    ref: "PR-248"
+    title: "fix(cluster-configs): default OTel exporter endpoint with http:// scheme"
+    author: "SriPadma8997-egov"
+    release_type: "patch"
+    charts:
+      - name: "cluster-configs"
+        from: "3.2.1"
+        to: "3.2.2"
   - date: "2026-12-02"
     ref: "PR-225"
     title: "feat(cluster-configs): add auth-server-secret for account #1296"
