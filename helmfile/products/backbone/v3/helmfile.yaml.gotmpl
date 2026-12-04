@@ -11,13 +11,16 @@
 #   product.namespaces  namespaces of the other products besides egov: cluster-configs creates
 #                       them and copies the egov-config ConfigMap and the db Secret into them
 #   global              environment-wide values (domain, ...)
-#   <chart>             values for that chart; <chart>.enabled: false leaves it out
+#   <chart>             the chart's service block in the env file: its Helm values; enabled: false
+#                       leaves it out, chart-version: another version than the release
 {{- $v := .Values }}
 {{- $p := $v.product }}
 {{- $ver := $p.version | toString }}
 {{- if not (regexMatch "^3\\.[0-9]+\\.[0-9]+$" $ver) }}{{ fail (printf "backbone v3: version %q is not 3.x.y" $ver) }}{{ end }}
 {{- /* chart versions: the release file, then the environment's per-chart overrides (product.charts) */}}
 {{- $charts := merge (deepCopy ($p | get "charts" dict)) ((readFile (printf "releases/%s.yaml" $ver) | fromYaml).charts) }}
+{{- /* <chart>.chart-version in the env file (its service block) wins, as in the existing env files */}}
+{{- range $c := keys $charts }}{{ with $v | get (printf "%s.chart-version" $c) "" }}{{ $_ := set $charts $c (toString .) }}{{ end }}{{ end }}
 {{- $on := $p | get "enabled" true }}
 {{- /* ns, wave = Argo CD sync wave (helmfile orders by needs), common = DIGIT common-based chart
        (gets global + namespace). Argo CD starts a wave only when the previous one is healthy:
@@ -64,7 +67,7 @@ releases:
 {{- $o := $known | get $c nil }}
 {{- if and (not $o) (hasKey ($p | get "sources" dict) $c) }}{{ $o = dict "ns" "backbone" "wave" "3" "needs" "egov/cluster-configs" }}{{ end }}
 {{- $o = required (printf "backbone v3 has no release %q (releases/%s.yaml); add your own chart with products.backbone.charts.%s.chart" $c $ver $c) $o }}
-{{- $b := omit ($v | get $c dict) "enabled" }}
+{{- $b := omit ($v | get $c dict) "enabled" "chart-version" }}
   - name: {{ $c }}
     namespace: {{ $o.ns }}
     chart: {{ $p | get "sources" dict | get $c (printf "%s/%s" (ternary "digit3-cluster-configs" "digit3-backbone" (eq $c "cluster-configs")) $c) | quote }}

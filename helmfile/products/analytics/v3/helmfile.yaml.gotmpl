@@ -10,7 +10,8 @@
 #   product.namespace  ClickHouse + Superset, default analytics (the operator: clickhouse-operator)
 #   product.enabled    false = uninstall every release of the product
 #   global             environment-wide values (domain, ...)
-#   <chart>            values for that chart; <chart>.enabled: false leaves it out
+#   <chart>            the chart's service block in the env file: its Helm values; enabled: false
+#                      leaves it out, chart-version: another version than the release
 # Order: operator (its CRDs and webhook; needs cert-manager from backbone), then ClickHouse,
 # then Superset. Analytics keeps its own Secrets (charts' `secrets`); it needs no egov-config.
 {{- $v := .Values }}
@@ -19,6 +20,8 @@
 {{- if not (regexMatch "^3\\.[0-9]+\\.[0-9]+$" $ver) }}{{ fail (printf "analytics v3: version %q is not 3.x.y" $ver) }}{{ end }}
 {{- /* chart versions: the release file, then the environment's per-chart overrides (product.charts) */}}
 {{- $charts := merge (deepCopy ($p | get "charts" dict)) ((readFile (printf "releases/%s.yaml" $ver) | fromYaml).charts) }}
+{{- /* <chart>.chart-version in the env file (its service block) wins, as in the existing env files */}}
+{{- range $c := keys $charts }}{{ with $v | get (printf "%s.chart-version" $c) "" }}{{ $_ := set $charts $c (toString .) }}{{ end }}{{ end }}
 {{- $ns := $p | get "namespace" "analytics" }}
 {{- $order := dict
       "clickhouse-operator" (dict "ns" "clickhouse-operator" "wave" "10")
@@ -59,5 +62,5 @@ releases:
 {{- if ne $c "clickhouse-operator" }}
       - {namespace: {{ $ns }}}
 {{- end }}
-      - {{ omit ($v | get $c dict) "enabled" | toJson }}
+      - {{ omit ($v | get $c dict) "enabled" "chart-version" | toJson }}
 {{- end }}

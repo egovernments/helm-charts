@@ -5,20 +5,21 @@
 #   product.version    the release to deploy, 3.x.y = releases/<version>.yaml (chart versions)
 #   product.charts     optional {<chart>: <version>}: overrides (or adds) chart versions of the release
 #   product.sources    optional {<chart>: <chart ref>}: another chart for that release
-#   product.namespace  lpms: set it in the environment (products.lpms.namespace: lpms) so backbone's
+#   product.namespace  lpms: set it in the environment (deployment.products.lpms.namespace: lpms) so backbone's
 #                      cluster-configs creates it and copies egov-config and the db Secret into it
 #   product.enabled    false = uninstall every release of the product
 #   global             environment-wide values (domain, ...)
-#   probe-tenant       X-Tenant-ID of the calculator/schema-registry/vc health probes (default "default")
-#   <chart>            values for that chart, over the product defaults below; <chart>.enabled: false
-#                      leaves it out (metabase: AGPL-3.0, optional; telemetry-dashboard: eGov's partner
+#   product.probe-tenant  X-Tenant-ID of the calculator/schema-registry/vc health probes (default "default")
+#   <chart>            the chart's service block in the env file: its Helm values; enabled: false
+#                      leaves it out, chart-version: another version than the release
+#                      (metabase: AGPL-3.0, optional; telemetry-dashboard: eGov's partner
 #                      onboarding dashboard, needs PostHog values)
 #
-# The environment also provides, in other products:
-#   backbone cluster-configs: egov-config key gateway-proxy-target (UIs), the egov-service-host
+# The environment also provides:
+#   cluster-configs (service block): egov-config key gateway-proxy-target (UIs), the egov-service-host
 #     ConfigMap and the Secrets license-certificate, egov-metabase, metabase, vault-approle,
 #     telemetry-dashboard, posthog (optional) in the lpms namespace
-#   core kong: gatewaySync.namespaces incl. lpms + ensureGatewayProxy: true (kong-proxy ExternalName
+#   kong (service block): gatewaySync.namespaces incl. lpms + ensureGatewayProxy: true (kong-proxy ExternalName
 #     in lpms, used by the backends' gateway ingresses)
 #
 # Order: walt, metabase; schema-registry, calculator, ui-access-control, pdf-v3, vc (after walt);
@@ -29,9 +30,11 @@
 {{- if not (regexMatch "^3\\.[0-9]+\\.[0-9]+$" $ver) }}{{ fail (printf "lpms v3: version %q is not 3.x.y" $ver) }}{{ end }}
 {{- /* chart versions: the release file, then the environment's per-chart overrides (product.charts) */}}
 {{- $charts := merge (deepCopy ($p | get "charts" dict)) ((readFile (printf "releases/%s.yaml" $ver) | fromYaml).charts) }}
+{{- /* <chart>.chart-version in the env file (its service block) wins, as in the existing env files */}}
+{{- range $c := keys $charts }}{{ with $v | get (printf "%s.chart-version" $c) "" }}{{ $_ := set $charts $c (toString .) }}{{ end }}{{ end }}
 {{- $ns := $p | get "namespace" "lpms" }}
 {{- $global := merge (dict "namespace" $ns) ($v | get "global" dict) }}
-{{- $tenant := $v | get "probe-tenant" "default" | toString }}
+{{- $tenant := $p | get "probe-tenant" "default" | toString }}
 {{- $backends := list "schema-registry" "calculator" "ui-access-control" "pdf-v3" "vc" }}
 {{- $order := dict
       "walt"                (dict "wave" "10")
@@ -100,5 +103,5 @@ releases:
     values:
       - {global: {{ $global | toJson }}, namespace: {{ $ns }}}
       - {{ $defaults | get $c dict | toJson }}
-      - {{ omit ($v | get $c dict) "enabled" | toJson }}
+      - {{ omit ($v | get $c dict) "enabled" "chart-version" | toJson }}
 {{- end }}

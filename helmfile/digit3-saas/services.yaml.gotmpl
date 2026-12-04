@@ -1,29 +1,30 @@
 # The environment's own services: charts that are not part of a DIGIT product, listed in the
-# environment file under `services` - no helmfile needed. Loaded by the master helmfile after
-# every product, so the platform (Kong, Keycloak, egov-config, ...) is already there.
+# environment file under deployment.services - no helmfile needed. Loaded by the master helmfile
+# after every product, so the platform (Kong, Keycloak, egov-config, ...) is already there.
 #
-# .Values (from the master helmfile):
-#   services.repositories   [{name, url, oci (optional), username/password (optional)}]
-#   services.releases       {<release name>: {
-#                              chart:      <repo>/<chart>  packaged chart from a repository above
-#                                          oci://...       packaged chart in an OCI registry
-#                                          ./<path>        local chart in the partner repo (from partnerDir)
-#                              version:    chart version (packaged charts; required for them)
-#                              namespace:  default egov (another one: cluster-configs creates it and
-#                                          copies egov-config and the db Secret into it)
-#                              enabled:    false = uninstall
-#                              common:     false = don't add {global, namespace} (charts not built on
-#                                          the DIGIT common chart that reject unknown values)
-#                              needs:      [<namespace>/<release>] other services only
-#                              wave:       Argo CD sync wave, default "20"
-#                              values:     Helm values}}
-#   global                  environment-wide values
-#   partnerDir              base of ./ chart paths (the partner repo's deploy folder)
+#   deployment:
+#     repositories: [{name, url, oci (optional), username/password (optional)}]
+#     services:
+#       <name>:                  release name
+#         chart:      <repo>/<chart>  packaged chart from a repository
+#                     oci://...       packaged chart in an OCI registry
+#                     ./<path>        local chart in the partner repo (from partnerDir)
+#         version:    chart version (packaged charts; required for them)
+#         namespace:  default egov (another one: cluster-configs creates it and copies egov-config
+#                     and the db Secret into it)
+#         common:     false = don't add {global, namespace} (charts not built on the DIGIT common
+#                     chart that reject unknown values)
+#         needs:      [<namespace>/<release>] other services only
+#         wave:       Argo CD sync wave, default "20"
+#   <name>: {...}                 the service's Helm values, a top-level block like every other
+#                                 service in the env file (enabled: false = not deployed)
+#
+# .Values (from the master helmfile): services, repositories, partnerDir, global, the blocks.
 {{- $v := .Values }}
 {{- $s := $v | get "services" dict }}
 {{- $root := $v | get "partnerDir" "" | toString }}
 {{- $global := $v | get "global" dict }}
-{{- with concat ($v | get "repositories" list) ($s | get "repositories" list) | uniq }}
+{{- with $v | get "repositories" list }}
 repositories:
 {{- range $r := . }}
   - {{ $r | toJson }}
@@ -37,23 +38,24 @@ helmDefaults:
   timeout: 900
 
 releases:
-{{- range $name := keys ($s | get "releases" dict) | sortAlpha }}
-{{- $r := index $s.releases $name }}
-{{- if not (regexMatch "^[a-z][a-z0-9-]*$" $name) }}{{ fail (printf "services.releases: bad release name %q" $name) }}{{ end }}
-{{- $chart := required (printf "services.releases.%s.chart is missing" $name) ($r | get "chart" "") | toString }}
+{{- range $name := keys $s | sortAlpha }}
+{{- $r := index $s $name }}
+{{- if not (regexMatch "^[a-z][a-z0-9-]*$" $name) }}{{ fail (printf "deployment.services: bad release name %q" $name) }}{{ end }}
+{{- $chart := required (printf "deployment.services.%s.chart is missing" $name) ($r | get "chart" "") | toString }}
 {{- $local := or (hasPrefix "./" $chart) (hasPrefix "../" $chart) (isAbs $chart) }}
 {{- if and $local (not (isAbs $chart)) }}
-{{- if not $root }}{{ fail (printf "services.releases.%s: local chart %q needs partnerDir (run from the partner entry helmfile)" $name $chart) }}{{ end }}
+{{- if not $root }}{{ fail (printf "deployment.services.%s: local chart %q needs partnerDir (run from the partner entry helmfile)" $name $chart) }}{{ end }}
 {{- $chart = clean (printf "%s/%s" $root $chart) }}
 {{- end }}
 {{- $ns := $r | get "namespace" "egov" }}
+{{- $block := $v | get $name dict }}
   - name: {{ $name }}
     namespace: {{ $ns }}
     chart: {{ $chart | quote }}
 {{- if not $local }}
-    version: {{ required (printf "services.releases.%s.version is missing (packaged chart %s)" $name $chart) ($r | get "version" "") | toString | quote }}
+    version: {{ required (printf "deployment.services.%s.version is missing (packaged chart %s)" $name $chart) ($block | get "chart-version" ($r | get "version" "")) | toString | quote }}
 {{- end }}
-    installed: {{ $r | get "enabled" true }}
+    installed: {{ and ($r | get "enabled" true) ($block | get "enabled" true) }}
     labels: {product: services, service: {{ $name }}, wave: {{ $r | get "wave" "20" | toString | quote }}}
 {{- with $r | get "needs" list }}
     needs: {{ toJson . }}
@@ -62,5 +64,5 @@ releases:
 {{- if $r | get "common" true }}
       - {global: {{ merge (dict "namespace" $ns) $global | toJson }}, namespace: {{ $ns }}}
 {{- end }}
-      - {{ $r | get "values" dict | toJson }}
+      - {{ omit $block "enabled" "chart-version" | toJson }}
 {{- end }}

@@ -4,29 +4,35 @@
 at a released version, from the product helmfiles in **egovernments/helm-charts**
 ([`../products`](../products)).
 
-An environment file names a **product and a version**, never a path:
+The environment file has the **same layout as the existing DIGIT env files** (`global` + one block
+per service = that chart's Helm values; the secrets file likewise), plus one section,
+`deployment`, that names **products and versions**, never paths:
 
 ```yaml
-helm-charts-ref: 9f1c2e7d...        # helm-charts tag or full commit SHA (the product helmfiles' version)
 global:
   domain: saas.example.digit.org
-products:
-  backbone: {version: 3.0.0, values: {...}}
-  core:     {version: 3.0.0, values: {kong: {replicaCount: 2}}}
-  studio:   {version: 3.0.0, namespace: studio}
-  health:   {version: 3.0.0, enabled: false}     # uninstalled
+cluster-configs: {...}               # service blocks: Helm values of each release
+kong: {replicaCount: 2}
+pgadmin: {enabled: false}            # not deployed
+workflow: {chart-version: 3.1.5}     # another chart version than the release
+deployment:
+  helm-charts-ref: 9f1c2e7d...       # helm-charts tag or full commit SHA
+  products:
+    backbone: {version: 3.0.0}
+    core:     {version: 3.0.0}
+    studio:   {version: 3.0.0, namespace: studio}
+    health:   {version: 3.0.0, enabled: false}     # uninstalled
 ```
 
 The master helmfile turns `studio: {version: 3.0.0}` into
 `git::https://github.com/egovernments/helm-charts.git@helmfile/products/studio/v3/helmfile.yaml.gotmpl?ref=<helm-charts-ref>`.
 The repo is fixed in the file, so product helmfiles can only come from helm-charts.
 
-With `argocd.enabled`, Argo CD runs these same helmfiles itself, one Application per release
+With `deployment.argocd.enabled`, Argo CD runs these same helmfiles itself, one Application per release
 ([`argocd/`](argocd), [`partner/README.md`](partner/README.md)).
 
-Besides the products, an environment can override single chart versions or swap a chart
-(`products.<product>.charts`), replace a whole product helmfile (`products.<product>.helmfile`),
-and deploy its own charts (`services`, see
+In `deployment`, an environment can also swap a chart (`products.<product>.charts`), replace a
+whole product helmfile (`products.<product>.helmfile`), and deploy its own charts (`services`, see
 [`services.yaml.gotmpl`](services.yaml.gotmpl)) and its own helmfiles (`helmfiles`).
 
 Full example: [`example-env.yaml`](example-env.yaml).
@@ -36,7 +42,7 @@ Full example: [`example-env.yaml`](example-env.yaml).
 | | |
 |---|---|
 | **A partner repo** (only environment files + infra-as-code) | Copy [`partner/helmfile.yaml.gotmpl`](partner/helmfile.yaml.gotmpl), unchanged. It loads this master helmfile from helm-charts at the environment's `helm-charts-ref`. Layout, overrides, onboarding new services: [`partner/README.md`](partner/README.md). |
-| **Here** (helm-charts) | `DIGIT_ENV_FILE=... helmfile list`. `helm-charts-ref: local` uses this checkout's product helmfiles (testing a helm-charts PR). |
+| **Here** (helm-charts) | `DIGIT_ENV_FILE=... helmfile list`. `deployment.helm-charts-ref: local` uses this checkout's product helmfiles (testing a helm-charts PR). |
 
 Either way, upgrading a product is a one-line change of its `version` in the environment file.
 Upgrading the product helmfiles themselves (a new release added in helm-charts) also needs
@@ -54,10 +60,10 @@ helmfile apply
 
 Order: **backbone**, **core**, then the other products by name. Values per release:
 
-- `values` of the product (`products.<product>.values.<chart>`) are merged over the chart's defaults;
-- `charts` of the product (`products.<product>.charts.<chart>: <version>`) override the release's chart versions;
-- `global` goes to every product;
-- secrets: the same layout in the secrets file (`products.<product>.values.<chart>...`).
+- the release's block in the env file (`<release>: {...}`) is merged over the chart's defaults;
+  `<release>.enabled: false` leaves it out, `<release>.chart-version` overrides the release's version;
+- `global` goes to every DIGIT chart (with its namespace);
+- secrets: the same layout in the secrets file (`cluster-configs.secrets.<name>`, `<release>: {...}`).
 
 ## Vault / OpenBao (production setup)
 
@@ -67,14 +73,11 @@ Once per environment:
 
 1. **Auto-unseal** with the cloud's KMS, in the environment file (chart README "Auto-unseal"):
    ```yaml
-   products:
-     backbone:
-       values:
-         vault:
-           server:
-             seal:
-               type: azurekeyvault            # or awskms / gcpckms / transit
-               azurekeyvault: {tenantId: ..., vaultName: ..., keyName: ...}
+   vault:
+     server:
+       seal:
+         type: azurekeyvault            # or awskms / gcpckms / transit
+         azurekeyvault: {tenantId: ..., vaultName: ..., keyName: ...}
    ```
    Bind the Vault service account to a cloud identity with unwrap/decrypt rights on that key.
 2. **Initialise** after the first deploy. The recovery keys and root token go to the operators
@@ -101,12 +104,9 @@ Once per environment:
    ```
    Put both into the **secrets file**; cluster-configs creates the `egov/vault-approle` Secret:
    ```yaml
-   products:
-     backbone:
-       values:
-         cluster-configs:
-           secrets:
-             vault-approle: {role-id: ..., secret-id: ...}
+   cluster-configs:
+     secrets:
+       vault-approle: {role-id: ..., secret-id: ...}
    ```
    Then revoke the root token (`vault token revoke <root-token>`).
 
