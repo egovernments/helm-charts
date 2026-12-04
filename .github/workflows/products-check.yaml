@@ -31,7 +31,7 @@ jobs:
           curl -fsSL https://get.helm.sh/helm-v3.15.4-linux-amd64.tar.gz | tar xz
           sudo mv linux-amd64/helm /usr/local/bin/helm
           # extract outside the checkout: it has a helmfile/ folder
-          curl -fsSL https://github.com/helmfile/helmfile/releases/download/v0.171.0/helmfile_0.171.0_linux_amd64.tar.gz | tar xz -C "$RUNNER_TEMP" helmfile
+          curl -fsSL https://github.com/helmfile/helmfile/releases/download/v1.8.4/helmfile_1.8.4_linux_amd64.tar.gz | tar xz -C "$RUNNER_TEMP" helmfile
           sudo mv "$RUNNER_TEMP/helmfile" /usr/local/bin/helmfile
 
       - name: Product helmfiles

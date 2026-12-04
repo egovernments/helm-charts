@@ -46,3 +46,7 @@ services:
 
 # The environment's own helmfiles (paths in the partner repo, base partnerDir)
 helmfiles: []
+
+# Argo CD runs this same helmfile itself (argocd/helmfile.yaml.gotmpl); off here
+argocd:
+  enabled: false

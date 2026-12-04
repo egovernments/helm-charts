@@ -21,8 +21,12 @@ The master helmfile turns `studio: {version: 3.0.0}` into
 `git::https://github.com/egovernments/helm-charts.git@helmfile/products/studio/v3/helmfile.yaml.gotmpl?ref=<helm-charts-ref>`.
 The repo is fixed in the file, so product helmfiles can only come from helm-charts.
 
-Besides the products, an environment can override single chart versions
-(`products.<product>.charts`), and deploy its own charts (`services`, see
+With `argocd.enabled`, Argo CD runs these same helmfiles itself, one Application per release
+([`argocd/`](argocd), [`partner/README.md`](partner/README.md)).
+
+Besides the products, an environment can override single chart versions or swap a chart
+(`products.<product>.charts`), replace a whole product helmfile (`products.<product>.helmfile`),
+and deploy its own charts (`services`, see
 [`services.yaml.gotmpl`](services.yaml.gotmpl)) and its own helmfiles (`helmfiles`).
 
 Full example: [`example-env.yaml`](example-env.yaml).
@@ -108,6 +112,4 @@ Once per environment:
 
 ## Not covered yet
 
-- Argo CD: an Application per product rendering this master helmfile. The releases already carry
-  the `product` and `wave` labels for it.
 - Monitoring (Prometheus, Loki, Grafana, ...): upstream charts, not a product here yet.
