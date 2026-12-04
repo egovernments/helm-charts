@@ -57,15 +57,17 @@ helmfile -l name=workflow diff               # one release
 In the environment file:
 
 ```yaml
-argocd:
-  enabled: true
-  repoURL: https://github.com/<partner>/<repo>.git    # this repo
-  revision: main                                     # branch or tag Argo CD follows
-  path: deploy-as-code                               # folder of helmfile.yaml.gotmpl
-  sops:
-    awsRoleArn: arn:aws:iam::<account>:role/<role>   # AWS: IRSA role, kms:Decrypt on the SOPS key
-    # azureClientId: <client id>                     # Azure: workload identity, Key Vault decrypt
-  values: {}                                         # any argo-cd chart values (SSO, RBAC, ...)
+deployment:
+  argocd:
+    enabled: true
+    repoURL: https://github.com/<partner>/<repo>.git    # this repo
+    revision: main                                     # branch or tag Argo CD follows
+    path: deploy-as-code                               # folder of helmfile.yaml.gotmpl
+    sops:
+      awsRoleArn: arn:aws:iam::<account>:role/<role>   # AWS: IRSA role, kms:Decrypt on the SOPS key
+      # azureClientId: <client id>                     # Azure: workload identity, Key Vault decrypt
+argo-cd: {}                                            # argo-cd chart values (SSO, RBAC, ...), a
+                                                       # service block like any other
 ```
 
 Then once: `DIGIT_ENV=<env> helmfile -l product=argocd apply`. It installs Argo CD (at
@@ -74,117 +76,112 @@ and the root Application `digit`. The root app lists the environment's releases 
 helmfile and creates one Application per release. Argo CD manages itself too: a new Argo CD
 version or setting is a commit like any other.
 
-From then on nobody runs helmfile against the cluster: every change (environment file, version,
-override, own chart or helmfile, `helm-charts-ref`) is a commit, and Argo CD applies it. A
+From then on nobody runs helmfile against the cluster: every change (a service block, a version,
+an override, an own chart or helmfile, `helm-charts-ref`) is a commit, and Argo CD applies it. A
 release removed from the environment (or `enabled: false`) loses its Application and is pruned.
 
 Private partner repo: add its credentials in the **secrets file**:
 
 ```yaml
-argocd:
-  values:
-    configs:
-      repositories:
-        partner: {url: https://github.com/<partner>/<repo>.git, username: x, password: <token>}
+argo-cd:
+  configs:
+    repositories:
+      partner: {url: https://github.com/<partner>/<repo>.git, username: x, password: <token>}
 ```
 
 ## The environment file
 
+The **same layout as the existing DIGIT env files**: `global`, then one block per service; each
+block is that chart's Helm values (overrides of its `values.yaml`). The secrets file has the same
+layout (`cluster-configs.secrets.<name>`, `<service>: {...}`). Deployment wiring lives in one
+separate section, `deployment`, and nowhere else.
+
 ```yaml
-helm-charts-ref: 9f1c2e7d...                # helm-charts tag or full commit SHA
+# ── Services: Helm values, one block per release (block name = release name) ──────────
 global:
-  domain: dev.partner.org                   # to every product, service and helmfile
-repositories:                               # extra chart repos, for charts overrides and services
-  - {name: partner, url: https://charts.partner.org}
+  domain: dev.partner.org                   # to every DIGIT chart
+cluster-configs: {...}
+kibana:
+  enabled: false                            # drop a service: not deployed
+workflow:
+  chart-version: 3.1.7                      # another version than the product release
+  image: {tag: v3.0.4-abc1234}              # its values, as in any env file
+grievance: {...}                            # an own service's values (deployment.services)
 
-products:                                   # DIGIT products, from helm-charts
-  backbone:
-    version: 3.1.0                          # a release: chart version of every chart in it
-    values:
-      cluster-configs: {...}                # <chart>: Helm values
-      kibana: {enabled: false}              # drop a service of the product
-  core:
-    version: 3.1.0
-    charts:
-      workflow: 3.1.7                       # another version of one chart
-      notify: {chart: ./charts/notify}      # another chart: local chart in this repo
-      filestore: {chart: partner/filestore, version: 2.0.0}   # or from another repository
-    values:
-      workflow:
-        image: {tag: v3.0.4-abc1234}        # image override = ordinary Helm values
-  studio:
-    version: 3.0.0
-    namespace: studio                       # backbone's cluster-configs prepares the namespace
-    helmfile: ./helmfiles/studio.yaml.gotmpl   # replace the whole product helmfile
-  health:
-    version: 3.0.0
-    enabled: false                          # uninstall the whole product
-
-services:                                   # the partner's own charts, no helmfile needed
-  releases:
-    grievance:
-      chart: partner/grievance              # packaged chart (+ version)
-      version: 1.2.0
-      values: {...}
-    reports:
-      chart: ./charts/reports               # local chart in this repo
-      namespace: reports
-      needs: [egov/grievance]               # only other services
-      values: {...}
-
-helmfiles:                                  # the partner's own helmfiles
-  - path: helmfiles/payments.yaml.gotmpl
-    values: {...}
-
-argocd: {enabled: false}                    # see above
+# ── Deployment: what to deploy, from where (not Helm values) ──────────────────────────
+deployment:
+  helm-charts-ref: 9f1c2e7d...              # helm-charts tag or full commit SHA
+  products:                                 # DIGIT products, from helm-charts
+    backbone: {version: 3.1.0}              # a release: chart version of every chart in it
+    core:
+      version: 3.1.0
+      charts:                               # swap a chart of the product
+        notify: {chart: ./charts/notify}    #   local chart in this repo
+        filestore: {chart: partner/filestore, version: 2.0.0}   # or from another repository
+    lpms: {version: 3.0.0, namespace: lpms} # backbone's cluster-configs prepares the namespace
+    studio:
+      version: 3.0.0
+      helmfile: ./helmfiles/studio.yaml.gotmpl   # replace the whole product helmfile
+    health: {version: 3.0.0, enabled: false}     # uninstall the whole product
+  repositories:                             # chart repos for swapped charts and own services
+    - {name: partner, url: https://charts.partner.org}
+  services:                                 # own charts, no helmfile needed
+    grievance: {chart: partner/grievance, version: 1.2.0}
+    reports: {chart: ./charts/reports, namespace: reports, needs: [egov/grievance]}
+  helmfiles:                                # own helmfiles
+    - {path: helmfiles/payments.yaml.gotmpl, values: {...}}
+  argocd: {enabled: false}                  # see above
 ```
 
 Order: argocd, backbone, core, the other products by name, `services`, then `helmfiles` in list
 order. With Argo CD: the release label `wave` (argocd -1, backbone 0-3, core 4-6, other products
-10-12, services 20, releases without a `wave` label 30).
+10-13, services 20, releases without a `wave` label 30).
 
 ### Override anything
 
 | To change | Where | Effect |
 |---|---|---|
-| a whole product's version | `products.<p>.version` | a release in `helmfile/products/<p>/v<major>/releases/` |
-| drop one service of a product | `products.<p>.values.<chart>.enabled: false` | uninstalled (Argo CD: no Application) |
-| a service's values / image | `products.<p>.values.<chart>` | merged over the chart defaults |
-| one chart's version | `products.<p>.charts.<chart>: <version>` | |
-| one chart itself | `products.<p>.charts.<chart>: {chart: ./charts/x}` or `{chart: <repo>/<c>, version}` | same release name, namespace and order, your chart |
+| a service's values / image | its block: `<service>: {...}` | merged over the chart's `values.yaml` |
+| drop a service of a product | `<service>: {enabled: false}` | uninstalled (Argo CD: no Application) |
+| one chart's version | `<service>: {chart-version: <x.y.z>}` | instead of the product release's |
+| a whole product's version | `deployment.products.<p>.version` | a release in `helmfile/products/<p>/v<major>/releases/` |
+| one chart itself | `deployment.products.<p>.charts.<chart>: {chart: ./charts/x}` or `{chart: <repo>/<c>, version}` | same release name, namespace and order, your chart; values still from its block |
 | add a chart to a product | the same, with a new chart name | backbone: namespace backbone, after cluster-configs |
-| a whole product | `products.<p>.helmfile: ./helmfiles/<x>.yaml.gotmpl` | your helmfile gets the same `.Values` (`product`, `global`, `<chart>` values, `partnerDir`); label its releases `product: <p>` and a `wave` |
-| the deployment logic | `helm-charts-ref` | |
+| a whole product | `deployment.products.<p>.helmfile: ./helmfiles/<x>.yaml.gotmpl` | your helmfile gets the same `.Values` (`product`, `global`, every service block, `partnerDir`); label its releases `product: <p>` and a `wave` |
+| the deployment logic | `deployment.helm-charts-ref` | |
 
-A replaced chart gets the values the original got (`global` + `namespace` for DIGIT common-based
-charts, plus `products.<p>.values.<chart>`).
+A swapped chart gets what the original got: `global` + `namespace` (DIGIT common-based charts)
+plus its block.
 
 ### Onboard a new service
 
 | The service is | Do |
 |---|---|
-| a packaged chart (Helm repo or OCI) | add it to `services.releases` (`chart: <repo>/<chart>` or `oci://...`, `version`) and its repo to `repositories` |
-| a chart in the partner repo | put it in `charts/<name>/`, add it to `services.releases` with `chart: ./charts/<name>` |
-| several releases with their own order, other repos | write `helmfiles/<name>.yaml.gotmpl`, add it to `helmfiles` |
-| a DIGIT product chart (in helm-charts) | nothing to add: list the product, or `products.<p>.charts` for a chart newer than the release |
+| a packaged chart (Helm repo or OCI) | `deployment.services.<name>: {chart: <repo>/<chart> or oci://..., version}`, its repo in `deployment.repositories`, its values in a `<name>:` block |
+| a chart in the partner repo | put it in `charts/<name>/`, `deployment.services.<name>: {chart: ./charts/<name>}`, values in a `<name>:` block |
+| several releases with their own order, other repos | write `helmfiles/<name>.yaml.gotmpl`, add it to `deployment.helmfiles` |
+| a DIGIT product chart (in helm-charts) | nothing to add: list the product, or `<service>.chart-version` for a chart newer than the release |
 
-Every service gets `{global, namespace}` (DIGIT common-chart values); set `common: false` for
-a chart that rejects unknown values. Services are labelled `product: services`, so
-`helmfile -l product=services apply` deploys only them, `-l service=<name>` one of them.
+Every service gets `{global, namespace}` (DIGIT common-chart values); set `common: false` in its
+`deployment.services` entry for a chart that rejects unknown values. Services are labelled
+`product: services`, so `helmfile -l product=services apply` deploys only them, `-l service=<name>`
+one of them.
 
-A partner helmfile gets `global`, `repositories` and `partnerDir` plus its `values`; chart paths
-in it are relative to the helmfile itself. Give its releases a `wave` label for Argo CD order.
-Release names must be unique in the environment (they name the Argo CD Applications).
+A partner helmfile gets `global`, every service block, `repositories` and `partnerDir`, plus its
+entry's `values`; its releases can read their values from their blocks (`.Values.<name>`). Chart
+paths in it are relative to the helmfile itself. Give its releases a `wave` label for Argo CD
+order. Release names must be unique in the environment (they name the Argo CD Applications and
+the blocks).
 
 ### Secrets
 
-`environments/<env>-secrets.yaml`, same layout as the environment file, encrypted with
-`sops -e -i`. Shared Secrets: `products.backbone.values.cluster-configs.secrets.<name>`. A
-service's own secret values: `services.releases.<name>.values...`. Argo CD decrypts it in its
-sidecar with the cloud identity in `argocd.sops`.
+`environments/<env>-secrets.yaml`, the same layout as the existing DIGIT secrets files, encrypted
+with `sops -e -i`: shared Secrets in `cluster-configs.secrets.<name>`, a service's own secret values
+in its block. Argo CD decrypts it in its sidecar with the cloud identity in
+`deployment.argocd.sops`.
 
 ### Testing a helm-charts change
 
-`DIGIT_HELM_CHARTS_DIR=/path/to/helm-charts` (a checkout) takes the place of `helm-charts-ref`
-(person only). Or set `helm-charts-ref` to the PR branch; pin a tag or full commit SHA for real
-environments.
+`DIGIT_HELM_CHARTS_DIR=/path/to/helm-charts` (a checkout) takes the place of
+`deployment.helm-charts-ref` (person only). Or set `deployment.helm-charts-ref` to the PR branch;
+pin a tag or full commit SHA for real environments.

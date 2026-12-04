@@ -10,6 +10,7 @@
 # helm-charts-ref, Argo CD itself) is a Git commit that Argo CD applies.
 #
 # .Values (from the master helmfile):
+#   argocd = deployment.argocd of the environment file:
 #   argocd.version           digit3/backbone/argo-cd chart version (default 3.0.0)
 #   argocd.repoURL           the partner repo (required); argocd.revision (default main)
 #   argocd.path              folder of the partner entry helmfile in that repo (default .)
@@ -17,7 +18,8 @@
 #   argocd.rootApp           root Application name (default digit)
 #   argocd.sops.awsRoleArn   AWS: IAM role (IRSA) with kms:Decrypt on the SOPS key
 #   argocd.sops.azureClientId  Azure: workload-identity client id with Key Vault decrypt
-#   argocd.values            any argo-cd chart values, merged last (repo credentials, SSO, ...)
+#   argo-cd                  the argo-cd service block of the env file: any argo-cd chart values,
+#                            merged last (repo credentials in the secrets file, SSO, RBAC, ...)
 #   global.domain            Argo CD at https://<domain>/argocd
 #   helm-charts-ref, environment
 {{- $v := .Values }}
@@ -32,7 +34,7 @@ releases:
   - name: argo-cd
     namespace: argocd
     chart: digit3-backbone/argo-cd
-    version: {{ $a | get "version" "3.0.0" | toString | quote }}
+    version: {{ $v | get "argo-cd.chart-version" ($a | get "version" "3.0.0") | toString | quote }}
     labels: {product: argocd, wave: "-1"}
     values:
       - configs:
@@ -75,8 +77,8 @@ releases:
                       set -euo pipefail
                       export HOME=/tmp
                       f="environments/${ARGOCD_ENV_DIGIT_ENV:?DIGIT_ENV missing}.yaml"
-                      ref=$(yq -r '.["helm-charts-ref"] // ""' "$f")
-                      [[ $ref =~ ^[A-Za-z0-9_./-]+$ ]] || { echo "$f: bad helm-charts-ref '$ref'" >&2; exit 1; }
+                      ref=$(yq -r '.deployment["helm-charts-ref"] // ""' "$f")
+                      [[ $ref =~ ^[A-Za-z0-9_./-]+$ ]] || { echo "$f: bad deployment.helm-charts-ref '$ref'" >&2; exit 1; }
                       d=$(mktemp -d /tmp/hc.XXXXXX); trap 'rm -rf "$d"' EXIT
                       git -C "$d" init -q
                       git -C "$d" remote add origin https://github.com/egovernments/helm-charts.git
@@ -146,8 +148,8 @@ releases:
                 - {name: plugins, mountPath: /home/argocd/cmp-server/plugins}
                 - {name: digit-saas-helmfile-plugin, mountPath: /home/argocd/cmp-server/config/plugin.yaml, subPath: digit-saas-helmfile.yaml}
                 - {name: cmp-tmp, mountPath: /tmp}
-      # argocd.values from the environment (overrides anything above)
-      - {{ $a | get "values" dict | toJson }}
+      # the argo-cd block of the environment (and secrets) file: overrides anything above
+      - {{ omit ($v | get "argo-cd" dict) "enabled" "chart-version" | toJson }}
 
   # Root Application. Not deployed by Argo CD itself (argocd=skip); change it with the bootstrap command.
   - name: digit-root

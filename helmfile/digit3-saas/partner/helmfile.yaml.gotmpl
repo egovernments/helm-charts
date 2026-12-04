@@ -2,6 +2,9 @@
 # (partner repo layout and usage: README.md next to this file in egovernments/helm-charts,
 # helmfile/digit3-saas/partner/).
 #
+# The environment file has the usual DIGIT layout (global + one block of Helm values per service)
+# plus one section, deployment:, saying what to deploy from where.
+#
 # It reads one environment and hands it to the DIGIT SaaS master helmfile, which comes from
 # egovernments/helm-charts at the environment's helm-charts-ref. All deployment logic lives
 # there; this repo only says what to deploy (environments/), plus its own charts and helmfiles.
@@ -24,8 +27,8 @@ environments:
 ---
 {{- $v := .Values }}
 {{- $local := env "DIGIT_HELM_CHARTS_DIR" }}
-{{- $ref := $v | get "helm-charts-ref" "" | toString }}
-{{- if and (not $local) (not $ref) }}{{ fail (printf "environments/%s.yaml: helm-charts-ref is missing (a helm-charts tag or full commit SHA)" (requiredEnv "DIGIT_ENV")) }}{{ end }}
+{{- $ref := $v | get "deployment.helm-charts-ref" "" | toString }}
+{{- if and (not $local) (not $ref) }}{{ fail (printf "environments/%s.yaml: deployment.helm-charts-ref is missing (a helm-charts tag or full commit SHA)" (requiredEnv "DIGIT_ENV")) }}{{ end }}
 helmfiles:
   - path: {{ if $local }}{{ printf "%s/helmfile/digit3-saas/helmfile.yaml.gotmpl" $local | quote }}{{ else }}{{ printf "git::https://github.com/egovernments/helm-charts.git@helmfile/digit3-saas/helmfile.yaml.gotmpl?ref=%s" $ref | quote }}{{ end }}
     values:
@@ -33,5 +36,5 @@ helmfiles:
       - partnerDir: {{ exec "pwd" (list) | trim | quote }}
         environment: {{ requiredEnv "DIGIT_ENV" | quote }}
 {{- if $local }}
-        helm-charts-ref: local
+        deployment: {helm-charts-ref: local}
 {{- end }}
