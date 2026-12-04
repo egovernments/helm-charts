@@ -86,25 +86,39 @@ releases:
     disableValidationOnInstall: true
 {{- end }}
 {{- if has $c (list "vault" "openbao") }}
-    # A new Vault (or OpenBao) is not Ready until it is initialised once (README "Vault"); after that it
-    # unseals itself (vault.server.seal, cloud KMS). Don't block the rest of backbone on it.
+    # A new Vault (or OpenBao) is not Ready until it is initialised once. OpenBao's bootstrap Job does
+    # that (a post-install/upgrade hook, which helm still waits for, so OpenBao is ready before core);
+    # waiting for readiness first would deadlock on it.
     wait: false
 {{- end }}
     values:
 {{- if eq $c "cluster-configs" }}
       - {{ dict "cluster-configs" $b | toJson }}
-{{- /* the other products' namespaces get the shared egov-config ConfigMap and db Secret */}}
-{{- with without ($p | get "namespaces" list) "egov" | uniq }}
+{{- /* the other products' namespaces get the shared egov-config ConfigMap and db Secret; the
+       services' OpenBao AppRole (vault-approle) also goes to them and to OpenBao's namespace, where
+       the openbao bootstrap Job registers it */}}
+{{- $others := without ($p | get "namespaces" list) "egov" | uniq }}
+{{- $approle := $others }}
+{{- if and (hasKey $charts "openbao") ($v | get "openbao.enabled" true) }}{{ $approle = append $approle "openbao" }}{{ end }}
+{{- if or $others $approle }}
       - cluster-configs:
+{{- with $others }}
           namespaces:
             create: true
             values: {{ concat ($b | get "namespaces.values" list) . | uniq | toJson }}
           configmaps:
             egov-config:
               namespace: {{ concat ($b | get "configmaps.egov-config.namespace" (list "egov")) . | uniq | toJson }}
+{{- end }}
           secrets:
+{{- with $others }}
             db:
               namespace: {{ concat ($b | get "secrets.db.namespace" (list "egov")) . | uniq | toJson }}
+{{- end }}
+{{- with $approle }}
+            vault-approle:
+              namespace: {{ concat ($b | get "secrets.vault-approle.namespace" (list "egov")) . | uniq | toJson }}
+{{- end }}
 {{- end }}
 {{- else }}
 {{- if eq $c "cert-manager" }}
@@ -120,6 +134,12 @@ releases:
 {{- end }}
 {{- if hasKey $o "common" }}
       - {global: {{ merge (dict "namespace" $o.ns) ($v | get "global" dict) | toJson }}, namespace: {{ $o.ns }}}
+{{- end }}
+{{- if eq $c "openbao" }}
+      # Product default: the bootstrap Job makes OpenBao ready (init, unseal, transit, AppRole from
+      # vault-approle) on every seal type; openbao: {bootstrap: {enabled: false}} = do it by hand.
+      # Charts before openbao 3.1.0 ignore it.
+      - {bootstrap: {enabled: true}}
 {{- end }}
       - {{ $b | toJson }}
 {{- end }}

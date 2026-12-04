@@ -65,50 +65,32 @@ Order: **backbone**, **core**, then the other products by name. Values per relea
 - `global` goes to every DIGIT chart (with its namespace);
 - secrets: the same layout in the secrets file (`cluster-configs.secrets.<name>`, `<release>: {...}`).
 
-## Vault / OpenBao (production setup)
+## OpenBao (Vault API) - automatic
 
-backbone 3.1.0+ installs OpenBao (namespace `openbao`, pod `openbao-0`, CLI `bao`, same API and
-steps; chart value `openbao.seal`) instead of Vault. The backbone product installs Vault but never initialises it or keeps its keys in the cluster.
-Once per environment:
+Backbone installs OpenBao (namespace `openbao`). With openbao chart 3.1.0+ its **bootstrap Job** makes it
+ready in the same `helmfile apply` / Argo CD sync, before core starts: init once, unseal, transit,
+policy `digit-transit`, AppRole `digit-services` (chart README "Bootstrap Job"). The environment gives:
 
-1. **Auto-unseal** with the cloud's KMS, in the environment file (chart README "Auto-unseal"):
-   ```yaml
-   vault:
-     server:
-       seal:
-         type: azurekeyvault            # or awskms / gcpckms / transit
-         azurekeyvault: {tenantId: ..., vaultName: ..., keyName: ...}
-   ```
-   Bind the Vault service account to a cloud identity with unwrap/decrypt rights on that key.
-2. **Initialise** after the first deploy. The recovery keys and root token go to the operators
-   (a password manager), never to the cluster or Git:
-   ```bash
-   kubectl -n vault exec -it vault-0 -- vault operator init -recovery-shares=5 -recovery-threshold=3
-   ```
-3. **AppRole for the DIGIT services** (otp and individual use Vault transit), logged in with the
-   root token:
-   ```bash
-   vault secrets enable transit
-   vault auth enable approle
-   vault policy write digit-transit - <<'EOF'
-   path "transit/encrypt/*"     { capabilities = ["create","update"] }
-   path "transit/decrypt/*"     { capabilities = ["update"] }
-   path "transit/sign/*"        { capabilities = ["create","update"] }
-   path "transit/verify/*"      { capabilities = ["create","update"] }
-   path "transit/keys/*"        { capabilities = ["create","read","update","list","delete"] }
-   path "auth/token/renew-self" { capabilities = ["update"] }
-   EOF
-   vault write auth/approle/role/digit-services token_policies=digit-transit token_ttl=720h token_max_ttl=2160h
-   vault read -field=role_id auth/approle/role/digit-services/role-id
-   vault write -f -field=secret_id auth/approle/role/digit-services/secret-id
-   ```
-   Put both into the **secrets file**; cluster-configs creates the `egov/vault-approle` Secret:
+1. **The services' AppRole credentials**, two random values in the secrets file, like any other Secret.
+   Backbone copies the Secret to `egov`, every product namespace and `openbao` (where the Job registers it):
    ```yaml
    cluster-configs:
      secrets:
-       vault-approle: {role-id: ..., secret-id: ...}
+       vault-approle: {namespace: [egov], role-id: <random>, secret-id: <random>}
    ```
-   Then revoke the root token (`vault token revoke <root-token>`).
+2. **A seal** (`openbao:` block), one of:
+
+   | Where | Values | Unseals after a restart |
+   |---|---|---|
+   | AWS / Azure / GCP | `openbao.seal: \| seal "awskms" {...}` (`azurekeyvault`, `gcpckms`) + the cloud identity on `openbao.serviceAccount` / `podLabels` | by itself (KMS) |
+   | Data centre with a central OpenBao/Vault | `openbao.seal: \| seal "transit" {...}` | by itself |
+   | **SDC / on-prem, no KMS** | `openbao.staticSeal.secretName: openbao-static-key` + in the secrets file `cluster-configs.secrets.openbao-static-key: {namespace: [openbao], key: <32 characters: openssl rand -hex 16>}` | by itself (static key) |
+   | Dev / test | nothing (Shamir) | from the Job's init Secret |
+
+3. Afterwards: copy Secret `openbao/openbao-init` (root token + recovery/unseal key) to the operators'
+   password manager; it may then be deleted (the Job then skips transit/AppRole changes).
+
+`openbao: {bootstrap: {enabled: false}}` = do it all by hand (`bao operator init`, unseal, transit, AppRole).
 
 ## Not covered yet
 
