@@ -63,6 +63,13 @@
       "readinessProbe" (include "lpms-probe" (dict "path" $path "tenant" $tenant "delay" 40 "period" 15))
       "livenessProbe" (include "lpms-probe" (dict "path" $path "tenant" $tenant "delay" 90 "period" 30))) }}
 {{- end }}
+{{- /* All services share one database schema that core has already filled. Each LPMS migration has
+       its own Flyway history table, and migrate.sh runs with baselineOnMigrate: on a non-empty
+       schema Flyway would baseline a NEW history table at version 1 and SKIP V1 (then V2 fails:
+       relation ... does not exist). Baseline at 0 so V1 always runs. */}}
+{{- range $c := list "schema-registry" "calculator" "pdf-v3" "vc" "license-certificate" }}
+{{- $_ := set (index $defaults $c) "initContainers" (dict "dbMigration" (dict "extraEnv" "- name: FLYWAY_BASELINE_VERSION\n  value: \"0\"\n")) }}
+{{- end }}
 {{- $_ := set (index $defaults "vc") "vaultTransitServer" "http://openbao.openbao:8200/v1/transit" }}
 {{- $_ := set (index $defaults "pdf-v3") "extraEnv" (dict "app" "- name: EGOV_FILESTORE_HOST\n  value: http://filestore.egov:8080/filestore/v3/files\n- name: LOCALIZATION_SERVICE_URL\n  value: http://localization.egov:8080\n") }}
 {{- /* metabase off the gateway (Kong protected tier answers 401); nginx strips /metabase */}}
