@@ -9,8 +9,10 @@
 # egovernments/helm-charts at the environment's helm-charts-ref. All deployment logic lives
 # there; this repo only says what to deploy (environments/), plus its own charts and helmfiles.
 #
-#   DIGIT_ENV=<env>                 environments/<env>.yaml (+ environments/<env>-secrets.yaml, SOPS,
-#                                   when present; needs the helm-secrets plugin)
+#   DIGIT_ENV=<env>                 environments/<env>.yaml (+ environments/<env>-secrets.yaml when
+#                                   present: SOPS-encrypted -> decrypted with helm-secrets + sops;
+#                                   not encrypted -> read as plain values, e.g. a local test. Never
+#                                   commit an unencrypted secrets file.)
 #   DIGIT_HELM_CHARTS_DIR=<path>    optional: a local helm-charts checkout instead of helm-charts-ref
 #                                   (testing a helm-charts change before it is merged)
 #
@@ -20,9 +22,14 @@ environments:
   default:
     values:
       - environments/{{ $env }}.yaml
-{{- if isFile (printf "environments/%s-secrets.yaml" $env) }}
+{{- $secrets := printf "environments/%s-secrets.yaml" $env }}
+{{- if isFile $secrets }}
+{{- if regexMatch "(?m)^sops:" (readFile $secrets) }}
     secrets:
-      - environments/{{ $env }}-secrets.yaml
+      - {{ $secrets }}
+{{- else }}
+      - {{ $secrets }}                 # not encrypted: plain values
+{{- end }}
 {{- end }}
 ---
 {{- $v := .Values }}
