@@ -120,7 +120,7 @@ Private partner repo: add its credentials in the **secrets file** (an `argo-cd` 
 argo-cd:
   configs:
     repositories:
-      partner: {url: https://github.com/<partner>/<repo>.git, username: x, password: <token>}
+      partner: {url: "https://github.com/<partner>/<repo>.git", username: x, password: "<token>"}
 ```
 
 ## The environment file
