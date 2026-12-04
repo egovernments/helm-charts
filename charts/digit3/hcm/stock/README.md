@@ -11,9 +11,13 @@ The first DEV rollout covers facility-based stock movements and reconciliation.
 Stock does not look up STAFF senders and receivers (`staff-validation-enabled: "false"`),
 because DIGIT 3 has no user search API.
 
-The values `user-host`, `staff-validation-enabled` and the `search-*-url` paths set the
-literal environment variables. An environment file can override each of them in the
+The values `user-host`, `staff-validation-enabled`, `cache-key-prefix` and the `search-*-url`
+paths set the literal environment variables. An environment file can override each of them in the
 `stock` block.
+
+Set `cache-key-prefix` (for example to the namespace) when this deployment shares its Redis
+with another environment. It needs an HCMNXT build that contains
+[HCMNXT #142](https://github.com/egovernments/HCMNXT/pull/142).
 
 ## Images
 

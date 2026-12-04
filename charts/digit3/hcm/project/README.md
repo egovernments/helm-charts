@@ -9,10 +9,14 @@ container migrates the `public` schema with history table `project_schema`.
 The first DEV rollout covers project creation and facility and product links.
 Staff and beneficiary flows require the compatible identity and household endpoints.
 
-The values `user-host`, `attendance-feature-enabled` and the `search-*-url` paths set the
-literal environment variables. An environment file can override each of them in the
+The values `user-host`, `attendance-feature-enabled`, `cache-key-prefix` and the `search-*-url`
+paths set the literal environment variables. An environment file can override each of them in the
 `project` block. Set `attendance-feature-enabled: "false"` for a tenant that has no
 `HCM-ATTENDANCE.AttendanceSessions` MDMS data, because Project create fails without it.
+
+Set `cache-key-prefix` (for example to the namespace) when this deployment shares its Redis
+with another environment. It needs an HCMNXT build that contains
+[HCMNXT #142](https://github.com/egovernments/HCMNXT/pull/142).
 
 ## Images
 
