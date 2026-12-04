@@ -113,3 +113,8 @@ Once per environment:
 ## Not covered yet
 
 - Monitoring (Prometheus, Loki, Grafana, ...): upstream charts, not a product here yet.
+- **To do, once every product's charts are updated:** draft product releases automatically.
+  After `release.yaml` publishes charts of a product, a follow-up job opens a PR adding the next
+  release file (`helmfile/products/<product>/v<major>/releases/<next>.yaml`: the latest one with
+  the new chart versions; patch release, or minor for a `release:major` chart). Never auto-merged:
+  tested on a dev environment, then merged. Until then, release files are added by hand.

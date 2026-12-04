@@ -54,6 +54,9 @@ oldest `v<major>/` in the same PR; the check fails with more than 3.
 3. Open a PR. A published release file is **never changed or deleted**; to fix one, add the
    next patch release.
 
+Release files are written by hand for now: a chart release does not create one (to do, see
+`../digit3-saas/README.md`, "Not covered yet").
+
 A new chart in a minor release: add it to the release file. cms, studio, crest, health and core
 deploy any chart of their module; backbone and analytics only the charts their helmfile knows
 (add it there first).
