@@ -10,3 +10,30 @@ Promote Project and verify its facility links before promoting Stock.
 The first DEV rollout covers facility-based stock movements and reconciliation.
 Stock does not look up STAFF senders and receivers (`STOCK_STAFF_VALIDATION_ENABLED=false`),
 because DIGIT 3 has no user search API.
+
+## Images
+
+The chart `appVersion` (`master-c1dc738`) is a legacy DIGIT 2 build from
+health-campaign-services. It ignores `DIGIT_IDGEN_BASE_URL` and calls the DIGIT 2
+IdGen at `localhost:8081`, so Stock operations that generate IDs fail with it.
+It also has no `STOCK_STAFF_VALIDATION_ENABLED` switch, so it calls the DIGIT 2
+user search for STAFF parties. HCMNXT has no production image (`master-<sha>` or
+a release tag) yet.
+
+To deploy, set these three values. Both tags must name the same HCMNXT build.
+That build must include [HCMNXT #141](https://github.com/egovernments/HCMNXT/pull/141),
+which adds the `STOCK_STAFF_VALIDATION_ENABLED` switch.
+
+```yaml
+global:
+  mode: dev              # prod mode always uses appVersion for both images
+image:
+  tag: develop-<sha>     # an HCMNXT build
+initContainers:
+  dbMigration:
+    image:
+      tag: develop-<sha> # the same build
+```
+
+On unified-dev, the environment file sets `global.mode: dev`, and Kargo writes both
+tags on each promotion.
