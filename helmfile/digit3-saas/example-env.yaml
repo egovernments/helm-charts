@@ -1,52 +1,52 @@
-# Example SaaS environment file for helmfile.yaml.gotmpl (DIGIT_ENV_FILE).
-# Passwords and keys go in the secrets file (DIGIT_SECRETS_FILE, SOPS), same layout.
-
-# helm-charts tag or full commit SHA the product helmfiles come from. Pin it: a branch makes
-# deploys unrepeatable. "local" = this checkout (testing inside helm-charts only).
-helm-charts-ref: local
+# Example SaaS environment file (environments/<env>.yaml in a partner repo, or DIGIT_ENV_FILE).
+# Same layout as the existing DIGIT env files: global + one block per service = that chart's Helm
+# values. Passwords and keys go in <env>-secrets.yaml (SOPS), same layout.
+# The only other section is deployment: what to deploy and from where.
 
 global:
   domain: saas.example.digit.org
 
-products:
-  # product name: {version, namespace (optional), enabled (optional), values}
-  # version = a release of that product: helmfile/products/<product>/v<major>/releases/<version>.yaml
-  backbone:
-    version: 3.0.0
-    values:
-      # one block per chart of the release, merged over the chart's defaults
-      cluster-configs:
-        namespaces: {create: true, values: [egov, backbone, vault]}
-      pgadmin: {enabled: false}      # leave one chart of the release out
-  core:
-    version: 3.0.0
-    charts:                          # optional: chart versions over the release's (newer or older)
-      workflow: 3.1.5
-    values:
-      kong:
-        replicaCount: 2
-  studio:
-    version: 3.0.0
-    namespace: studio                # default egov; cluster-configs prepares any other namespace
-    values: {}
-  health:
-    version: 3.0.0
-    enabled: false                   # false = uninstall the product
+# ── Services: one block per release = its chart's values.yaml overrides ─────────────────
+cluster-configs:
+  namespaces: {create: true, values: [backbone, openbao]}
 
-# The environment's own charts (helmfile/digit3-saas/services.yaml.gotmpl), after every product
-services:
+pgadmin:
+  enabled: false                     # not deployed
+
+kong:
+  replicaCount: 2
+
+workflow:
+  chart-version: 3.1.5               # another chart version than the product release has
+
+# ── Deployment: what to deploy, from where (not Helm values) ─────────────────────────────
+deployment:
+  # helm-charts tag or full commit SHA the deployment logic and product releases come from.
+  # "local" = this checkout (testing inside helm-charts only).
+  helm-charts-ref: local
+
+  products:                          # product: {version, namespace, enabled, charts, helmfile}
+    backbone:
+      version: 3.0.0                 # helmfile/products/<product>/v<major>/releases/<version>.yaml
+    core:
+      version: 3.0.0
+    studio:
+      version: 3.0.0
+      namespace: studio              # default egov; cluster-configs prepares any other namespace
+    health:
+      version: 3.0.0
+      enabled: false                 # false = uninstall the product
+
   repositories:
     - {name: digit3-utilities, url: https://helm.digit.org/digit3/utilities}
-  releases:
+
+  services:                          # own charts (values: their top-level block, like any service)
     inbox:
-      chart: digit3-utilities/inbox    # packaged: <repo>/<chart> + version; local: ./charts/<name>
+      chart: digit3-utilities/inbox  # packaged: <repo>/<chart> + version; local: ./charts/<name>
       version: 3.0.1
       enabled: false
-      values: {}
 
-# The environment's own helmfiles (paths in the partner repo, base partnerDir)
-helmfiles: []
+  helmfiles: []                      # own helmfiles (paths in the partner repo)
 
-# Argo CD runs this same helmfile itself (argocd/helmfile.yaml.gotmpl); off here
-argocd:
-  enabled: false
+  argocd:                            # Argo CD runs this same helmfile itself (argocd/)
+    enabled: false

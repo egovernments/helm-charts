@@ -7,37 +7,29 @@
 # helmfile in partner/ (it loads this file from helm-charts at the environment's helm-charts-ref).
 # It can also run on its own: DIGIT_ENV_FILE (+ DIGIT_SECRETS_FILE) = the environment files.
 #
-# Environment values (see example-env.yaml and partner/README.md):
-#   helm-charts-ref: v3.1.0     # helm-charts tag or full commit SHA the product helmfiles come from;
-#                               # "local" = this checkout (only when this file is in helm-charts)
-#   global: {domain: ...}       # handed to every product, service and helmfile
-#   repositories:               # extra chart repositories, for products (charts overrides) and services
-#     - {name: <repo>, url: <helm repo url>}
-#   products:                   # DIGIT products from helm-charts
-#     backbone:
-#       version: 3.1.0          # a release: the chart version of every chart in it
-#       values: {kibana: {enabled: false}, <chart>: {...}}        # leave a chart out / its values
-#     core:
-#       version: 3.1.0
-#       charts:                 # per chart: another version, or another chart altogether
-#         workflow: 3.1.7
-#         notify: {chart: ./charts/notify}                          # local chart in the partner repo
-#         filestore: {chart: <repo>/<chart>, version: <x.y.z>}      # chart from another repository
-#     studio:
-#       version: 3.0.0
-#       namespace: studio
-#       helmfile: ./helmfiles/studio.yaml.gotmpl   # replace the product helmfile with the partner's own
-#   services:                   # the environment's own charts, no helmfile needed (services.yaml.gotmpl)
-#     repositories: [...]       # (same as top-level repositories)
-#     releases:
-#       <release>: {chart: <repo>/<chart>, version: <x.y.z>, values: {...}}
-#       reports:   {chart: ./charts/reports, values: {...}}     # local chart in the partner repo
-#   helmfiles:                  # the environment's own helmfiles, paths in the partner repo
-#     - {path: helmfiles/payments.yaml.gotmpl, values: {...}}
-#   argocd:                     # optional: Argo CD deploys everything above (argocd/README.md)
-#     enabled: true
-#     repoURL: ...              # the partner repo, revision, path of the entry helmfile's folder
-#   partnerDir: /abs/path       # set by the partner entry helmfile; base of the ./ paths above
+# Environment file (same layout as the existing DIGIT env files; see example-env.yaml and
+# partner/README.md). The secrets file has the same layout.
+#
+#   global: {domain: ...}           # given to every DIGIT chart
+#   cluster-configs: {...}          # one block per service = that chart's Helm values
+#   kong: {...}                     #   (block name = release name; enabled: false = not deployed;
+#   calculator: {...}               #    chart-version: <x.y.z> = another version than the release)
+#   ...
+#   deployment:                     # how to deploy: the only section that is not Helm values
+#     helm-charts-ref: <tag/SHA>    # helm-charts commit the deployment logic comes from ("local" =
+#                                   # this checkout, only when this file is in helm-charts)
+#     products:                     # DIGIT products and their releases
+#       backbone: {version: 3.1.0}
+#       core:     {version: 3.1.0, charts: {notify: {chart: ./charts/notify}}}   # swap a chart
+#       lpms:     {version: 3.0.0, namespace: lpms}
+#       studio:   {version: 3.0.0, helmfile: ./helmfiles/studio.yaml.gotmpl}       # own product helmfile
+#     repositories: [{name: <repo>, url: <helm repo url>}]
+#     services:                     # own charts, no helmfile needed (values: top-level <name>: block)
+#       <name>: {chart: <repo>/<chart> | oci://... | ./charts/<x>, version: <x.y.z>, namespace: ...}
+#     helmfiles:                    # own helmfiles, paths in the partner repo
+#       - {path: helmfiles/payments.yaml.gotmpl, values: {...}}
+#     argocd: {enabled: true, repoURL: ..., revision: ..., path: ...}   # argocd/README.md
+#   partnerDir: /abs/path           # set by the partner entry helmfile; base of the ./ paths
 #
 # Order: argocd, backbone, core, the other products by name, services, then the helmfiles in list
 # order (helmfile runs them one after another; Argo CD uses the releases' wave labels).
@@ -56,19 +48,22 @@ environments:
 ---
 {{- $repo := "https://github.com/egovernments/helm-charts.git" }}
 {{- $v := .Values }}
-{{- $ref := $v | get "helm-charts-ref" "" | toString }}
-{{- if not $ref }}{{ fail "helm-charts-ref is missing: a helm-charts tag or full commit SHA (or \"local\")" }}{{ end }}
+{{- $d := $v | get "deployment" dict }}
+{{- $ref := $d | get "helm-charts-ref" "" | toString }}
+{{- if not $ref }}{{ fail "deployment.helm-charts-ref is missing: a helm-charts tag or full commit SHA (or \"local\")" }}{{ end }}
 {{- /* a file of helm-charts (path from the repo root), at helm-charts-ref */}}
 {{- define "hc-path" }}{{ if eq .ref "local" }}{{ printf "../../%s" .path | quote }}{{ else }}{{ printf "git::%s@%s?ref=%s" .repo .path .ref | quote }}{{ end }}{{ end }}
 {{- $global := $v | get "global" dict }}
+{{- /* the service blocks (Helm values per release), as in the env file */}}
+{{- $blocks := omit $v "deployment" "partnerDir" "environment" }}
 {{- $partnerDir := $v | get "partnerDir" (env "DIGIT_PARTNER_DIR") | toString }}
 {{- /* a path in the partner repo: ./x, ../x or x -> absolute (base partnerDir) */}}
 {{- define "partner-path" }}{{ if isAbs .path }}{{ .path }}{{ else }}{{ if not .dir }}{{ fail (printf "%s %q: a path in the partner repo needs partnerDir (run from the partner entry helmfile, or set DIGIT_PARTNER_DIR)" .what .path) }}{{ end }}{{ clean (printf "%s/%s" .dir .path) }}{{ end }}{{ end }}
-{{- $repositories := concat ($v | get "repositories" list) ($v | get "services.repositories" list) }}
-{{- $products := $v | get "products" dict }}
-{{- $services := $v | get "services" dict }}
-{{- $extra := $v | get "helmfiles" list }}
-{{- $argocd := $v | get "argocd" dict }}
+{{- $repositories := $d | get "repositories" list }}
+{{- $products := $d | get "products" dict }}
+{{- $services := $d | get "services" dict }}
+{{- $extra := $d | get "helmfiles" list }}
+{{- $argocd := $d | get "argocd" dict }}
 {{- $rest := list }}
 {{- range $name := keys $products | sortAlpha }}
 {{- if not (has $name (list "backbone" "core")) }}{{ $rest = append $rest $name }}{{ end }}
@@ -78,15 +73,16 @@ environments:
 {{- range $name, $p := $products }}
 {{- if and ($p | get "enabled" true) (hasKey $p "namespace") }}{{ $namespaces = append $namespaces $p.namespace }}{{ end }}
 {{- end }}
-{{- range $name, $r := $services | get "releases" dict }}
-{{- if and ($r | get "enabled" true) (hasKey $r "namespace") }}{{ $namespaces = append $namespaces $r.namespace }}{{ end }}
+{{- range $name, $r := $services }}
+{{- if and ($r | get "enabled" true) ($blocks | get (printf "%s.enabled" $name) true) (hasKey $r "namespace") }}{{ $namespaces = append $namespaces $r.namespace }}{{ end }}
 {{- end }}
-{{- if or $products ($services | get "releases" dict) $extra ($argocd | get "enabled" false) }}
+{{- if or $products ($services) $extra ($argocd | get "enabled" false) }}
 helmfiles:
 {{- if $argocd | get "enabled" false }}
   - path: {{ include "hc-path" (dict "repo" $repo "ref" $ref "path" "helmfile/digit3-saas/argocd/helmfile.yaml.gotmpl") }}
     values:
       - argocd: {{ $argocd | toJson }}
+        argo-cd: {{ $blocks | get "argo-cd" dict | toJson }}
         global: {{ $global | toJson }}
         helm-charts-ref: {{ $ref | quote }}
         environment: {{ $v | get "environment" "" | toString | quote }}
@@ -115,7 +111,7 @@ helmfiles:
 {{- $_ := set $versions $c (toString $cv) }}
 {{- end }}
 {{- end }}
-{{- $product := dict "name" $name "version" $ver "enabled" ($p | get "enabled" true) "charts" $versions "sources" $sources "repositories" $repositories }}
+{{- $product := merge (dict "name" $name "version" $ver "enabled" ($p | get "enabled" true) "charts" $versions "sources" $sources "repositories" $repositories) (omit $p "charts" "helmfile") }}
 {{- with $p | get "namespace" "" }}{{ $_ := set $product "namespace" . }}{{ end }}
 {{- if eq $name "backbone" }}{{ $_ := set $product "namespaces" ($namespaces | uniq | sortAlpha) }}{{ end }}
 {{- with $p | get "helmfile" "" }}
@@ -128,24 +124,24 @@ helmfiles:
       - product: {{ $product | toJson }}
         global: {{ $global | toJson }}
         partnerDir: {{ $partnerDir | quote }}
-      - {{ $p | get "values" dict | toJson }}
+      - {{ $blocks | toJson }}
 {{- end }}
 {{- end }}
-{{- if $services | get "releases" dict }}
+{{- if $services }}
   - path: {{ include "hc-path" (dict "repo" $repo "ref" $ref "path" "helmfile/digit3-saas/services.yaml.gotmpl") }}
     values:
       - services: {{ $services | toJson }}
         repositories: {{ $repositories | toJson }}
-        global: {{ $global | toJson }}
         partnerDir: {{ $partnerDir | quote }}
+      - {{ $blocks | toJson }}
 {{- end }}
 {{- range $i, $h := $extra }}
 {{- $path := required (printf "helmfiles[%d].path is missing" $i) ($h | get "path" "") | toString }}
   - path: {{ include "partner-path" (dict "path" $path "dir" $partnerDir "what" (printf "helmfiles[%d]" $i)) | quote }}
     values:
-      - global: {{ $global | toJson }}
-        repositories: {{ $repositories | toJson }}
+      - repositories: {{ $repositories | toJson }}
         partnerDir: {{ $partnerDir | quote }}
+      - {{ $blocks | toJson }}
       - {{ $h | get "values" dict | toJson }}
 {{- end }}
 {{- else }}
