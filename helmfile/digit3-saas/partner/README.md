@@ -207,6 +207,29 @@ Encrypt a plain file any time with `sops -e -i environments/<env>-secrets.yaml`;
 changes. Without a cloud KMS, an age key works locally (`age-keygen`, `age: <public key>` in
 `.sops.yaml`, `SOPS_AGE_KEY_FILE`).
 
+#### Database roles: never give Keycloak the master user
+
+| Secret | Role | Used by |
+|---|---|---|
+| `cluster-configs.secrets.db` | the database **master** user (Terraform's `db_username` / `db_password`) | every DIGIT service, Flyway, and Keycloak's `db-init` to log in |
+| `cluster-configs.secrets.kc-db` | **Keycloak's own** role, e.g. `keycloak`, with its own random password | Keycloak |
+
+Keycloak's `db-init` (core `keycloak` chart) logs in with `db` and runs
+`CREATE ROLE` / `ALTER ROLE <kc-db.username> WITH PASSWORD <kc-db.password>` and creates the
+Keycloak database. If `kc-db.username` is the master user with a different password, the first
+Keycloak start silently **changes the master password**: from then on every service using `db`
+fails with `password authentication failed for user "<master>"`, Keycloak sits in
+`Init:CrashLoopBackOff` and `helmfile apply` hangs on keycloak.
+
+Recovery, if it happened: set `kc-db` to its own role and apply cluster-configs **first** (the
+crash-looping `db-init` would otherwise change the password again), then reset the master
+password to the `db` one (log in with the old kc-db password: `ALTER ROLE <master> WITH PASSWORD
+'...'`, or the cloud CLI, e.g. `aws rds modify-db-instance --master-user-password ...
+--apply-immediately`), then delete the keycloak pod.
+
+Also: fill `environments/<env>-secrets.yaml` (a copy of any `.example` template), not the template
+itself: only `<env>-secrets.yaml` is loaded.
+
 ### Testing a helm-charts change
 
 `DIGIT_HELM_CHARTS_DIR=/path/to/helm-charts` (a checkout) takes the place of
