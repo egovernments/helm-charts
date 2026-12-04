@@ -10,7 +10,7 @@ keywords:
   - transit
   - encryption
 # Chart version follows this repo's digit3 convention; set by the release workflow.
-version: 3.1.0
+version: 3.1.1
 # appVersion tracks the OpenBao server image release.
 appVersion: "2.7.2"
 home: https://openbao.org
