@@ -15,9 +15,9 @@
 #     core:     {version: 3.1.0, charts: {workflow: 3.1.7}, values: {...}}   # charts = version overrides
 #     studio:   {version: 3.0.0, namespace: studio, enabled: true, values: {...}}
 #   services:                   # the environment's own charts, no helmfile needed (services.yaml.gotmpl)
-#     repositories: [{name: acme, url: https://charts.acme.org}]
+#     repositories: [{name: <repo>, url: <helm repo url>}]
 #     releases:
-#       grievance: {chart: acme/grievance, version: 1.2.0, values: {...}}
+#       <release>: {chart: <repo>/<chart>, version: <x.y.z>, values: {...}}
 #       reports:   {chart: ./charts/reports, values: {...}}     # local chart in the partner repo
 #   helmfiles:                  # the environment's own helmfiles, paths in the partner repo
 #     - {path: helmfiles/payments.yaml.gotmpl, values: {...}}
