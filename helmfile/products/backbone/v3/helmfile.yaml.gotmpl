@@ -5,6 +5,8 @@
 # .Values (from the master helmfile):
 #   product.version     the release to deploy, 3.x.y = releases/<version>.yaml (chart versions)
 #   product.charts     optional {<chart>: <version>}: overrides (or adds) chart versions of the release
+#   product.sources    optional {<chart>: <chart ref>}: another chart for that release (repo/chart,
+#                      oci://..., or an absolute local path; its repo is in product.repositories)
 #   product.enabled     false = uninstall every release of the product
 #   product.namespaces  namespaces of the other products besides egov: cluster-configs creates
 #                       them and copies the egov-config ConfigMap and the db Secret into them
@@ -31,7 +33,7 @@
       "redis"                (dict "ns" "backbone" "wave" "1" "needs" "egov/cluster-configs" "common" true)
       "kafka-kraft"          (dict "ns" "backbone" "wave" "1" "needs" "egov/cluster-configs")
       "minio"                (dict "ns" "backbone" "wave" "2" "needs" "egov/cluster-configs" "common" true)
-      "elasticsearch-master" (dict "ns" "backbone" "wave" "1" "needs" "egov/cluster-configs")
+      "elasticsearch-master" (dict "ns" "backbone" "wave" "1" "needs" "egov/cluster-configs" "createonly" "elasticsearch-master-certs")
       "elasticsearch-data"   (dict "ns" "backbone" "wave" "1" "needs" "backbone/elasticsearch-master")
       "kibana"               (dict "ns" "backbone" "wave" "3" "needs" "backbone/elasticsearch-data" "common" true)
       "pgadmin"              (dict "ns" "backbone" "wave" "3" "needs" "egov/cluster-configs" "common" true)
@@ -44,6 +46,11 @@ repositories:
     url: https://helm.digit.org/digit3/backbone
   - name: digit3-cluster-configs
     url: https://helm.digit.org/digit3/cluster-configs
+{{- if $p | get "sources" dict }}
+{{- range $r := $p | get "repositories" list }}
+  - {{ $r | toJson }}
+{{- end }}
+{{- end }}
 
 helmDefaults:
   createNamespace: true
@@ -53,14 +60,19 @@ helmDefaults:
 
 releases:
 {{- range $c := keys $charts | sortAlpha }}
-{{- $o := required (printf "backbone v3 has no release %q (releases/%s.yaml)" $c $ver) ($known | get $c nil) }}
+{{- /* a chart the environment adds (product.charts with a chart): backbone namespace, after cluster-configs */}}
+{{- $o := $known | get $c nil }}
+{{- if and (not $o) (hasKey ($p | get "sources" dict) $c) }}{{ $o = dict "ns" "backbone" "wave" "3" "needs" "egov/cluster-configs" }}{{ end }}
+{{- $o = required (printf "backbone v3 has no release %q (releases/%s.yaml); add your own chart with products.backbone.charts.%s.chart" $c $ver $c) $o }}
 {{- $b := omit ($v | get $c dict) "enabled" }}
   - name: {{ $c }}
     namespace: {{ $o.ns }}
-    chart: {{ if eq $c "cluster-configs" }}digit3-cluster-configs{{ else }}digit3-backbone{{ end }}/{{ $c }}
+    chart: {{ $p | get "sources" dict | get $c (printf "%s/%s" (ternary "digit3-cluster-configs" "digit3-backbone" (eq $c "cluster-configs")) $c) | quote }}
+{{- if not (isAbs ($p | get "sources" dict | get $c "")) }}
     version: {{ index $charts $c | quote }}
+{{- end }}
     installed: {{ and $on ($v | get (printf "%s.enabled" $c) true) }}
-    labels: {product: backbone, wave: "{{ $o.wave }}"}
+    labels: {product: backbone, wave: "{{ $o.wave }}"{{ with $o | get "createonly" "" }}, createonly: {{ . }}{{ end }}}
 {{- with $o | get "needs" "" }}{{ if hasKey $charts (base .) }}
     needs: [{{ . }}]
 {{- end }}{{ end }}

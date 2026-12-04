@@ -1,0 +1,164 @@
+# Argo CD for a DIGIT SaaS environment (argocd.enabled in the environment file). Loaded first by
+# the master helmfile. Installs:
+#   argo-cd   Argo CD with the config-management plugin "digit-saas-helmfile" (sidecar running
+#             helmfile: plugin.sh in this folder, fetched at the environment's helm-charts-ref)
+#   digit     the root Application (root-app/): one Application per release of the environment,
+#             each rendered by `helmfile template` of the partner entry helmfile
+#
+# A person bootstraps once:   DIGIT_ENV=<env> helmfile -l product=argocd apply
+# From then on every change (environment file, overrides, partner charts/helmfiles,
+# helm-charts-ref, Argo CD itself) is a Git commit that Argo CD applies.
+#
+# .Values (from the master helmfile):
+#   argocd.version           digit3/backbone/argo-cd chart version (default 3.0.0)
+#   argocd.repoURL           the partner repo (required); argocd.revision (default main)
+#   argocd.path              folder of the partner entry helmfile in that repo (default .)
+#   argocd.project           Argo CD project of the Applications (default default)
+#   argocd.rootApp           root Application name (default digit)
+#   argocd.sops.awsRoleArn   AWS: IAM role (IRSA) with kms:Decrypt on the SOPS key
+#   argocd.sops.azureClientId  Azure: workload-identity client id with Key Vault decrypt
+#   argocd.values            any argo-cd chart values, merged last (repo credentials, SSO, ...)
+#   global.domain            Argo CD at https://<domain>/argocd
+#   helm-charts-ref, environment
+{{- $v := .Values }}
+{{- $a := $v.argocd }}
+{{- $domain := $v | get "global.domain" "" }}
+{{- $sops := $a | get "sops" dict }}
+repositories:
+  - name: digit3-backbone
+    url: https://helm.digit.org/digit3/backbone
+
+releases:
+  - name: argo-cd
+    namespace: argocd
+    chart: digit3-backbone/argo-cd
+    version: {{ $a | get "version" "3.0.0" | toString | quote }}
+    labels: {product: argocd, wave: "-1"}
+    values:
+      - configs:
+          params:
+            server.insecure: true              # TLS ends at ingress-nginx
+            server.basehref: /argocd
+            server.rootpath: /argocd
+            # helmfile renders a whole environment to pick one release: give the plugin time
+            controller.repo.server.timeout.seconds: 600
+            # each render loads the chart-repo indexes; cap concurrent renders (sidecar memory)
+            reposerver.parallelism.limit: 3
+            reposerver.enable.git.submodule: false
+            # compare with a server-side dry run: API-server defaults don't show as OutOfSync
+            controller.diff.server.side: true
+          cm:
+{{- if $domain }}
+            url: https://{{ $domain }}/argocd
+{{- end }}
+            timeout.reconciliation: 180s
+            # the root app waits for each child Application's health (sync waves = deploy order)
+            resource.customizations.health.argoproj.io_Application: |
+              hs = {}
+              hs.status = "Progressing"
+              hs.message = ""
+              if obj.status ~= nil and obj.status.health ~= nil then
+                hs.status = obj.status.health.status
+                if obj.status.health.message ~= nil then hs.message = obj.status.health.message end
+              end
+              return hs
+          cmp:
+            create: true
+            plugins:
+              digit-saas-helmfile:
+                generate:
+                  # Fetch plugin.sh from helm-charts at the environment's helm-charts-ref (shallow,
+                  # sparse, per render) and run it in the Application's folder of the partner repo.
+                  command: [bash, -c]
+                  args:
+                    - |
+                      set -euo pipefail
+                      export HOME=/tmp
+                      f="environments/${ARGOCD_ENV_DIGIT_ENV:?DIGIT_ENV missing}.yaml"
+                      ref=$(yq -r '.["helm-charts-ref"] // ""' "$f")
+                      [[ $ref =~ ^[A-Za-z0-9_./-]+$ ]] || { echo "$f: bad helm-charts-ref '$ref'" >&2; exit 1; }
+                      d=$(mktemp -d /tmp/hc.XXXXXX); trap 'rm -rf "$d"' EXIT
+                      git -C "$d" init -q
+                      git -C "$d" remote add origin https://github.com/egovernments/helm-charts.git
+                      git -C "$d" sparse-checkout set helmfile/digit3-saas/argocd >/dev/null 2>&1
+                      git -C "$d" fetch -q --depth 1 --filter=blob:none origin "$ref"
+                      git -C "$d" checkout -q FETCH_HEAD
+                      bash "$d/helmfile/digit3-saas/argocd/plugin.sh"
+{{- if $domain }}
+        server:
+          ingress:
+            enabled: true
+            ingressClassName: nginx
+            hostname: {{ $domain }}
+            path: /argocd
+            pathType: Prefix
+            annotations:
+              cert-manager.io/cluster-issuer: letsencrypt-prod
+            tls: false
+            extraTls:
+              - hosts: [{{ $domain }}]
+                secretName: {{ $domain }}-tls-certs
+{{- end }}
+        repoServer:
+{{- with $sops | get "awsRoleArn" "" }}
+          serviceAccount:
+            annotations:
+              eks.amazonaws.com/role-arn: {{ . | quote }}
+{{- end }}
+{{- with $sops | get "azureClientId" "" }}
+          serviceAccount:
+            annotations:
+              azure.workload.identity/client-id: {{ . | quote }}
+          podLabels:
+            azure.workload.identity/use: "true"
+{{- end }}
+          env:
+            - name: ARGOCD_EXEC_TIMEOUT
+              value: 10m
+          volumes:
+            - name: cmp-tmp
+              emptyDir: {}
+            - name: digit-saas-helmfile-plugin
+              configMap:
+                name: argocd-cmp-cm
+          extraContainers:
+            # The same tools a person deploys with: helmfile 1.x, helm, helm-diff, helm-secrets, sops
+            - name: digit-saas-helmfile
+              image: ghcr.io/helmfile/helmfile:v1.8.4
+              command: [/var/run/argocd/argocd-cmp-server]
+              securityContext:
+                runAsNonRoot: true
+                runAsUser: 999
+                allowPrivilegeEscalation: false
+                capabilities: {drop: [ALL]}
+              env:
+                - name: ARGOCD_EXEC_TIMEOUT
+                  value: 10m
+{{- with $sops | get "azureClientId" "" }}
+                - name: AZURE_CLIENT_ID
+                  value: {{ . | quote }}
+{{- end }}
+              resources:
+                requests: {cpu: 200m, memory: 512Mi}
+                limits: {memory: 2Gi}
+              volumeMounts:
+                - {name: var-files, mountPath: /var/run/argocd}
+                - {name: plugins, mountPath: /home/argocd/cmp-server/plugins}
+                - {name: digit-saas-helmfile-plugin, mountPath: /home/argocd/cmp-server/config/plugin.yaml, subPath: digit-saas-helmfile.yaml}
+                - {name: cmp-tmp, mountPath: /tmp}
+      # argocd.values from the environment (overrides anything above)
+      - {{ $a | get "values" dict | toJson }}
+
+  # Root Application. Not deployed by Argo CD itself (argocd=skip); change it with the bootstrap command.
+  - name: digit-root
+    namespace: argocd
+    chart: ./root-app
+    labels: {product: argocd, wave: "0", argocd: skip}
+    needs: [argocd/argo-cd]
+    values:
+      - name: {{ $a | get "rootApp" "digit" | quote }}
+        project: {{ $a | get "project" "default" | quote }}
+        repoURL: {{ required "argocd.repoURL is missing (the partner repo Argo CD reads)" ($a | get "repoURL" "") | quote }}
+        revision: {{ $a | get "revision" "main" | toString | quote }}
+        path: {{ $a | get "path" "." | toString | quote }}
+        environment: {{ required "environment is missing (the partner entry helmfile sets it)" ($v | get "environment" "") | quote }}

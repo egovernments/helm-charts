@@ -4,6 +4,8 @@
 # .Values (from the master helmfile):
 #   product.version    the release to deploy, 3.x.y = releases/<version>.yaml (chart versions)
 #   product.charts     optional {<chart>: <version>}: overrides (or adds) chart versions of the release
+#   product.sources    optional {<chart>: <chart ref>}: another chart for that release (repo/chart,
+#                      oci://..., or an absolute local path; its repo is in product.repositories)
 #   product.namespace  default egov (it shares egov-config and the db Secret there)
 #   product.enabled    false = uninstall every release of the product
 #   global             environment-wide values (domain, ...)
@@ -20,6 +22,11 @@
 repositories:
   - name: digit3-health
     url: https://helm.digit.org/digit3/health
+{{- if $p | get "sources" dict }}
+{{- range $r := $p | get "repositories" list }}
+  - {{ $r | toJson }}
+{{- end }}
+{{- end }}
 
 helmDefaults:
   createNamespace: true
@@ -31,8 +38,10 @@ releases:
 {{- range $c := keys $charts | sortAlpha }}
   - name: {{ $c }}
     namespace: {{ $ns }}
-    chart: digit3-health/{{ $c }}
+    chart: {{ $p | get "sources" dict | get $c (printf "%s/%s" "digit3-health" $c) | quote }}
+{{- if not (isAbs ($p | get "sources" dict | get $c "")) }}
     version: {{ index $charts $c | quote }}
+{{- end }}
     installed: {{ and ($p | get "enabled" true) ($v | get (printf "%s.enabled" $c) true) }}
     labels: {product: health, wave: "10"}
     values:

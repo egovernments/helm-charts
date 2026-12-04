@@ -5,6 +5,8 @@
 # .Values (from the master helmfile):
 #   product.version    the release to deploy, 3.x.y = releases/<version>.yaml (chart versions)
 #   product.charts     optional {<chart>: <version>}: overrides (or adds) chart versions of the release
+#   product.sources    optional {<chart>: <chart ref>}: another chart for that release (repo/chart,
+#                      oci://..., or an absolute local path; its repo is in product.repositories)
 #   product.namespace  ClickHouse + Superset, default analytics (the operator: clickhouse-operator)
 #   product.enabled    false = uninstall every release of the product
 #   global             environment-wide values (domain, ...)
@@ -25,6 +27,11 @@
 repositories:
   - name: digit3-analytics
     url: https://helm.digit.org/digit3/analytics
+{{- if $p | get "sources" dict }}
+{{- range $r := $p | get "repositories" list }}
+  - {{ $r | toJson }}
+{{- end }}
+{{- end }}
 
 helmDefaults:
   createNamespace: true
@@ -34,11 +41,15 @@ helmDefaults:
 
 releases:
 {{- range $c := keys $charts | sortAlpha }}
-{{- $o := required (printf "analytics v3 has no release %q (releases/%s.yaml)" $c $ver) ($order | get $c nil) }}
+{{- $o := $order | get $c nil }}
+{{- if and (not $o) (hasKey ($p | get "sources" dict) $c) }}{{ $o = dict "ns" $ns "wave" "12" }}{{ end }}
+{{- $o = required (printf "analytics v3 has no release %q (releases/%s.yaml); add your own chart with products.analytics.charts.%s.chart" $c $ver $c) $o }}
   - name: {{ $c }}
     namespace: {{ $o.ns }}
-    chart: digit3-analytics/{{ $c }}
+    chart: {{ $p | get "sources" dict | get $c (printf "%s/%s" "digit3-analytics" $c) | quote }}
+{{- if not (isAbs ($p | get "sources" dict | get $c "")) }}
     version: {{ index $charts $c | quote }}
+{{- end }}
     installed: {{ and ($p | get "enabled" true) ($v | get (printf "%s.enabled" $c) true) }}
     labels: {product: analytics, wave: "{{ $o.wave }}"}
 {{- with $o | get "needs" "" }}{{ if hasKey $charts "clickhouse-operator" }}

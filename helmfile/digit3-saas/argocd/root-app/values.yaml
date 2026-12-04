@@ -1,0 +1,7 @@
+name: digit                 # root Application name
+project: default
+repoURL: ""                 # the partner repo
+revision: main
+path: .                     # folder of the partner entry helmfile (helmfile.yaml.gotmpl)
+environment: ""             # DIGIT_ENV: environments/<environment>.yaml
+plugin: digit-saas-helmfile

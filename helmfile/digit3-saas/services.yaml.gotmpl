@@ -23,7 +23,7 @@
 {{- $s := $v | get "services" dict }}
 {{- $root := $v | get "partnerDir" "" | toString }}
 {{- $global := $v | get "global" dict }}
-{{- with $s | get "repositories" list }}
+{{- with concat ($v | get "repositories" list) ($s | get "repositories" list) | uniq }}
 repositories:
 {{- range $r := . }}
   - {{ $r | toJson }}
