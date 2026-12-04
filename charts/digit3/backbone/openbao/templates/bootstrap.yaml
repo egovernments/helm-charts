@@ -3,7 +3,9 @@
 {{- $name := include "openbao.fullname" . -}}
 {{- $b := .Values.bootstrap -}}
 {{- $shamir := eq (include "openbao.shamir" .) "true" -}}
-{{- $addr := printf "http://%s.%s.svc.cluster.local:8200" $name $ns -}}
+{{- /* The pod through the headless Service (publishNotReadyAddresses): the regular Service has no
+       endpoints until OpenBao is initialised and unsealed - which is this Job's work. */ -}}
+{{- $addr := printf "http://%s-0.%s.%s.svc.cluster.local:8200" $name (include "openbao.headless" .) $ns -}}
 # Bootstrap Job (values.yaml "bootstrap"): init once -> store keys -> unseal (Shamir) -> transit + AppRole.
 # RBAC first (Argo CD wave -1); the Job is a Helm post-install/upgrade hook and an Argo CD Sync hook.
 apiVersion: v1
