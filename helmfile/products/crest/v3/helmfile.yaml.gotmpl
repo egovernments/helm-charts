@@ -3,6 +3,7 @@
 #
 # .Values (from the master helmfile):
 #   product.version    the release to deploy, 3.x.y = releases/<version>.yaml (chart versions)
+#   product.charts     optional {<chart>: <version>}: overrides (or adds) chart versions of the release
 #   product.namespace  default egov (it shares egov-config and the db Secret there)
 #   product.enabled    false = uninstall every release of the product
 #   global             environment-wide values (domain, ...)
@@ -12,7 +13,8 @@
 {{- $p := $v.product }}
 {{- $ver := $p.version | toString }}
 {{- if not (regexMatch "^3\\.[0-9]+\\.[0-9]+$" $ver) }}{{ fail (printf "crest v3: version %q is not 3.x.y" $ver) }}{{ end }}
-{{- $charts := (readFile (printf "releases/%s.yaml" $ver) | fromYaml).charts }}
+{{- /* chart versions: the release file, then the environment's per-chart overrides (product.charts) */}}
+{{- $charts := merge (deepCopy ($p | get "charts" dict)) ((readFile (printf "releases/%s.yaml" $ver) | fromYaml).charts) }}
 {{- $ns := $p | get "namespace" "egov" }}
 {{- $global := merge (dict "namespace" $ns) ($v | get "global" dict) }}
 repositories:

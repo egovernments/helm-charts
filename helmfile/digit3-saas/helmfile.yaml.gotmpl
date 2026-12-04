@@ -1,26 +1,38 @@
 # DIGIT SaaS master helmfile: deploys the products an environment asks for, each at a released
-# version, from the product helmfiles in egovernments/helm-charts (helmfile/products/).
+# version, from the product helmfiles in egovernments/helm-charts (helmfile/products/), then the
+# environment's own services and helmfiles.
 #
-# Use it from here, or copy this file unchanged into any other repo: the product helmfiles always
-# come from helm-charts. An environment names a product and a version, never a path.
+# Partner repos don't copy this file: they keep only their environment files and the small entry
+# helmfile in partner/ (it loads this file from helm-charts at the environment's helm-charts-ref).
+# It can also run on its own: DIGIT_ENV_FILE (+ DIGIT_SECRETS_FILE) = the environment files.
 #
-# Inputs (environment files, kept with the environment, e.g. in DIGIT-DevOps):
-#   DIGIT_ENV_FILE       plain YAML, see example-env.yaml
-#   DIGIT_SECRETS_FILE   optional, SOPS-encrypted (helm-secrets), same layout
-#
+# Environment values (see example-env.yaml and partner/README.md):
 #   helm-charts-ref: v3.1.0     # helm-charts tag or full commit SHA the product helmfiles come from;
 #                               # "local" = this checkout (only when this file is in helm-charts)
-#   global: {domain: ...}       # handed to every product
-#   products:
-#     backbone: {version: 3.0.0, values: {...}}
-#     core:     {version: 3.0.0, values: {...}}
-#     studio:   {version: 3.1.2, namespace: studio, enabled: true, values: {...}}
+#   global: {domain: ...}       # handed to every product, service and helmfile
+#   products:                   # DIGIT products from helm-charts
+#     backbone: {version: 3.1.0, values: {...}}
+#     core:     {version: 3.1.0, charts: {workflow: 3.1.7}, values: {...}}   # charts = version overrides
+#     studio:   {version: 3.0.0, namespace: studio, enabled: true, values: {...}}
+#   services:                   # the environment's own charts, no helmfile needed (services.yaml.gotmpl)
+#     repositories: [{name: acme, url: https://charts.acme.org}]
+#     releases:
+#       grievance: {chart: acme/grievance, version: 1.2.0, values: {...}}
+#       reports:   {chart: ./charts/reports, values: {...}}     # local chart in the partner repo
+#   helmfiles:                  # the environment's own helmfiles, paths in the partner repo
+#     - {path: helmfiles/payments.yaml.gotmpl, values: {...}}
+#   partnerDir: /abs/path       # set by the partner entry helmfile; base of the ./ paths above
 #
-# Order: backbone, core, then the other products by name (helmfile runs them one after another).
+# Order: backbone, core, the other products by name, services, then the helmfiles in list order
+# (helmfile runs them one after another).
 environments:
   default:
     values:
-      - {{ requiredEnv "DIGIT_ENV_FILE" }}
+{{- with env "DIGIT_ENV_FILE" }}
+      - {{ . }}
+{{- else }}
+      - {}
+{{- end }}
 {{- with env "DIGIT_SECRETS_FILE" }}
     secrets:
       - {{ . }}
@@ -30,17 +42,26 @@ environments:
 {{- $v := .Values }}
 {{- $ref := $v | get "helm-charts-ref" "" | toString }}
 {{- if not $ref }}{{ fail "helm-charts-ref is missing: a helm-charts tag or full commit SHA (or \"local\")" }}{{ end }}
+{{- /* a file of helm-charts (path from the repo root), at helm-charts-ref */}}
+{{- define "hc-path" }}{{ if eq .ref "local" }}{{ printf "../../%s" .path | quote }}{{ else }}{{ printf "git::%s@%s?ref=%s" .repo .path .ref | quote }}{{ end }}{{ end }}
+{{- $global := $v | get "global" dict }}
+{{- $partnerDir := $v | get "partnerDir" (env "DIGIT_PARTNER_DIR") | toString }}
 {{- $products := $v | get "products" dict }}
+{{- $services := $v | get "services" dict }}
+{{- $extra := $v | get "helmfiles" list }}
 {{- $rest := list }}
 {{- range $name := keys $products | sortAlpha }}
 {{- if not (has $name (list "backbone" "core")) }}{{ $rest = append $rest $name }}{{ end }}
 {{- end }}
-{{- /* namespaces of the products besides egov: backbone's cluster-configs prepares them */}}
+{{- /* namespaces besides egov (products and services): backbone's cluster-configs prepares them */}}
 {{- $namespaces := list }}
 {{- range $name, $p := $products }}
 {{- if and ($p | get "enabled" true) (hasKey $p "namespace") }}{{ $namespaces = append $namespaces $p.namespace }}{{ end }}
 {{- end }}
-{{- if $products }}
+{{- range $name, $r := $services | get "releases" dict }}
+{{- if and ($r | get "enabled" true) (hasKey $r "namespace") }}{{ $namespaces = append $namespaces $r.namespace }}{{ end }}
+{{- end }}
+{{- if or $products ($services | get "releases" dict) $extra }}
 helmfiles:
 {{- range $name := concat (list "backbone" "core") $rest }}
 {{- if hasKey $products $name }}
@@ -48,16 +69,38 @@ helmfiles:
 {{- if not (regexMatch "^[a-z][a-z0-9-]*$" $name) }}{{ fail (printf "products: bad product name %q" $name) }}{{ end }}
 {{- $ver := required (printf "products.%s.version is missing" $name) ($p | get "version" "") | toString }}
 {{- if not (regexMatch "^[0-9]+\\.[0-9]+\\.[0-9]+$" $ver) }}{{ fail (printf "products.%s.version %q is not x.y.z" $name $ver) }}{{ end }}
-{{- $dir := printf "helmfile/products/%s/v%s/helmfile.yaml.gotmpl" $name (index (splitList "." $ver) 0) }}
-{{- $product := dict "name" $name "version" $ver "enabled" ($p | get "enabled" true) }}
+{{- $charts := $p | get "charts" dict }}
+{{- range $c, $cv := $charts }}
+{{- if not (regexMatch "^[0-9]+\\.[0-9]+\\.[0-9]+([-+].+)?$" (toString $cv)) }}{{ fail (printf "products.%s.charts.%s: version %q is not x.y.z" $name $c (toString $cv)) }}{{ end }}
+{{- end }}
+{{- $product := dict "name" $name "version" $ver "enabled" ($p | get "enabled" true) "charts" $charts }}
 {{- with $p | get "namespace" "" }}{{ $_ := set $product "namespace" . }}{{ end }}
 {{- if eq $name "backbone" }}{{ $_ := set $product "namespaces" ($namespaces | uniq | sortAlpha) }}{{ end }}
-  - path: {{ if eq $ref "local" }}{{ printf "../../%s" $dir | quote }}{{ else }}{{ printf "git::%s@%s?ref=%s" $repo $dir $ref | quote }}{{ end }}
+  - path: {{ include "hc-path" (dict "repo" $repo "ref" $ref "path" (printf "helmfile/products/%s/v%s/helmfile.yaml.gotmpl" $name (index (splitList "." $ver) 0))) }}
     values:
       - product: {{ $product | toJson }}
-        global: {{ $v | get "global" dict | toJson }}
+        global: {{ $global | toJson }}
       - {{ $p | get "values" dict | toJson }}
 {{- end }}
+{{- end }}
+{{- if $services | get "releases" dict }}
+  - path: {{ include "hc-path" (dict "repo" $repo "ref" $ref "path" "helmfile/digit3-saas/services.yaml.gotmpl") }}
+    values:
+      - services: {{ $services | toJson }}
+        global: {{ $global | toJson }}
+        partnerDir: {{ $partnerDir | quote }}
+{{- end }}
+{{- range $i, $h := $extra }}
+{{- $path := required (printf "helmfiles[%d].path is missing" $i) ($h | get "path" "") | toString }}
+{{- if not (isAbs $path) }}
+{{- if not $partnerDir }}{{ fail (printf "helmfiles[%d] %q: a relative path needs partnerDir (run from the partner entry helmfile, or set DIGIT_PARTNER_DIR)" $i $path) }}{{ end }}
+{{- $path = clean (printf "%s/%s" $partnerDir $path) }}
+{{- end }}
+  - path: {{ $path | quote }}
+    values:
+      - global: {{ $global | toJson }}
+        partnerDir: {{ $partnerDir | quote }}
+      - {{ $h | get "values" dict | toJson }}
 {{- end }}
 {{- else }}
 releases: []

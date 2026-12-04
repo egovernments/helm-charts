@@ -20,6 +20,8 @@ products:
       pgadmin: {enabled: false}      # leave one chart of the release out
   core:
     version: 3.0.0
+    charts:                          # optional: chart versions over the release's (newer or older)
+      workflow: 3.1.5
     values:
       kong:
         replicaCount: 2
@@ -30,3 +32,17 @@ products:
   health:
     version: 3.0.0
     enabled: false                   # false = uninstall the product
+
+# The environment's own charts (helmfile/digit3-saas/services.yaml.gotmpl), after every product
+services:
+  repositories:
+    - {name: digit3-utilities, url: https://helm.digit.org/digit3/utilities}
+  releases:
+    inbox:
+      chart: digit3-utilities/inbox    # packaged: <repo>/<chart> + version; local: ./charts/<name>
+      version: 3.0.1
+      enabled: false
+      values: {}
+
+# The environment's own helmfiles (paths in the partner repo, base partnerDir)
+helmfiles: []

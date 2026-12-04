@@ -21,14 +21,18 @@ The master helmfile turns `studio: {version: 3.0.0}` into
 `git::https://github.com/egovernments/helm-charts.git@helmfile/products/studio/v3/helmfile.yaml.gotmpl?ref=<helm-charts-ref>`.
 The repo is fixed in the file, so product helmfiles can only come from helm-charts.
 
+Besides the products, an environment can override single chart versions
+(`products.<product>.charts`), and deploy its own charts (`services`, see
+[`services.yaml.gotmpl`](services.yaml.gotmpl)) and its own helmfiles (`helmfiles`).
+
 Full example: [`example-env.yaml`](example-env.yaml).
 
-## Where the master helmfile lives
+## Where it runs from
 
 | | |
 |---|---|
-| **Here** (helm-charts) | Run it from this folder. `helm-charts-ref: local` uses this checkout's product helmfiles (for testing a helm-charts PR). |
-| **Any other repo** (e.g. DIGIT-DevOps, next to the environment files) | Copy `helmfile.yaml.gotmpl` unchanged. Set `helm-charts-ref` to a tag or full commit SHA. |
+| **A partner repo** (only environment files + infra-as-code) | Copy [`partner/helmfile.yaml.gotmpl`](partner/helmfile.yaml.gotmpl), unchanged. It loads this master helmfile from helm-charts at the environment's `helm-charts-ref`. Layout, overrides, onboarding new services: [`partner/README.md`](partner/README.md). |
+| **Here** (helm-charts) | `DIGIT_ENV_FILE=... helmfile list`. `helm-charts-ref: local` uses this checkout's product helmfiles (testing a helm-charts PR). |
 
 Either way, upgrading a product is a one-line change of its `version` in the environment file.
 Upgrading the product helmfiles themselves (a new release added in helm-charts) also needs
@@ -47,12 +51,14 @@ helmfile apply
 Order: **backbone**, **core**, then the other products by name. Values per release:
 
 - `values` of the product (`products.<product>.values.<chart>`) are merged over the chart's defaults;
+- `charts` of the product (`products.<product>.charts.<chart>: <version>`) override the release's chart versions;
 - `global` goes to every product;
 - secrets: the same layout in the secrets file (`products.<product>.values.<chart>...`).
 
-## Vault (production setup)
+## Vault / OpenBao (production setup)
 
-The backbone product installs Vault but never initialises it or keeps its keys in the cluster.
+backbone 3.1.0+ installs OpenBao (namespace `openbao`, pod `openbao-0`, CLI `bao`, same API and
+steps; chart value `openbao.seal`) instead of Vault. The backbone product installs Vault but never initialises it or keeps its keys in the cluster.
 Once per environment:
 
 1. **Auto-unseal** with the cloud's KMS, in the environment file (chart README "Auto-unseal"):

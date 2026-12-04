@@ -20,12 +20,14 @@ helmfile/products/
 
 | Product | Charts (helm.digit.org) | Namespace |
 |---|---|---|
-| backbone | `digit3/cluster-configs` + `digit3/backbone` (cert-manager, ingress-nginx, redis, kafka-kraft, minio, vault, elasticsearch, kibana, pgadmin) | egov, backbone, vault |
+| backbone | `digit3/cluster-configs` + `digit3/backbone` (cert-manager, ingress-nginx, kafka-kraft, elasticsearch, kibana, pgadmin; valkey, seaweedfs, openbao from 3.1.0, redis, minio, vault before) | egov, backbone, openbao (vault before 3.1.0) |
 | core | `digit3/core` (Keycloak, Kong, DIGIT core services) | egov |
 | cms, studio, crest, health | `digit3/<product>` | egov, or `namespace` from the environment |
 | analytics | `digit3/analytics` (ClickHouse operator, ClickHouse, Superset) | analytics, clickhouse-operator |
 
 All products start at **3.0.0**, pinning chart versions published on helm.digit.org.
+backbone **3.1.0** is the Apache-2.0 backbone (valkey, seaweedfs, openbao instead of redis, minio,
+vault; cluster-configs 3.2) and core **3.1.0** the core charts that go with it.
 
 ## Versions kept
 
@@ -63,6 +65,7 @@ deploy any chart of their module; backbone and analytics only the charts their h
 | Key | Content |
 |---|---|
 | `product.version` | the release to deploy (`3.x.y`): the helmfile reads `releases/<version>.yaml` |
+| `product.charts` | `{<chart>: <version>}` from the environment: overrides (or adds) chart versions of the release |
 | `product.namespace` | where the product goes (optional; default per product, above) |
 | `product.enabled` | `false` = every release gets `installed: false` (uninstalled) |
 | `product.namespaces` | backbone only: the other products' namespaces. cluster-configs creates them with the `egov-config` ConfigMap and the `db` Secret |

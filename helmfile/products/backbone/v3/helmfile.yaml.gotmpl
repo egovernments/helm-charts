@@ -4,6 +4,7 @@
 #
 # .Values (from the master helmfile):
 #   product.version     the release to deploy, 3.x.y = releases/<version>.yaml (chart versions)
+#   product.charts     optional {<chart>: <version>}: overrides (or adds) chart versions of the release
 #   product.enabled     false = uninstall every release of the product
 #   product.namespaces  namespaces of the other products besides egov: cluster-configs creates
 #                       them and copies the egov-config ConfigMap and the db Secret into them
@@ -13,13 +14,16 @@
 {{- $p := $v.product }}
 {{- $ver := $p.version | toString }}
 {{- if not (regexMatch "^3\\.[0-9]+\\.[0-9]+$" $ver) }}{{ fail (printf "backbone v3: version %q is not 3.x.y" $ver) }}{{ end }}
-{{- $charts := (readFile (printf "releases/%s.yaml" $ver) | fromYaml).charts }}
+{{- /* chart versions: the release file, then the environment's per-chart overrides (product.charts) */}}
+{{- $charts := merge (deepCopy ($p | get "charts" dict)) ((readFile (printf "releases/%s.yaml" $ver) | fromYaml).charts) }}
 {{- $on := $p | get "enabled" true }}
 {{- /* ns, wave = Argo CD sync wave (helmfile orders by needs), common = DIGIT common-based chart
        (gets global + namespace). Argo CD starts a wave only when the previous one is healthy:
        - elasticsearch-data shares the masters' wave: masters turn Ready only once data nodes join.
        - a release with an Ingress is never before ingress-nginx (an Ingress stays Progressing
-         until it has an address): minio has the console Ingress. */}}
+         until it has an address): minio has the console Ingress, seaweedfs the optional S3 Ingress.
+       - Apache-2.0 backbone (release 3.1.0+): valkey replaces redis, seaweedfs replaces minio,
+         openbao replaces vault (same APIs; cluster-configs 3.2+ points the services at them). */}}
 {{- $known := dict
       "cluster-configs"      (dict "ns" "egov"     "wave" "0")
       "cert-manager"         (dict "ns" "backbone" "wave" "1" "needs" "egov/cluster-configs")
@@ -31,7 +35,10 @@
       "elasticsearch-data"   (dict "ns" "backbone" "wave" "1" "needs" "backbone/elasticsearch-master")
       "kibana"               (dict "ns" "backbone" "wave" "3" "needs" "backbone/elasticsearch-data" "common" true)
       "pgadmin"              (dict "ns" "backbone" "wave" "3" "needs" "egov/cluster-configs" "common" true)
-      "vault"                (dict "ns" "vault"    "wave" "1" "needs" "egov/cluster-configs") }}
+      "vault"                (dict "ns" "vault"    "wave" "1" "needs" "egov/cluster-configs")
+      "valkey"               (dict "ns" "backbone" "wave" "1" "needs" "egov/cluster-configs" "common" true)
+      "seaweedfs"            (dict "ns" "backbone" "wave" "2" "needs" "egov/cluster-configs")
+      "openbao"              (dict "ns" "openbao"  "wave" "1" "needs" "egov/cluster-configs") }}
 repositories:
   - name: digit3-backbone
     url: https://helm.digit.org/digit3/backbone
@@ -57,8 +64,8 @@ releases:
 {{- with $o | get "needs" "" }}{{ if hasKey $charts (base .) }}
     needs: [{{ . }}]
 {{- end }}{{ end }}
-{{- if eq $c "vault" }}
-    # A new Vault is not Ready until it is initialised once (README "Vault"); after that it
+{{- if has $c (list "vault" "openbao") }}
+    # A new Vault (or OpenBao) is not Ready until it is initialised once (README "Vault"); after that it
     # unseals itself (vault.server.seal, cloud KMS). Don't block the rest of backbone on it.
     wait: false
 {{- end }}

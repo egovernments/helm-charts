@@ -40,3 +40,11 @@ jobs:
       - name: Master helmfile (example environment)
         working-directory: helmfile/digit3-saas
         run: DIGIT_ENV_FILE=$PWD/example-env.yaml helmfile list
+
+      - name: Partner entry helmfile (example environment, this checkout)
+        run: |
+          d=$(mktemp -d)
+          cp helmfile/digit3-saas/partner/helmfile.yaml.gotmpl "$d/"
+          mkdir "$d/environments"
+          cp helmfile/digit3-saas/example-env.yaml "$d/environments/example.yaml"
+          cd "$d" && DIGIT_ENV=example DIGIT_HELM_CHARTS_DIR="$GITHUB_WORKSPACE" helmfile list
