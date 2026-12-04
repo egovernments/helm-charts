@@ -9,19 +9,51 @@ master helmfile (`../helmfile.yaml.gotmpl`), the product helmfiles and their rel
 
 ```
 <partner-repo>/
-  infra-as-code/                    Terraform for the environment's cluster, database, buckets
-  deploy-as-code/                   (any folder name)
-    helmfile.yaml.gotmpl            copy of ./helmfile.yaml.gotmpl, unchanged
-    .sops.yaml                      SOPS rule for the secrets files (cloud KMS key)
-    environments/
-      <env>.yaml                    what to deploy: products + versions, overrides, own services
-      <env>-secrets.yaml            passwords and keys, same layout, SOPS-encrypted
-    charts/<name>/                  optional: the partner's own local charts
-    helmfiles/<name>.yaml.gotmpl    optional: the partner's own helmfiles
+  helmfile.yaml.gotmpl            copy of ./helmfile.yaml.gotmpl, unchanged (or in a sub-folder, see below)
+  .sops.yaml                      SOPS rule for the secrets files (age, or a cloud KMS key)
+  environments/
+    <env>.yaml                    what to deploy: deployment: + global + service blocks
+    <env>-secrets.yaml            passwords and keys, same layout (SOPS-encrypted, or plain in a private repo)
+    <env>/                        optional: the same environment split into several files
+      10-backbone.yaml
+      20-core.yaml
+      90-secrets.yaml
+  charts/<name>/                  optional: the partner's own local charts
+  helmfiles/<name>.yaml.gotmpl    optional: the partner's own helmfiles
+  infra-as-code/                  optional: Terraform, not read by the deployment
 ```
 
 No DIGIT helmfile, chart or release list is copied: they come from helm-charts at the
 environment's `helm-charts-ref`.
+
+### Files of one environment
+
+`DIGIT_ENV=<env>` reads, **merged in this order (later wins)**:
+
+1. `environments/<env>.yaml` (optional when the folder exists);
+2. `environments/<env>/*.yaml` and `*.yml`, in name order (`10-...`, `20-...`): split one environment
+   by product, team or concern; a later file overrides an earlier one (e.g. `99-overrides.yaml`);
+3. the secrets, after all values: `environments/<env>-secrets.yaml` and every folder file whose name
+   contains `secrets`. Each is SOPS-decrypted if encrypted, read as plain values if not.
+
+Other files in the folder (`README.md`, ...) are ignored. Every file has the usual layout
+(`deployment:`, `global:`, service blocks); blocks merge across files, so a service's values may be
+spread over several files. YAML anchors (`&x` / `*x`) work only inside one file.
+**Keep `deployment.helm-charts-ref` in `environments/<env>.yaml`** (or, without that file, in a folder
+file): Argo CD's plugin reads it from the same files in the same order.
+
+### Several environments, several folders
+
+| Layout | How |
+|---|---|
+| several environments in one repo (`dev`, `qa`, `prod`) | one file (or folder) per environment; each cluster is bootstrapped with its own `DIGIT_ENV`, its Argo CD reads only that environment (a change to `dev` re-renders `prod` with no difference: nothing syncs). Each may follow its own branch (`deployment.argocd.revision`) |
+| several deployments in one repo (`partner-a/`, `partner-b/`) | each folder has its own `helmfile.yaml.gotmpl` + `environments/`; `deployment.argocd.path: partner-a` |
+| one environment split over files | `environments/<env>/` as above |
+
+Argo CD re-renders on every commit to the branch it follows and syncs only Applications whose output
+changed, whichever file the change is in. Moving an existing Argo CD environment to a folder-only layout
+(no `environments/<env>.yaml`): first move `helm-charts-ref` to a version with this support and let the
+`argo-cd` Application sync (it updates the plugin), then split.
 
 ## One deployment process, run by a person or by Argo CD
 
