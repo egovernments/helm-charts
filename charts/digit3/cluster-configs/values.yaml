@@ -52,11 +52,13 @@ cluster-configs:
         spring-jpa-show-sql: "false"
         server-tomcat-threads-max: "200"
         server-tomcat-max-connections: "8192"
-        # Observability (OpenTelemetry). Two endpoint forms the services expect:
-        #   otel-exporter-otlp-endpoint          -> OTEL_EXPORTER_OTLP_ENDPOINT (bare host:port)
+        # Observability (OpenTelemetry). Two endpoint forms the services expect, both full URLs:
+        #   otel-exporter-otlp-endpoint          -> OTEL_EXPORTER_OTLP_ENDPOINT (base URL, scheme required:
+        #                                           Spring Boot services such as mdms-v2 fail to start on a
+        #                                           bare host:port - "Invalid endpoint, must start with http://")
         #   otel-tracing-export-otlp-endpoint    -> MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT (full URL)
         otel-enabled: "false"
-        otel-exporter-otlp-endpoint: "open-telemetry-opentelemetry-collector.monitoring:4318"
+        otel-exporter-otlp-endpoint: "http://open-telemetry-opentelemetry-collector.monitoring:4318"
         otel-tracing-export-otlp-endpoint: "http://open-telemetry-opentelemetry-collector.monitoring:4318/v1/traces"
         # Valkey (backbone, BSD-3-Clause; replaces Redis, same RESP protocol), overridable per environment.
         # Key names stay redis-* so service charts need no change.
