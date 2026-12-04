@@ -8,8 +8,12 @@ container migrates the `public` schema with history table `stock_schema`.
 
 Promote Project and verify its facility links before promoting Stock.
 The first DEV rollout covers facility-based stock movements and reconciliation.
-Stock does not look up STAFF senders and receivers (`STOCK_STAFF_VALIDATION_ENABLED=false`),
+Stock does not look up STAFF senders and receivers (`staff-validation-enabled: "false"`),
 because DIGIT 3 has no user search API.
+
+The values `user-host`, `staff-validation-enabled` and the `search-*-url` paths set the
+literal environment variables. An environment file can override each of them in the
+`stock` block.
 
 ## Images
 

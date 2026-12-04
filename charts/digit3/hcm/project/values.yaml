@@ -26,8 +26,17 @@ initContainers:
       - name: FLYWAY_DEFAULT_SCHEMA
         value: public
 
+# DIGIT 2 user API host. DIGIT 3 has none, so the default points inside the pod and a call fails at once.
 # Supply a compatible user API before enabling workflows that look up a person.
-legacyUserHost: http://127.0.0.1:8080
+user-host: "http://127.0.0.1:8080"
+
+# Search paths, relative to the egov-service-host entries (which end in a slash).
+search-facility-url: "facility/v1/_search"
+search-product-variant-url: "product/variant/v1/_search"
+
+# Read MDMS HCM-ATTENDANCE.AttendanceSessions to check a project's numberOfSessions.
+# Project create fails while the tenant has no such records.
+attendance-feature-enabled: "true"
 
 healthChecks:
   enabled: true
@@ -51,7 +60,9 @@ resources: |
 
 env: |
   - name: EGOV_USER_HOST
-    value: {{ .Values.legacyUserHost | quote }}
+    value: {{ index .Values "user-host" | quote }}
+  - name: PROJECT_ATTENDANCE_FEATURE_ENABLED
+    value: {{ index .Values "attendance-feature-enabled" | quote }}
   - name: DIGIT_IDGEN_BASE_URL
     valueFrom:
       configMapKeyRef: { name: egov-service-host, key: idgen }
@@ -67,11 +78,10 @@ env: |
   - name: EGOV_PRODUCT_HOST
     valueFrom:
       configMapKeyRef: { name: egov-service-host, key: product }
-  # These paths are relative to the service-host entries, which end in a slash.
   - name: EGOV_SEARCH_FACILITY_URL
-    value: facility/v1/_search
+    value: {{ index .Values "search-facility-url" | quote }}
   - name: EGOV_SEARCH_PRODUCT_VARIANT_URL
-    value: product/variant/v1/_search
+    value: {{ index .Values "search-product-variant-url" | quote }}
   - name: SPRING_REDIS_HOST
     valueFrom:
       configMapKeyRef: { name: egov-config, key: redis-host }

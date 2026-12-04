@@ -9,6 +9,11 @@ container migrates the `public` schema with history table `project_schema`.
 The first DEV rollout covers project creation and facility and product links.
 Staff and beneficiary flows require the compatible identity and household endpoints.
 
+The values `user-host`, `attendance-feature-enabled` and the `search-*-url` paths set the
+literal environment variables. An environment file can override each of them in the
+`project` block. Set `attendance-feature-enabled: "false"` for a tenant that has no
+`HCM-ATTENDANCE.AttendanceSessions` MDMS data, because Project create fails without it.
+
 ## Images
 
 The chart `appVersion` (`master-b3e95cd`) is a legacy DIGIT 2 build from
