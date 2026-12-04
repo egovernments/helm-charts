@@ -1,5 +1,14 @@
 releases:
   - date: "2026-12-04"
+    ref: "PR-252"
+    title: "fix(openbao): bootstrap Job reaches the pod through the headless Service"
+    author: "SriPadma8997-egov"
+    release_type: "patch"
+    charts:
+      - name: "openbao"
+        from: "3.1.0"
+        to: "3.1.1"
+  - date: "2026-12-04"
     ref: "PR-250"
     title: "feat(openbao): bootstrap Job (init, unseal, transit, AppRole) and static-key seal"
     author: "SriPadma8997-egov"
