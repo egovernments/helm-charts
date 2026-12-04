@@ -18,6 +18,11 @@
 #   argocd.rootApp           root Application name (default digit)
 #   argocd.sops.awsRoleArn   AWS: IAM role (IRSA) with kms:Decrypt on the SOPS key
 #   argocd.sops.azureClientId  Azure: workload-identity client id with Key Vault decrypt
+#   argocd.sops.ageKeySecret   any cloud / SDC, no KMS: Secret (argocd namespace, key keys.txt) with the
+#                            age key that encrypts the secrets file. The bootstrap apply creates it from the
+#                            person's SOPS_AGE_KEY_FILE (presync hook: helmfile only, never Argo CD), and the
+#                            plugin sidecar decrypts with it. The key never goes into Git or a Helm release.
+#   (no sops at all)         a private repo may hold the secrets file unencrypted: nothing to set.
 #   argo-cd                  the argo-cd service block of the env file: any argo-cd chart values,
 #                            merged last (repo credentials in the secrets file, SSO, RBAC, ...)
 #   global.domain            Argo CD at https://<domain>/argocd
@@ -26,6 +31,7 @@
 {{- $a := $v.argocd }}
 {{- $domain := $v | get "global.domain" "" }}
 {{- $sops := $a | get "sops" dict }}
+{{- $age := $sops | get "ageKeySecret" "" }}
 repositories:
   - name: digit3-backbone
     url: https://helm.digit.org/digit3/backbone
@@ -36,6 +42,27 @@ releases:
     chart: digit3-backbone/argo-cd
     version: {{ $v | get "argo-cd.chart-version" ($a | get "version" "3.0.0") | toString | quote }}
     labels: {product: argocd, wave: "-1"}
+{{- with $age }}
+    # age key -> Secret argocd/{{ . }}, from the bootstrapping person's SOPS_AGE_KEY_FILE. A helmfile hook:
+    # runs on helmfile apply/sync only (Argo CD renders with helmfile template, which runs no hooks).
+    hooks:
+      - events: ["presync"]
+        showlogs: true
+        command: sh
+        args:
+          - -c
+          - |
+            set -e
+            if [ -z "${SOPS_AGE_KEY_FILE:-}" ]; then
+              kubectl -n argocd get secret {{ . }} >/dev/null 2>&1 && exit 0
+              echo "deployment.argocd.sops.ageKeySecret: export SOPS_AGE_KEY_FILE (the age key of the secrets file)" >&2
+              exit 1
+            fi
+            kubectl create namespace argocd --dry-run=client -o yaml | kubectl apply -f - >/dev/null
+            kubectl -n argocd create secret generic {{ . }} --from-file=keys.txt="$SOPS_AGE_KEY_FILE" \
+              --dry-run=client -o yaml | kubectl apply -f - >/dev/null
+            echo "age key stored in Secret argocd/{{ . }}"
+{{- end }}
     values:
       - configs:
           params:
@@ -123,6 +150,11 @@ releases:
             - name: digit-saas-helmfile-plugin
               configMap:
                 name: argocd-cmp-cm
+{{- with $age }}
+            - name: sops-age
+              secret:
+                secretName: {{ . }}
+{{- end }}
           extraContainers:
             # The same tools a person deploys with: helmfile 1.x, helm, helm-diff, helm-secrets, sops
             - name: digit-saas-helmfile
@@ -140,6 +172,10 @@ releases:
                 - name: AZURE_CLIENT_ID
                   value: {{ . | quote }}
 {{- end }}
+{{- if $age }}
+                - name: SOPS_AGE_KEY_FILE
+                  value: /home/argocd/sops-age/keys.txt
+{{- end }}
               resources:
                 requests: {cpu: 200m, memory: 512Mi}
                 limits: {memory: 2Gi}
@@ -148,6 +184,9 @@ releases:
                 - {name: plugins, mountPath: /home/argocd/cmp-server/plugins}
                 - {name: digit-saas-helmfile-plugin, mountPath: /home/argocd/cmp-server/config/plugin.yaml, subPath: digit-saas-helmfile.yaml}
                 - {name: cmp-tmp, mountPath: /tmp}
+{{- if $age }}
+                - {name: sops-age, mountPath: /home/argocd/sops-age, readOnly: true}
+{{- end }}
       # the argo-cd block of the environment (and secrets) file: overrides anything above
       - {{ omit ($v | get "argo-cd" dict) "enabled" "chart-version" | toJson }}
 

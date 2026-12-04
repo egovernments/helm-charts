@@ -81,9 +81,10 @@ deployment:
     repoURL: https://github.com/<partner>/<repo>.git    # this repo
     revision: main                                     # branch or tag Argo CD follows
     path: deploy-as-code                               # folder of helmfile.yaml.gotmpl
-    sops:
-      awsRoleArn: arn:aws:iam::<account>:role/<role>   # AWS: IRSA role, kms:Decrypt on the SOPS key
-      # azureClientId: <client id>                     # Azure: workload identity, Key Vault decrypt
+    sops:                                            # how the plugin decrypts the secrets file (table below)
+      ageKeySecret: sops-age                         # age key, any cloud / SDC
+      # awsRoleArn: arn:aws:iam::<account>:role/<role>   # AWS KMS: IRSA role with kms:Decrypt
+      # azureClientId: <client id>                     # Azure Key Vault: workload identity
 argo-cd: {}                                            # argo-cd chart values (SSO, RBAC, ...), a
                                                        # service block like any other
 ```
@@ -98,13 +99,28 @@ From then on nobody runs helmfile against the cluster: every change (a service b
 an override, an own chart or helmfile, `helm-charts-ref`) is a commit, and Argo CD applies it. A
 release removed from the environment (or `enabled: false`) loses its Application and is pruned.
 
-Private partner repo: add its credentials in the **secrets file**:
+#### How Argo CD reads the secrets file
+
+Argo CD renders from Git, so the secrets file in the repo must be readable by its plugin sidecar:
+
+| Repo | Secrets file | `deployment.argocd.sops` | One-time setup |
+|---|---|---|---|
+| any (public too) | SOPS + **age** (any cloud, SDC, no KMS) | `ageKeySecret: sops-age` | none extra: run the bootstrap with `SOPS_AGE_KEY_FILE` exported; it stores the key in Secret `argocd/sops-age` (never in Git or a Helm release) |
+| any | SOPS + AWS KMS | `awsRoleArn: <IRSA role>` | KMS key + IAM role for `argocd/argocd-repo-server` with `kms:Decrypt` |
+| any | SOPS + Azure Key Vault | `azureClientId: <client id>` | workload identity with Key Vault decrypt |
+| **private only** | **plain** (not encrypted) | nothing | none. Only for a private repo: everyone with read access sees every password |
+
+age: `age-keygen -o key.txt`, put its public key in `.sops.yaml` (`age: age1...`),
+`sops -e -i environments/<env>-secrets.yaml`, keep `key.txt` in the password manager, and bootstrap with
+`SOPS_AGE_KEY_FILE=key.txt DIGIT_ENV=<env> helmfile -l product=argocd apply`.
+
+Private partner repo: add its credentials in the **secrets file** (an `argo-cd` block, like any service):
 
 ```yaml
 argo-cd:
   configs:
     repositories:
-      partner: {url: https://github.com/<partner>/<repo>.git, username: x, password: <token>}
+      partner: {url: "https://github.com/<partner>/<repo>.git", username: x, password: "<token>"}
 ```
 
 ## The environment file
@@ -169,7 +185,8 @@ order. With Argo CD: the release label `wave` (argocd -1, backbone 0-3, core 4-6
 | the deployment logic | `deployment.helm-charts-ref` | |
 
 A swapped chart gets what the original got: `global` + `namespace` (DIGIT common-based charts)
-plus its block.
+plus its block. **Adjust the block when you swap a chart**: its values (image tag, env, ...) were
+written for the original chart and now go to yours, e.g. an `image.tag` meant for the DIGIT image.
 
 ### Onboard a new service
 
