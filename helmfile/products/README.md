@@ -6,7 +6,7 @@ at a version, and gives its own values.
 
 ```
 helmfile/products/
-  <product>/                     backbone, core, cms, studio, crest, health, analytics
+  <product>/                     backbone, core, cms, studio, crest, health, analytics, lpms
     v3/
       helmfile.yaml.gotmpl       how the product is deployed in major 3 (releases, order, namespaces)
       releases/
@@ -24,6 +24,7 @@ helmfile/products/
 | core | `digit3/core` (Keycloak, Kong, DIGIT core services) | egov |
 | cms, studio, crest, health | `digit3/<product>` | egov, or `namespace` from the environment |
 | analytics | `digit3/analytics` (ClickHouse operator, ClickHouse, Superset) | analytics, clickhouse-operator |
+| lpms | `digit3/lpms` (walt, metabase, schema-registry, calculator, ui-access-control, pdf-v3, vc, license-certificate, license UIs, telemetry-dashboard) | lpms |
 
 All products start at **3.0.0**, pinning chart versions published on helm.digit.org.
 backbone **3.1.0** is the Apache-2.0 backbone (valkey, seaweedfs, openbao instead of redis, minio,
