@@ -41,7 +41,10 @@ releases:
     namespace: argocd
     chart: digit3-backbone/argo-cd
     version: {{ $v | get "argo-cd.chart-version" ($a | get "version" "3.0.0") | toString | quote }}
-    labels: {product: argocd, wave: "-1"}
+    # Last Argo CD sync wave: Argo CD already runs (the bootstrap apply installed it), and its own
+    # Ingress only turns Healthy once ingress-nginx (backbone) gives it an address. As the first wave
+    # the root app waited on it forever and never started backbone.
+    labels: {product: argocd, wave: "100"}
 {{- with $age }}
     # age key -> Secret argocd/{{ . }}, from the bootstrapping person's SOPS_AGE_KEY_FILE. A helmfile hook:
     # runs on helmfile apply/sync only (Argo CD renders with helmfile template, which runs no hooks).
