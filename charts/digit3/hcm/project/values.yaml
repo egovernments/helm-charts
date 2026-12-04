@@ -1,0 +1,90 @@
+labels:
+  app: project
+  group: hcm
+
+ingress:
+  enabled: true
+  gateway: true
+  context: project
+
+image:
+  repository: project
+replicas: 1
+appType: java
+
+initContainers:
+  dbMigration:
+    enabled: true
+    schemaTable: project_schema
+    image:
+      repository: project-db
+    extraEnv: |
+      - name: SCHEMA_NAME
+        value: public
+      - name: FLYWAY_SCHEMAS
+        value: public
+      - name: FLYWAY_DEFAULT_SCHEMA
+        value: public
+
+# DIGIT 2 user API host. DIGIT 3 has none, so the default points inside the pod and a call fails at once.
+# Supply a compatible user API before enabling workflows that look up a person.
+user-host: "http://127.0.0.1:8080"
+
+# Search paths, relative to the egov-service-host entries (which end in a slash).
+search-facility-url: "facility/v1/_search"
+search-product-variant-url: "product/variant/v1/_search"
+
+# Read MDMS HCM-ATTENDANCE.AttendanceSessions to check a project's numberOfSessions.
+# Project create fails while the tenant has no such records.
+attendance-feature-enabled: "true"
+
+healthChecks:
+  enabled: true
+  readinessProbe: |
+    tcpSocket:
+      port: http
+    periodSeconds: 5
+  livenessProbe: |
+    tcpSocket:
+      port: http
+    initialDelaySeconds: 30
+    periodSeconds: 30
+
+resources: |
+  requests:
+    cpu: 100m
+    memory: 512Mi
+  limits:
+    cpu: 500m
+    memory: 1Gi
+
+env: |
+  - name: EGOV_USER_HOST
+    value: {{ index .Values "user-host" | quote }}
+  - name: PROJECT_ATTENDANCE_FEATURE_ENABLED
+    value: {{ index .Values "attendance-feature-enabled" | quote }}
+  - name: DIGIT_IDGEN_BASE_URL
+    valueFrom:
+      configMapKeyRef: { name: egov-service-host, key: idgen }
+  - name: DIGIT_SERVICES_BOUNDARY_BASE_URL
+    valueFrom:
+      configMapKeyRef: { name: egov-service-host, key: boundary }
+  - name: DIGIT_SERVICES_MDMS_BASE_URL
+    valueFrom:
+      configMapKeyRef: { name: egov-service-host, key: mdms-v2 }
+  - name: EGOV_FACILITY_HOST
+    valueFrom:
+      configMapKeyRef: { name: egov-service-host, key: facility }
+  - name: EGOV_PRODUCT_HOST
+    valueFrom:
+      configMapKeyRef: { name: egov-service-host, key: product }
+  - name: EGOV_SEARCH_FACILITY_URL
+    value: {{ index .Values "search-facility-url" | quote }}
+  - name: EGOV_SEARCH_PRODUCT_VARIANT_URL
+    value: {{ index .Values "search-product-variant-url" | quote }}
+  - name: SPRING_REDIS_HOST
+    valueFrom:
+      configMapKeyRef: { name: egov-config, key: redis-host }
+  - name: SPRING_REDIS_PORT
+    valueFrom:
+      configMapKeyRef: { name: egov-config, key: redis-port }
