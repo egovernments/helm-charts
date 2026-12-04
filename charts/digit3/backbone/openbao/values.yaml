@@ -78,15 +78,54 @@ ui: true
 #         key_ring   = "<key ring>"
 #         crypto_key = "<key>"
 #       }
-#   Any cloud / on-prem: seal "transit" (another OpenBao), or Shamir + manual unseal.
+#   Any cloud / on-prem: seal "transit" (another OpenBao), staticSeal below (no KMS: SDC / on-prem),
+#   or Shamir (unseal keys).
 seal: ""
+
+# Static-key seal (OpenBao "static" seal): the server unseals itself on every start with a 32-byte key
+# from a Secret - auto-unseal with no cloud KMS, e.g. a State Data Centre (SDC) or any on-prem cluster.
+# The key lives next to the data, so protect the Secret (and its source, the SOPS secrets file) like
+# the data itself. Create the Secret with exactly 32 characters, e.g. `openssl rand -hex 16`
+# (cluster-configs: secrets.openbao-static-key.key in the openbao namespace). Used when `seal` is empty.
+staticSeal:
+  secretName: ""            # e.g. openbao-static-key
+  secretKey: key
+  keyId: "1"                # change together with the key when rotating (OpenBao keeps the old one as previous_key)
+
+# Bootstrap Job: makes OpenBao ready for the DIGIT services with no manual step, for every seal type
+# (cloud KMS, transit, static, Shamir). Runs after every install/upgrade (Helm post-install/upgrade hook
+# and Argo CD Sync hook, so helmfile and Argo CD behave the same) and is idempotent:
+#   1. waits for the API; initialises OpenBao once (Shamir: 1 unseal key; KMS/transit/static: 1 recovery
+#      key) and stores the init output - root-token + unseal-key or recovery-key - in Secret `initSecret`.
+#      Copy them to the operators' password manager. The Secret may then be deleted: the Job just skips
+#      step 3 from then on (re-create it with root-token to let the Job manage transit/AppRole again).
+#   2. Shamir only: unseals now; the server unseals itself on restart from `initSecret` (autoUnseal).
+#   3. transit engine, policy, AppRole role, with the role-id/secret-id of Secret `approleSecret` in this
+#      namespace (the same vault-approle Secret the DIGIT services read; cluster-configs creates it from
+#      the secrets file), so the services can log in as soon as it finishes.
+# Only talks to the OpenBao and Kubernetes APIs: the same on AWS, Azure, GCP and on-prem.
+bootstrap:
+  enabled: false
+  initSecret: openbao-init
+  approleSecret: vault-approle
+  policy: digit-transit
+  role: digit-services
+  tokenTtl: 720h
+  tokenMaxTtl: 2160h
+  # Stores the init output as a Secret (the OpenBao image has no kubectl). Apache-2.0, registry.k8s.io.
+  kubectlImage: registry.k8s.io/kubectl:v1.35.0
+  activeDeadlineSeconds: 900
+  resources:
+    requests: {cpu: 10m, memory: 32Mi}
+    limits: {memory: 128Mi}
 
 # More server configuration (HCL), added to the config as-is (telemetry, log level, ...).
 extraConfig: ""
 
 # Shamir seal only, for dev/test installs: a Secret holding one unseal key (key `unseal-key`).
 # When set, a postStart hook unseals the server on every start. Do not use in production:
-# the key that decrypts the barrier then lives next to the data. Prefer `seal`.
+# the key that decrypts the barrier then lives next to the data. Prefer `seal` or `staticSeal`.
+# With bootstrap.enabled and a Shamir seal it defaults to bootstrap.initSecret.
 autoUnseal:
   secretName: ""            # e.g. openbao-unseal (the one-click bootstrap script writes it)
   secretKey: unseal-key

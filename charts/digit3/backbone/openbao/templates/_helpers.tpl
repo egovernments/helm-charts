@@ -28,3 +28,18 @@ release: {{ .Release.Name }}
 {{- define "openbao.selectorLabels" -}}
 app: {{ include "openbao.fullname" . }}
 {{- end -}}
+
+{{/* "true" when the server uses the Shamir seal (no `seal` stanza, no static key). */}}
+{{- define "openbao.shamir" -}}
+{{- if and (not .Values.seal) (not .Values.staticSeal.secretName) }}true{{ end -}}
+{{- end -}}
+
+{{/* Secret the postStart hook unseals from (Shamir): autoUnseal.secretName, else the bootstrap
+     Job's init Secret. Empty = no automatic unseal. */}}
+{{- define "openbao.unsealSecret" -}}
+{{- if .Values.autoUnseal.secretName -}}
+{{- .Values.autoUnseal.secretName -}}
+{{- else if and .Values.bootstrap.enabled (eq (include "openbao.shamir" .) "true") -}}
+{{- .Values.bootstrap.initSecret -}}
+{{- end -}}
+{{- end -}}

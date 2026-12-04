@@ -40,6 +40,7 @@ spec:
       affinity:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      {{- $unseal := include "openbao.unsealSecret" . }}
       containers:
         - name: openbao
           image: {{ include "openbao.image" . | quote }}
@@ -58,7 +59,7 @@ spec:
           ports:
             - { containerPort: 8200, name: http }
             - { containerPort: 8201, name: cluster }
-          {{- if .Values.autoUnseal.secretName }}
+          {{- if $unseal }}
           # Shamir seal: unseal with the mounted key whenever the server starts sealed
           # (`bao status` exits 2 when sealed). Never fails the container.
           lifecycle:
@@ -97,8 +98,11 @@ spec:
           volumeMounts:
             - { name: config, mountPath: /openbao/config }
             - { name: data, mountPath: /openbao/data }
-            {{- if .Values.autoUnseal.secretName }}
+            {{- if $unseal }}
             - { name: unseal, mountPath: /openbao/unseal, readOnly: true }
+            {{- end }}
+            {{- if and (not .Values.seal) .Values.staticSeal.secretName }}
+            - { name: static-key, mountPath: /openbao/static, readOnly: true }
             {{- end }}
             {{- with .Values.extraVolumeMounts }}
             {{- toYaml . | nindent 12 }}
@@ -107,11 +111,16 @@ spec:
         - name: config
           configMap:
             name: {{ include "openbao.fullname" . }}-config
-        {{- if .Values.autoUnseal.secretName }}
+        {{- if $unseal }}
         - name: unseal
           secret:
-            secretName: {{ .Values.autoUnseal.secretName }}
+            secretName: {{ $unseal }}
             optional: true
+        {{- end }}
+        {{- if and (not .Values.seal) .Values.staticSeal.secretName }}
+        - name: static-key
+          secret:
+            secretName: {{ .Values.staticSeal.secretName }}
         {{- end }}
         {{- with .Values.extraVolumes }}
         {{- toYaml . | nindent 8 }}
