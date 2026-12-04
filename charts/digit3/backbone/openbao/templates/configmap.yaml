@@ -26,6 +26,14 @@ data:
     {{- with .Values.seal }}
 
     {{- . | nindent 4 }}
+    {{- else }}
+    {{- if .Values.staticSeal.secretName }}
+
+    seal "static" {
+      current_key_id = {{ .Values.staticSeal.keyId | toString | quote }}
+      current_key    = "file:///openbao/static/{{ .Values.staticSeal.secretKey }}"
+    }
+    {{- end }}
     {{- end }}
     {{- with .Values.extraConfig }}
 

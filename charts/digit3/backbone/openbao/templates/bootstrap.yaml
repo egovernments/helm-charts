@@ -1,0 +1,247 @@
+{{- if .Values.bootstrap.enabled }}
+{{- $ns := include "openbao.namespace" . -}}
+{{- $name := include "openbao.fullname" . -}}
+{{- $b := .Values.bootstrap -}}
+{{- $shamir := eq (include "openbao.shamir" .) "true" -}}
+{{- $addr := printf "http://%s.%s.svc.cluster.local:8200" $name $ns -}}
+# Bootstrap Job (values.yaml "bootstrap"): init once -> store keys -> unseal (Shamir) -> transit + AppRole.
+# RBAC first (Argo CD wave -1); the Job is a Helm post-install/upgrade hook and an Argo CD Sync hook.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ $name }}-bootstrap
+  namespace: {{ $ns }}
+  labels:
+    {{- include "openbao.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ $name }}-bootstrap
+  namespace: {{ $ns }}
+  labels:
+    {{- include "openbao.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+rules:
+  # create cannot be limited by name; read/update only the bootstrap's own objects
+  - apiGroups: [""]
+    resources: [secrets, configmaps]
+    verbs: [create]
+  - apiGroups: [""]
+    resources: [secrets]
+    resourceNames: [{{ $b.initSecret | quote }}]
+    verbs: [get, patch, update]
+  - apiGroups: [""]
+    resources: [configmaps]
+    resourceNames: ["{{ $name }}-bootstrap"]
+    verbs: [get, patch, update]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ $name }}-bootstrap
+  namespace: {{ $ns }}
+  labels:
+    {{- include "openbao.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ $name }}-bootstrap
+subjects:
+  - kind: ServiceAccount
+    name: {{ $name }}-bootstrap
+    namespace: {{ $ns }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ $name }}-bootstrap
+  namespace: {{ $ns }}
+  labels:
+    {{- include "openbao.labels" . | nindent 4 }}
+  annotations:
+    # Helm: after the server objects exist (the server only turns Ready once this Job has run, so it
+    # must not wait for readiness first); helm waits for the Job before the release counts as done.
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation
+    # Argo CD: Sync hook in the server's wave, so it runs while Argo CD waits for the server's health.
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 20
+  activeDeadlineSeconds: {{ $b.activeDeadlineSeconds }}
+  template:
+    metadata:
+      labels:
+        app: {{ $name }}-bootstrap
+    spec:
+      serviceAccountName: {{ $name }}-bootstrap
+      # OnFailure keeps the pod (and the init output in /work) when a step is retried
+      restartPolicy: OnFailure
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      initContainers:
+        # 1. wait for the API; initialise once. The init output goes to /work (memory) and, as a
+        #    Secret manifest, to /work/manifests for the next step.
+        - name: init
+          image: {{ include "openbao.image" . | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - { name: BAO_ADDR, value: {{ $addr | quote }} }
+          command: [/bin/sh, -c]
+          args:
+            - |
+              set -u
+              log() { echo "[openbao-bootstrap] $*"; }
+              mkdir -p /work/manifests || exit 1
+              cat > /work/manifests/00-status.yaml <<EOF || exit 1
+              apiVersion: v1
+              kind: ConfigMap
+              metadata:
+                name: {{ $name }}-bootstrap
+                namespace: {{ $ns }}
+              data:
+                seal: {{ ternary "shamir" "auto" $shamir }}
+              EOF
+              i=0
+              while :; do
+                st=$(bao status -format=json 2>/dev/null); rc=$?
+                if [ -n "$st" ] && { [ "$rc" = 0 ] || [ "$rc" = 2 ]; }; then break; fi
+                i=$((i + 1)); [ "$i" -gt 200 ] && { log "OpenBao API not reachable at $BAO_ADDR"; exit 1; }
+                sleep 3
+              done
+              if printf '%s' "$st" | grep -q '"initialized": *true'; then
+                log "already initialised"; exit 0
+              fi
+              {{- if $shamir }}
+              log "initialising (Shamir, 1 unseal key)"
+              out=$(bao operator init -key-shares=1 -key-threshold=1 -format=json) || exit 1
+              field=unseal_keys_b64; keyname=unseal-key
+              {{- else }}
+              log "initialising (auto-unseal, 1 recovery key)"
+              out=$(bao operator init -recovery-shares=1 -recovery-threshold=1 -format=json) || exit 1
+              field=recovery_keys_b64; keyname=recovery-key
+              {{- end }}
+              # first string inside the "<field>": [ ... ] array; nothing if it is null, empty or missing
+              key=$(printf '%s\n' "$out" | awk -v f="\"$field\"" '
+                index($0, f) { if ($0 !~ /\[/ || $0 ~ /\[ *\]/) exit; inarr = 1; next }
+                inarr { if ($0 ~ /\]/) exit; gsub(/[ ",]/, ""); if ($0 != "") { print; exit } }')
+              root=$(printf '%s\n' "$out" | sed -n 's/.*"root_token": *"\([^"]*\)".*/\1/p')
+              unset out
+              if [ -z "$key" ] || [ -z "$root" ]; then log "could not read the init output"; exit 1; fi
+              # The keys exist only here until stored: any failed write fails the step (retried in this pod)
+              printf '%s' "$root" > /work/root-token || exit 1
+              printf '%s' "$key" > "/work/$keyname" || exit 1
+              cat > /work/manifests/10-init.yaml <<EOF || exit 1
+              apiVersion: v1
+              kind: Secret
+              metadata:
+                name: {{ $b.initSecret }}
+                namespace: {{ $ns }}
+                annotations:
+                  digit.org/note: "OpenBao init output. Copy to the operators' password manager; may then be deleted."
+              type: Opaque
+              stringData:
+                root-token: "$root"
+                $keyname: "$key"
+              EOF
+              log "initialised; storing the init output in Secret {{ $ns }}/{{ $b.initSecret }}"
+          volumeMounts:
+            - { name: work, mountPath: /work }
+        # 2. store it (kubectl: the OpenBao image has none)
+        - name: store
+          image: {{ $b.kubectlImage | quote }}
+          args: [apply, -f, /work/manifests]
+          volumeMounts:
+            - { name: work, mountPath: /work }
+      containers:
+        # 3. unseal (Shamir), then transit + policy + AppRole with the services' credentials
+        - name: setup
+          image: {{ include "openbao.image" . | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - { name: BAO_ADDR, value: {{ $addr | quote }} }
+            - name: ROLE_ID
+              valueFrom: {secretKeyRef: {name: {{ $b.approleSecret | quote }}, key: role-id, optional: true}}
+            - name: SECRET_ID
+              valueFrom: {secretKeyRef: {name: {{ $b.approleSecret | quote }}, key: secret-id, optional: true}}
+          command: [/bin/sh, -c]
+          args:
+            - |
+              set -u
+              log() { echo "[openbao-bootstrap] $*"; }
+              # init output: this run's (/work) or an earlier run's (Secret, mounted)
+              rd() { if [ -s "/work/$1" ]; then cat "/work/$1"; elif [ -s "/init/$1" ]; then cat "/init/$1"; fi; }
+              {{- if $shamir }}
+              bao status >/dev/null 2>&1
+              if [ "$?" = 2 ]; then
+                key=$(rd unseal-key)
+                if [ -n "$key" ]; then log "unsealing"; bao operator unseal "$key" >/dev/null || exit 1
+                else log "sealed and no unseal key (Secret {{ $b.initSecret }}): unseal by hand"; exit 1; fi
+              fi
+              {{- end }}
+              i=0
+              until bao status >/dev/null 2>&1; do
+                i=$((i + 1)); [ "$i" -gt 100 ] && { log "OpenBao stays sealed (check the seal: KMS identity / static key)"; exit 1; }
+                sleep 3
+              done
+              token=$(rd root-token)
+              if [ -z "$token" ]; then
+                log "no root token (Secret {{ $ns }}/{{ $b.initSecret }} missing or without root-token): transit/AppRole setup skipped"
+                exit 0
+              fi
+              export BAO_TOKEN="$token"
+              bao secrets list -format=json | grep -q '"transit/"' || bao secrets enable transit >/dev/null || exit 1
+              bao auth list -format=json | grep -q '"approle/"' || bao auth enable approle >/dev/null || exit 1
+              bao auth tune -max-lease-ttl={{ $b.tokenMaxTtl }} approle/ >/dev/null || exit 1
+              bao policy write {{ $b.policy }} - >/dev/null <<'EOF' || exit 1
+              path "transit/encrypt/*"     { capabilities = ["create", "update"] }
+              path "transit/decrypt/*"     { capabilities = ["update"] }
+              path "transit/sign/*"        { capabilities = ["create", "update"] }
+              path "transit/verify/*"      { capabilities = ["create", "update"] }
+              path "transit/keys/*"        { capabilities = ["create", "read", "update", "list", "delete"] }
+              path "auth/token/renew-self" { capabilities = ["update"] }
+              EOF
+              if [ -n "${ROLE_ID:-}" ] && [ -n "${SECRET_ID:-}" ]; then
+                bao write auth/approle/role/{{ $b.role }} token_policies={{ $b.policy }} \
+                  token_ttl={{ $b.tokenTtl }} token_max_ttl={{ $b.tokenMaxTtl }} role_id="$ROLE_ID" >/dev/null || exit 1
+                if env -u BAO_TOKEN bao write -field=token auth/approle/login role_id="$ROLE_ID" secret_id="$SECRET_ID" >/dev/null 2>&1; then
+                  log "AppRole {{ $b.role }}: credentials of Secret {{ $b.approleSecret }} log in"
+                else
+                  bao write auth/approle/role/{{ $b.role }}/custom-secret-id secret_id="$SECRET_ID" >/dev/null || exit 1
+                  log "AppRole {{ $b.role }}: secret-id of Secret {{ $b.approleSecret }} registered"
+                fi
+              else
+                bao write auth/approle/role/{{ $b.role }} token_policies={{ $b.policy }} \
+                  token_ttl={{ $b.tokenTtl }} token_max_ttl={{ $b.tokenMaxTtl }} >/dev/null || exit 1
+                log "no role-id/secret-id in Secret {{ $ns }}/{{ $b.approleSecret }}: the services cannot log in until it exists (re-run on the next sync)"
+              fi
+              log "ready"
+          resources:
+            {{- toYaml $b.resources | nindent 12 }}
+          volumeMounts:
+            - { name: work, mountPath: /work }
+            - { name: init, mountPath: /init, readOnly: true }
+      volumes:
+        - name: work
+          emptyDir: {medium: Memory, sizeLimit: 1Mi}
+        - name: init
+          secret:
+            secretName: {{ $b.initSecret }}
+            optional: true
+{{- end }}

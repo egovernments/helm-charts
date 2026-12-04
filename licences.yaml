@@ -287,7 +287,7 @@ third_party:
     licence_ref: v2.7.2
     licence_url: https://github.com/openbao/openbao/blob/v2.7.2/LICENSE
     licence_sha256: d6b1a865f1c8c697d343bd4e0ce61025f91898486a1f00d727f32e8644af77d3
-    note: 'Category B (MPL-2.0): run unmodified as a separate service. The text scan may also find ''Affero'': MPL-2.0 names the AGPL among its Secondary Licenses; OpenBao is not AGPL.'
+    note: 'Category B (MPL-2.0): run unmodified as a separate service. The text scan may also find ''Affero'': MPL-2.0 names the AGPL among its Secondary Licenses; OpenBao is not AGPL. The optional bootstrap Job also runs registry.k8s.io/kubectl (Kubernetes, Apache-2.0, Category A) to store the init Secret.'
   digit3/backbone/pgadmin:
     component: pgAdmin 4 (re-tagged egovio/pgadmin)
     package: extra
