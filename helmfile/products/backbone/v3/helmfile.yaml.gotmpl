@@ -1,0 +1,117 @@
+# Product "backbone", major 3: cluster-configs (helm.digit.org/digit3/cluster-configs) and the
+# backbone services (helm.digit.org/digit3/backbone). Always the first product.
+# Deployed by a master helmfile (helmfile/digit3-saas), never edited per environment.
+#
+# .Values (from the master helmfile):
+#   product.version     the release to deploy, 3.x.y = releases/<version>.yaml (chart versions)
+#   product.charts     optional {<chart>: <version>}: overrides (or adds) chart versions of the release
+#   product.sources    optional {<chart>: <chart ref>}: another chart for that release (repo/chart,
+#                      oci://..., or an absolute local path; its repo is in product.repositories)
+#   product.enabled     false = uninstall every release of the product
+#   product.namespaces  namespaces of the other products besides egov: cluster-configs creates
+#                       them and copies the egov-config ConfigMap and the db Secret into them
+#   global              environment-wide values (domain, ...)
+#   <chart>             values for that chart; <chart>.enabled: false leaves it out
+{{- $v := .Values }}
+{{- $p := $v.product }}
+{{- $ver := $p.version | toString }}
+{{- if not (regexMatch "^3\\.[0-9]+\\.[0-9]+$" $ver) }}{{ fail (printf "backbone v3: version %q is not 3.x.y" $ver) }}{{ end }}
+{{- /* chart versions: the release file, then the environment's per-chart overrides (product.charts) */}}
+{{- $charts := merge (deepCopy ($p | get "charts" dict)) ((readFile (printf "releases/%s.yaml" $ver) | fromYaml).charts) }}
+{{- $on := $p | get "enabled" true }}
+{{- /* ns, wave = Argo CD sync wave (helmfile orders by needs), common = DIGIT common-based chart
+       (gets global + namespace). Argo CD starts a wave only when the previous one is healthy:
+       - elasticsearch-data shares the masters' wave: masters turn Ready only once data nodes join.
+       - a release with an Ingress is never before ingress-nginx (an Ingress stays Progressing
+         until it has an address): minio has the console Ingress, seaweedfs the optional S3 Ingress.
+       - Apache-2.0 backbone (release 3.1.0+): valkey replaces redis, seaweedfs replaces minio,
+         openbao replaces vault (same APIs; cluster-configs 3.2+ points the services at them). */}}
+{{- $known := dict
+      "cluster-configs"      (dict "ns" "egov"     "wave" "0")
+      "cert-manager"         (dict "ns" "backbone" "wave" "1" "needs" "egov/cluster-configs")
+      "ingress-nginx"        (dict "ns" "backbone" "wave" "2" "needs" "backbone/cert-manager")
+      "redis"                (dict "ns" "backbone" "wave" "1" "needs" "egov/cluster-configs" "common" true)
+      "kafka-kraft"          (dict "ns" "backbone" "wave" "1" "needs" "egov/cluster-configs")
+      "minio"                (dict "ns" "backbone" "wave" "2" "needs" "egov/cluster-configs" "common" true)
+      "elasticsearch-master" (dict "ns" "backbone" "wave" "1" "needs" "egov/cluster-configs" "createonly" "elasticsearch-master-certs")
+      "elasticsearch-data"   (dict "ns" "backbone" "wave" "1" "needs" "backbone/elasticsearch-master")
+      "kibana"               (dict "ns" "backbone" "wave" "3" "needs" "backbone/elasticsearch-data" "common" true)
+      "pgadmin"              (dict "ns" "backbone" "wave" "3" "needs" "egov/cluster-configs" "common" true)
+      "vault"                (dict "ns" "vault"    "wave" "1" "needs" "egov/cluster-configs")
+      "valkey"               (dict "ns" "backbone" "wave" "1" "needs" "egov/cluster-configs" "common" true)
+      "seaweedfs"            (dict "ns" "backbone" "wave" "2" "needs" "egov/cluster-configs")
+      "openbao"              (dict "ns" "openbao"  "wave" "1" "needs" "egov/cluster-configs") }}
+repositories:
+  - name: digit3-backbone
+    url: https://helm.digit.org/digit3/backbone
+  - name: digit3-cluster-configs
+    url: https://helm.digit.org/digit3/cluster-configs
+{{- if $p | get "sources" dict }}
+{{- range $r := $p | get "repositories" list }}
+  - {{ $r | toJson }}
+{{- end }}
+{{- end }}
+
+helmDefaults:
+  createNamespace: true
+  wait: true
+  waitForJobs: true
+  timeout: 900
+
+releases:
+{{- range $c := keys $charts | sortAlpha }}
+{{- /* a chart the environment adds (product.charts with a chart): backbone namespace, after cluster-configs */}}
+{{- $o := $known | get $c nil }}
+{{- if and (not $o) (hasKey ($p | get "sources" dict) $c) }}{{ $o = dict "ns" "backbone" "wave" "3" "needs" "egov/cluster-configs" }}{{ end }}
+{{- $o = required (printf "backbone v3 has no release %q (releases/%s.yaml); add your own chart with products.backbone.charts.%s.chart" $c $ver $c) $o }}
+{{- $b := omit ($v | get $c dict) "enabled" }}
+  - name: {{ $c }}
+    namespace: {{ $o.ns }}
+    chart: {{ $p | get "sources" dict | get $c (printf "%s/%s" (ternary "digit3-cluster-configs" "digit3-backbone" (eq $c "cluster-configs")) $c) | quote }}
+{{- if not (isAbs ($p | get "sources" dict | get $c "")) }}
+    version: {{ index $charts $c | quote }}
+{{- end }}
+    installed: {{ and $on ($v | get (printf "%s.enabled" $c) true) }}
+    labels: {product: backbone, wave: "{{ $o.wave }}"{{ with $o | get "createonly" "" }}, createonly: {{ . }}{{ end }}}
+{{- with $o | get "needs" "" }}{{ if hasKey $charts (base .) }}
+    needs: [{{ . }}]
+{{- end }}{{ end }}
+{{- if has $c (list "vault" "openbao") }}
+    # A new Vault (or OpenBao) is not Ready until it is initialised once (README "Vault"); after that it
+    # unseals itself (vault.server.seal, cloud KMS). Don't block the rest of backbone on it.
+    wait: false
+{{- end }}
+    values:
+{{- if eq $c "cluster-configs" }}
+      - {{ dict "cluster-configs" $b | toJson }}
+{{- /* the other products' namespaces get the shared egov-config ConfigMap and db Secret */}}
+{{- with without ($p | get "namespaces" list) "egov" | uniq }}
+      - cluster-configs:
+          namespaces:
+            create: true
+            values: {{ concat ($b | get "namespaces.values" list) . | uniq | toJson }}
+          configmaps:
+            egov-config:
+              namespace: {{ concat ($b | get "configmaps.egov-config.namespace" (list "egov")) . | uniq | toJson }}
+          secrets:
+            db:
+              namespace: {{ concat ($b | get "secrets.db.namespace" (list "egov")) . | uniq | toJson }}
+{{- end }}
+{{- else }}
+{{- if eq $c "cert-manager" }}
+      # AKS's admissions enforcer appends the last two rules to every webhook after it is created.
+      # Render them too, or Argo CD shows cert-manager OutOfSync forever (harmless elsewhere).
+      - webhook:
+          validatingWebhookConfiguration:
+            namespaceSelector:
+              matchExpressions:
+                - {key: cert-manager.io/disable-validation, operator: NotIn, values: ["true"]}
+                - {key: control-plane, operator: NotIn, values: ["true"]}
+                - {key: kubernetes.azure.com/managedby, operator: NotIn, values: [aks]}
+{{- end }}
+{{- if hasKey $o "common" }}
+      - {global: {{ merge (dict "namespace" $o.ns) ($v | get "global" dict) | toJson }}, namespace: {{ $o.ns }}}
+{{- end }}
+      - {{ $b | toJson }}
+{{- end }}
+{{- end }}

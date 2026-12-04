@@ -1,0 +1,37 @@
+# DIGIT SaaS deploy entry for a partner repo. Copy it unchanged next to the environments/ folder
+# (partner repo layout and usage: README.md next to this file in egovernments/helm-charts,
+# helmfile/digit3-saas/partner/).
+#
+# It reads one environment and hands it to the DIGIT SaaS master helmfile, which comes from
+# egovernments/helm-charts at the environment's helm-charts-ref. All deployment logic lives
+# there; this repo only says what to deploy (environments/), plus its own charts and helmfiles.
+#
+#   DIGIT_ENV=<env>                 environments/<env>.yaml (+ environments/<env>-secrets.yaml, SOPS,
+#                                   when present; needs the helm-secrets plugin)
+#   DIGIT_HELM_CHARTS_DIR=<path>    optional: a local helm-charts checkout instead of helm-charts-ref
+#                                   (testing a helm-charts change before it is merged)
+#
+#   DIGIT_ENV=dev helmfile list | diff | apply      (-l product=core, -l name=workflow, ...)
+{{- $env := requiredEnv "DIGIT_ENV" }}
+environments:
+  default:
+    values:
+      - environments/{{ $env }}.yaml
+{{- if isFile (printf "environments/%s-secrets.yaml" $env) }}
+    secrets:
+      - environments/{{ $env }}-secrets.yaml
+{{- end }}
+---
+{{- $v := .Values }}
+{{- $local := env "DIGIT_HELM_CHARTS_DIR" }}
+{{- $ref := $v | get "helm-charts-ref" "" | toString }}
+{{- if and (not $local) (not $ref) }}{{ fail (printf "environments/%s.yaml: helm-charts-ref is missing (a helm-charts tag or full commit SHA)" (requiredEnv "DIGIT_ENV")) }}{{ end }}
+helmfiles:
+  - path: {{ if $local }}{{ printf "%s/helmfile/digit3-saas/helmfile.yaml.gotmpl" $local | quote }}{{ else }}{{ printf "git::https://github.com/egovernments/helm-charts.git@helmfile/digit3-saas/helmfile.yaml.gotmpl?ref=%s" $ref | quote }}{{ end }}
+    values:
+      - {{ $v | toJson }}
+      - partnerDir: {{ exec "pwd" (list) | trim | quote }}
+        environment: {{ requiredEnv "DIGIT_ENV" | quote }}
+{{- if $local }}
+        helm-charts-ref: local
+{{- end }}

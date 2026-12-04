@@ -1,0 +1,5 @@
+apiVersion: v2
+name: digit-root-app
+description: Root Argo CD Application of a DIGIT SaaS environment (helmfile/digit3-saas/argocd). Not published; deployed from this folder.
+type: application
+version: 1.0.0
