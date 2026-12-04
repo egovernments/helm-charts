@@ -60,6 +60,16 @@ initContainers:
           value: {{ .Values.dbSchema | default "public" | quote }}
         - name: FLYWAY_DEFAULT_SCHEMA
           value: {{ .Values.dbSchema | default "public" | quote }}
+        # migrate.sh reads ACCOUNT_SERVICE_HOST as account's URL (tenant list). Left unset, Kubernetes'
+        # service link for the account Service fills it with the bare ClusterIP (no scheme/port) and
+        # the tenant fetch times out. Tenant migration follows the app (tenant-migration-enabled).
+        - name: ACCOUNT_SERVICE_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: egov-service-host
+              key: account
+        - name: TENANT_MIGRATION_ENABLED
+          value: {{ index .Values "tenant-migration-enabled" | quote }}
 
 # ── Container ─────────────────────────────────────────────────────────────────
 image:
