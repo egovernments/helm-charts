@@ -79,6 +79,12 @@ releases:
 {{- with $o | get "needs" "" }}{{ if hasKey $charts (base .) }}
     needs: [{{ . }}]
 {{- end }}{{ end }}
+{{- if eq $c "cert-manager" }}
+    # The chart ships its CRDs (crds/, installed first) and ClusterIssuers that use them. On a new
+    # cluster helm diff (helmfile apply) can't validate a ClusterIssuer before the CRDs exist: skip
+    # validation until the release is installed.
+    disableValidationOnInstall: true
+{{- end }}
 {{- if has $c (list "vault" "openbao") }}
     # A new Vault (or OpenBao) is not Ready until it is initialised once (README "Vault"); after that it
     # unseals itself (vault.server.seal, cloud KMS). Don't block the rest of backbone on it.
