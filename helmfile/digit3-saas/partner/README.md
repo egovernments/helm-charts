@@ -168,8 +168,9 @@ deployment:
 ```
 
 Order: argocd, backbone, core, the other products by name, `services`, then `helmfiles` in list
-order. With Argo CD: the release label `wave` (argocd -1, backbone 0-3, core 4-6, other products
-10-13, services 20, releases without a `wave` label 30).
+order. With Argo CD: the release label `wave` (backbone 0-3, core 4-6, other products
+10-13, services 20, releases without a `wave` label 30, Argo CD itself 100: it already runs, and its
+Ingress needs backbone's ingress-nginx).
 
 ### Override anything
 
