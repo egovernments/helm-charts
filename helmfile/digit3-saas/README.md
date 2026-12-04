@@ -29,7 +29,7 @@ The master helmfile turns `studio: {version: 3.0.0}` into
 The repo is fixed in the file, so product helmfiles can only come from helm-charts.
 
 With `deployment.argocd.enabled`, Argo CD runs these same helmfiles itself, one Application per release
-([`argocd/`](argocd), [`partner/README.md`](partner/README.md)).
+([`argocd/`](argocd); partner setup: [DIGIT-DevOps `saas-partner-template/`](https://github.com/egovernments/DIGIT-DevOps/tree/master/saas-partner-template)).
 
 In `deployment`, an environment can also swap a chart (`products.<product>.charts`), replace a
 whole product helmfile (`products.<product>.helmfile`), and deploy its own charts (`services`, see
@@ -41,7 +41,7 @@ Full example: [`example-env.yaml`](example-env.yaml).
 
 | | |
 |---|---|
-| **A partner repo** (only environment files + infra-as-code) | Copy [`partner/helmfile.yaml.gotmpl`](partner/helmfile.yaml.gotmpl), unchanged. It loads this master helmfile from helm-charts at the environment's `helm-charts-ref`. Layout, overrides, onboarding new services: [`partner/README.md`](partner/README.md). |
+| **A partner repo** (only environment files + infra-as-code) | Copy [`partner/helmfile.yaml.gotmpl`](partner/helmfile.yaml.gotmpl), unchanged. It loads this master helmfile from helm-charts at the environment's `helm-charts-ref`. Layout, overrides, onboarding, manual and Argo CD deployment: the partner template in DIGIT-DevOps, [`saas-partner-template/`](https://github.com/egovernments/DIGIT-DevOps/tree/master/saas-partner-template). |
 | **Here** (helm-charts) | `DIGIT_ENV_FILE=... helmfile list`. `deployment.helm-charts-ref: local` uses this checkout's product helmfiles (testing a helm-charts PR). |
 
 Either way, upgrading a product is a one-line change of its `version` in the environment file.
