@@ -196,6 +196,10 @@ releases:
     chart: ./root-app
     labels: {product: argocd, wave: "0", argocd: skip}
     needs: [argocd/argo-cd]
+    # An Argo CD Application: its CRD comes with the argo-cd release. helmfile apply diffs every release
+    # before installing any, so on a new cluster skip validation until this release is installed (the
+    # install itself runs after argo-cd, by needs, when the CRD exists).
+    disableValidationOnInstall: true
     values:
       - name: {{ $a | get "rootApp" "digit" | quote }}
         project: {{ $a | get "project" "default" | quote }}
