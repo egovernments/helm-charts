@@ -52,6 +52,24 @@ helmfile apply                               # later: everything that changed
 helmfile -l name=workflow diff               # one release
 ```
 
+#### One service at a time
+
+Every release can be deployed, diffed or rendered on its own, by its release name (= its block
+name in the env file) or by product:
+
+```bash
+helmfile -l name=workflow diff               # one service
+helmfile -l name=workflow apply
+helmfile -l name=workflow -l name=notify apply   # several (OR)
+helmfile -l product=lpms apply               # one product
+helmfile -l product=services apply           # the partner's own services
+helmfile -l name=workflow template           # the manifests, no cluster needed
+```
+
+Only the selected releases are touched: their `needs` are not deployed along (helmfile's
+`--skip-needs` default); add `--include-needs` to deploy those too. The values, versions and
+secrets are exactly those of a full `helmfile apply`.
+
 ### With Argo CD
 
 In the environment file:
@@ -175,10 +193,19 @@ the blocks).
 
 ### Secrets
 
-`environments/<env>-secrets.yaml`, the same layout as the existing DIGIT secrets files, encrypted
-with `sops -e -i`: shared Secrets in `cluster-configs.secrets.<name>`, a service's own secret values
-in its block. Argo CD decrypts it in its sidecar with the cloud identity in
-`deployment.argocd.sops`.
+`environments/<env>-secrets.yaml`, the same layout as the existing DIGIT secrets files: shared
+Secrets in `cluster-configs.secrets.<name>`, a service's own secret values in its block. The entry
+helmfile looks at the file:
+
+| The file is | It is read |
+|---|---|
+| SOPS-encrypted (has a `sops:` key) | decrypted with helm-secrets + sops (cloud KMS, age, PGP: whatever `.sops.yaml` used). Argo CD decrypts it in its sidecar with the cloud identity in `deployment.argocd.sops` |
+| not encrypted | as plain values: nothing to install or decrypt. For local tests and throw-away environments only; never commit it (anyone who can read the repo gets every password) |
+| missing | no secrets |
+
+Encrypt a plain file any time with `sops -e -i environments/<env>-secrets.yaml`; nothing else
+changes. Without a cloud KMS, an age key works locally (`age-keygen`, `age: <public key>` in
+`.sops.yaml`, `SOPS_AGE_KEY_FILE`).
 
 ### Testing a helm-charts change
 

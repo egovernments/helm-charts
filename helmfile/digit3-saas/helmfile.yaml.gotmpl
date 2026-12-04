@@ -5,7 +5,8 @@
 #
 # Partner repos don't copy this file: they keep only their environment files and the small entry
 # helmfile in partner/ (it loads this file from helm-charts at the environment's helm-charts-ref).
-# It can also run on its own: DIGIT_ENV_FILE (+ DIGIT_SECRETS_FILE) = the environment files.
+# It can also run on its own: DIGIT_ENV_FILE (+ DIGIT_SECRETS_FILE, SOPS-encrypted or plain) = the
+# environment files.
 #
 # Environment file (same layout as the existing DIGIT env files; see example-env.yaml and
 # partner/README.md). The secrets file has the same layout.
@@ -42,8 +43,12 @@ environments:
       - {}
 {{- end }}
 {{- with env "DIGIT_SECRETS_FILE" }}
+{{- if regexMatch "(?m)^sops:" (readFile .) }}
     secrets:
       - {{ . }}
+{{- else }}
+      - {{ . }}                 # not SOPS-encrypted: plain values
+{{- end }}
 {{- end }}
 ---
 {{- $repo := "https://github.com/egovernments/helm-charts.git" }}
