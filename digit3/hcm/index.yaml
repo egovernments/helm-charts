@@ -3,7 +3,7 @@ entries:
   facility:
     - apiVersion: v2
       appVersion: master-c1dc738
-      created: "2026-12-01T12:08:22.040236481Z"
+      created: "2026-12-04T09:41:25.539144121Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -17,7 +17,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: master-c1dc738
-      created: "2026-12-01T12:08:22.039161595Z"
+      created: "2026-12-04T09:41:25.53832231Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -32,7 +32,7 @@ entries:
   persister:
     - apiVersion: v2
       appVersion: master-3b238aa
-      created: "2026-12-01T12:08:22.041289116Z"
+      created: "2026-12-04T09:41:25.540738242Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -47,7 +47,7 @@ entries:
   product:
     - apiVersion: v2
       appVersion: master-c1dc738
-      created: "2026-12-01T12:08:22.043127238Z"
+      created: "2026-12-04T09:41:25.542244193Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -61,7 +61,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: master-c1dc738
-      created: "2026-12-01T12:08:22.042231891Z"
+      created: "2026-12-04T09:41:25.541526011Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -73,10 +73,25 @@ entries:
       urls:
         - https://helm.digit.org/digit3/hcm/product/product-3.0.0.tgz
       version: 3.0.0
+  project:
+    - apiVersion: v2
+      appVersion: master-b3e95cd
+      created: "2026-12-04T09:41:25.542928588Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.1.2
+      description: Health campaign projects, facility and product links, and field operations.
+      digest: 5e03950faa1e736529a7e01dcad6fa9b858ccd437c19187da84a0014a1df6660
+      name: project
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/hcm/project/project-3.0.0.tgz
+      version: 3.0.0
   project-factory:
     - apiVersion: v2
       appVersion: master-product-2.2.1-76ce514
-      created: "2026-12-01T12:08:22.04604545Z"
+      created: "2026-12-04T09:41:25.544399766Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -90,7 +105,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: master-product-2.2.1-76ce514
-      created: "2026-12-01T12:08:22.044718996Z"
+      created: "2026-12-04T09:41:25.54368059Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -102,4 +117,19 @@ entries:
       urls:
         - https://helm.digit.org/digit3/hcm/project-factory/project-factory-3.0.0.tgz
       version: 3.0.0
-generated: "2026-12-01T12:08:22.037817449Z"
+  stock:
+    - apiVersion: v2
+      appVersion: master-c1dc738
+      created: "2026-12-04T09:41:25.545037564Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.1.2
+      description: Health campaign stock movements and stock reconciliation.
+      digest: aeba5cb5a0b37c80790806528809267eb7a888517ed202663e3cfcfdc04c8119
+      name: stock
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/hcm/stock/stock-3.0.0.tgz
+      version: 3.0.0
+generated: "2026-12-04T09:41:25.537333537Z"
