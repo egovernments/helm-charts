@@ -3,7 +3,7 @@ entries:
   facility:
     - apiVersion: v2
       appVersion: master-c1dc738
-      created: "2026-12-07T11:12:23.253172516Z"
+      created: "2026-12-07T11:18:36.280177283Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -17,7 +17,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: master-c1dc738
-      created: "2026-12-07T11:12:23.251534435Z"
+      created: "2026-12-07T11:18:36.279110289Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -32,7 +32,7 @@ entries:
   persister:
     - apiVersion: v2
       appVersion: master-3b238aa
-      created: "2026-12-07T11:12:23.254339966Z"
+      created: "2026-12-07T11:18:36.281003329Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -47,7 +47,7 @@ entries:
   product:
     - apiVersion: v2
       appVersion: master-c1dc738
-      created: "2026-12-07T11:12:23.256334557Z"
+      created: "2026-12-07T11:18:36.282269239Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -61,7 +61,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: master-c1dc738
-      created: "2026-12-07T11:12:23.255341658Z"
+      created: "2026-12-07T11:18:36.281659299Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -76,7 +76,21 @@ entries:
   project:
     - apiVersion: v2
       appVersion: master-b3e95cd
-      created: "2026-12-07T11:12:23.258281727Z"
+      created: "2026-12-07T11:18:36.284001972Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.1.2
+      description: Health campaign projects, facility and product links, and field operations.
+      digest: 8b515cffb86e901779b5492de902dc698a5e33941853afb65a2778ac1f4f2577
+      name: project
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/hcm/project/project-3.1.0.tgz
+      version: 3.1.0
+    - apiVersion: v2
+      appVersion: master-b3e95cd
+      created: "2026-12-07T11:18:36.28345047Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -90,7 +104,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: master-b3e95cd
-      created: "2026-12-07T11:12:23.257321327Z"
+      created: "2026-12-07T11:18:36.282848743Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -105,7 +119,7 @@ entries:
   project-factory:
     - apiVersion: v2
       appVersion: master-product-2.2.1-76ce514
-      created: "2026-12-07T11:12:23.261372331Z"
+      created: "2026-12-07T11:18:36.28588627Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -119,7 +133,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: master-product-2.2.1-76ce514
-      created: "2026-12-07T11:12:23.259421145Z"
+      created: "2026-12-07T11:18:36.284615508Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -134,7 +148,7 @@ entries:
   stock:
     - apiVersion: v2
       appVersion: master-c1dc738
-      created: "2026-12-07T11:12:23.263393602Z"
+      created: "2026-12-07T11:18:36.287038708Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -148,7 +162,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: master-c1dc738
-      created: "2026-12-07T11:12:23.262382666Z"
+      created: "2026-12-07T11:18:36.286468048Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -160,4 +174,4 @@ entries:
       urls:
         - https://helm.digit.org/digit3/hcm/stock/stock-3.0.0.tgz
       version: 3.0.0
-generated: "2026-12-07T11:12:23.249498201Z"
+generated: "2026-12-07T11:18:36.277822126Z"
