@@ -1,5 +1,14 @@
 releases:
   - date: "2026-12-07"
+    ref: "dispatch-283"
+    title: "manual dispatch"
+    author: "yogirajh007"
+    release_type: "minor"
+    charts:
+      - name: "stock"
+        from: "3.0.1"
+        to: "3.1.0"
+  - date: "2026-12-07"
     ref: "dispatch-282"
     title: "manual dispatch"
     author: "yogirajh007"
