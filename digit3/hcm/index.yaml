@@ -3,7 +3,7 @@ entries:
   facility:
     - apiVersion: v2
       appVersion: master-c1dc738
-      created: "2026-12-07T11:18:36.280177283Z"
+      created: "2026-12-07T11:19:46.21578874Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -17,7 +17,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: master-c1dc738
-      created: "2026-12-07T11:18:36.279110289Z"
+      created: "2026-12-07T11:19:46.214962821Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -32,7 +32,7 @@ entries:
   persister:
     - apiVersion: v2
       appVersion: master-3b238aa
-      created: "2026-12-07T11:18:36.281003329Z"
+      created: "2026-12-07T11:19:46.216649481Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -47,7 +47,7 @@ entries:
   product:
     - apiVersion: v2
       appVersion: master-c1dc738
-      created: "2026-12-07T11:18:36.282269239Z"
+      created: "2026-12-07T11:19:46.218235933Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -61,7 +61,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: master-c1dc738
-      created: "2026-12-07T11:18:36.281659299Z"
+      created: "2026-12-07T11:19:46.217471284Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -76,7 +76,7 @@ entries:
   project:
     - apiVersion: v2
       appVersion: master-b3e95cd
-      created: "2026-12-07T11:18:36.284001972Z"
+      created: "2026-12-07T11:19:46.220802382Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -90,7 +90,7 @@ entries:
       version: 3.1.0
     - apiVersion: v2
       appVersion: master-b3e95cd
-      created: "2026-12-07T11:18:36.28345047Z"
+      created: "2026-12-07T11:19:46.219668177Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -104,7 +104,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: master-b3e95cd
-      created: "2026-12-07T11:18:36.282848743Z"
+      created: "2026-12-07T11:19:46.218928155Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -119,7 +119,7 @@ entries:
   project-factory:
     - apiVersion: v2
       appVersion: master-product-2.2.1-76ce514
-      created: "2026-12-07T11:18:36.28588627Z"
+      created: "2026-12-07T11:19:46.222842694Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -133,7 +133,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: master-product-2.2.1-76ce514
-      created: "2026-12-07T11:18:36.284615508Z"
+      created: "2026-12-07T11:19:46.221944689Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -148,7 +148,21 @@ entries:
   stock:
     - apiVersion: v2
       appVersion: master-c1dc738
-      created: "2026-12-07T11:18:36.287038708Z"
+      created: "2026-12-07T11:19:46.224925008Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.1.2
+      description: Health campaign stock movements and stock reconciliation.
+      digest: ecf723e0ba6dbfe1eb54e996538fe5921aa9fe296ae0cbc6d0f9d137fb92b0c6
+      name: stock
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/hcm/stock/stock-3.1.0.tgz
+      version: 3.1.0
+    - apiVersion: v2
+      appVersion: master-c1dc738
+      created: "2026-12-07T11:19:46.224249871Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -162,7 +176,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: master-c1dc738
-      created: "2026-12-07T11:18:36.286468048Z"
+      created: "2026-12-07T11:19:46.223554195Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -174,4 +188,4 @@ entries:
       urls:
         - https://helm.digit.org/digit3/hcm/stock/stock-3.0.0.tgz
       version: 3.0.0
-generated: "2026-12-07T11:18:36.277822126Z"
+generated: "2026-12-07T11:19:46.213947522Z"
