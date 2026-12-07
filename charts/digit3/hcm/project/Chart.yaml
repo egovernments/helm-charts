@@ -2,7 +2,7 @@ apiVersion: v2
 name: project
 description: Health campaign projects, facility and product links, and field operations.
 type: application
-version: 3.0.1
+version: 3.1.0
 appVersion: "master-b3e95cd"
 dependencies:
   - name: common
