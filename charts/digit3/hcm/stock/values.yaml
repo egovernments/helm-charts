@@ -38,6 +38,10 @@ search-facility-url: "facility/v1/_search"
 search-product-variant-url: "product/variant/v1/_search"
 search-project-facility-url: "project/facility/v1/_search"
 
+# Starts every Redis cache hash name (hcm.cache.key-prefix), so that deployments that share
+# one Redis keep their cached rows apart. Empty adds no prefix.
+cache-key-prefix: ""
+
 healthChecks:
   enabled: true
   readinessProbe: |
@@ -87,3 +91,5 @@ env: |
   - name: SPRING_REDIS_PORT
     valueFrom:
       configMapKeyRef: { name: egov-config, key: redis-port }
+  - name: HCM_CACHE_KEY_PREFIX
+    value: {{ index .Values "cache-key-prefix" | quote }}
