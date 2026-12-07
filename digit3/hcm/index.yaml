@@ -3,7 +3,7 @@ entries:
   facility:
     - apiVersion: v2
       appVersion: master-c1dc738
-      created: "2026-12-04T09:41:25.539144121Z"
+      created: "2026-12-07T11:12:01.849853453Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -17,7 +17,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: master-c1dc738
-      created: "2026-12-04T09:41:25.53832231Z"
+      created: "2026-12-07T11:12:01.848918291Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -32,7 +32,7 @@ entries:
   persister:
     - apiVersion: v2
       appVersion: master-3b238aa
-      created: "2026-12-04T09:41:25.540738242Z"
+      created: "2026-12-07T11:12:01.850711164Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -47,7 +47,7 @@ entries:
   product:
     - apiVersion: v2
       appVersion: master-c1dc738
-      created: "2026-12-04T09:41:25.542244193Z"
+      created: "2026-12-07T11:12:01.851806278Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -61,7 +61,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: master-c1dc738
-      created: "2026-12-04T09:41:25.541526011Z"
+      created: "2026-12-07T11:12:01.851287555Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -76,7 +76,21 @@ entries:
   project:
     - apiVersion: v2
       appVersion: master-b3e95cd
-      created: "2026-12-04T09:41:25.542928588Z"
+      created: "2026-12-07T11:12:01.852829143Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.1.2
+      description: Health campaign projects, facility and product links, and field operations.
+      digest: bc64ed01c748a0be4c5c87eaa141aa74b3a146ce6ea866b8fd4960d3b2ff55c4
+      name: project
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/hcm/project/project-3.0.1.tgz
+      version: 3.0.1
+    - apiVersion: v2
+      appVersion: master-b3e95cd
+      created: "2026-12-07T11:12:01.852336309Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -91,7 +105,7 @@ entries:
   project-factory:
     - apiVersion: v2
       appVersion: master-product-2.2.1-76ce514
-      created: "2026-12-04T09:41:25.544399766Z"
+      created: "2026-12-07T11:12:01.854185933Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -105,7 +119,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: master-product-2.2.1-76ce514
-      created: "2026-12-04T09:41:25.54368059Z"
+      created: "2026-12-07T11:12:01.853381828Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -120,7 +134,7 @@ entries:
   stock:
     - apiVersion: v2
       appVersion: master-c1dc738
-      created: "2026-12-04T09:41:25.545037564Z"
+      created: "2026-12-07T11:12:01.854862687Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -132,4 +146,4 @@ entries:
       urls:
         - https://helm.digit.org/digit3/hcm/stock/stock-3.0.0.tgz
       version: 3.0.0
-generated: "2026-12-04T09:41:25.537333537Z"
+generated: "2026-12-07T11:12:01.848055157Z"
