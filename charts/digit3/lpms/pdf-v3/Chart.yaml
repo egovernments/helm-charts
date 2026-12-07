@@ -2,12 +2,9 @@ apiVersion: v2
 name: pdf-v3
 description: PDF generation service (v3, Playwright) for DIGIT 3.0
 type: application
-
-version: 3.0.0
-
+version: 3.0.1
 # appVersion is the release build of egovio/pdf-v3 (and pdf-v3-db).
 appVersion: "v0.7.1"
-
 dependencies:
   - name: common
     version: 3.1.2
