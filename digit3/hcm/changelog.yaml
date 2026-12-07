@@ -1,4 +1,13 @@
 releases:
+  - date: "2026-12-07"
+    ref: "dispatch-280"
+    title: "manual dispatch"
+    author: "SriPadma8997-egov"
+    release_type: "patch"
+    charts:
+      - name: "project"
+        from: "3.0.0"
+        to: "3.0.1"
   - date: "2026-12-04"
     ref: "PR-239"
     title: "feat(hcm): add DIGIT 3 charts for Project and Stock"
