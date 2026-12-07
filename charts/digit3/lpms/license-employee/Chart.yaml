@@ -4,7 +4,7 @@ description: LPMS employee UI (digitnxt)
 type: application
 version: 3.0.2
 # appVersion seeds the image tag; promoted per env by Kargo.
-appVersion: "dev-test-2aaa09a"
+appVersion: "v0.7.1"
 dependencies:
   - name: common
     version: 3.3.0
