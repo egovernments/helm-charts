@@ -5,9 +5,8 @@ type: application
 
 version: 3.0.0
 
-# No master build exists yet; newest published tag is a dev build. Update appVersion
-# to the master tag once the image is built from master.
-appVersion: "dev-0abe325-8"
+# appVersion is the release build of egovio/pdf-v3 (and pdf-v3-db).
+appVersion: "v0.7.1"
 
 dependencies:
   - name: common
