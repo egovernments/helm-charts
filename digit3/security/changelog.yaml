@@ -1,4 +1,13 @@
 releases:
+  - date: "2026-12-08"
+    ref: "PR-263"
+    title: "feat(digit3/security): add security-dashboard chart v0.0.1"
+    author: "shivam-eGov"
+    release_type: "patch"
+    charts:
+      - name: "security-dashboard"
+        from: "0.0.0"
+        to: "0.0.1"
   - date: "2026-11-26"
     ref: "PR-185"
     title: "feat(security/dashboard): every installed policy on the page, with the state that explains its zero"
