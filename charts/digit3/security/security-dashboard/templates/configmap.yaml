@@ -1,0 +1,50 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "security-dashboard.fullname" . }}
+  labels:
+    {{- include "security-dashboard.labels" . | nindent 4 }}
+data:
+  URL_PREFIX: {{ .Values.contextPath | quote }}
+  PUBLIC_HOST: {{ .Values.host | quote }}
+  DJANGO_DEBUG: {{ ternary "1" "0" .Values.config.debug | quote }}
+  DJANGO_ALLOWED_HOSTS: {{ .Values.config.allowedHosts | quote }}
+  DJANGO_CSRF_TRUSTED: {{ .Values.config.csrfTrusted | quote }}
+  LOG_LEVEL: {{ .Values.config.logLevel | quote }}
+  GUNICORN_WORKERS: {{ .Values.config.gunicornWorkers | quote }}
+  GUNICORN_TIMEOUT: {{ .Values.config.gunicornTimeout | quote }}
+  SESSION_COOKIE_SECURE: {{ ternary "1" "0" .Values.config.sessionCookieSecure | quote }}
+  CSRF_COOKIE_SECURE: {{ ternary "1" "0" .Values.config.csrfCookieSecure | quote }}
+  RUN_MIGRATIONS: {{ ternary "1" "0" .Values.config.runMigrations | quote }}
+  # ---- Branch gates + security scoring ----
+  BRANCHES: {{ .Values.config.branches | quote }}
+  DEFAULT_BRANCH: {{ .Values.config.defaultBranch | quote }}
+  GATE_BLOCK_SEVERITIES: {{ .Values.config.gateBlockSeverities | quote }}
+  STALE_AFTER_DAYS: {{ .Values.config.staleAfterDays | quote }}
+  CODE_WEIGHT: {{ .Values.config.codeWeight | quote }}
+  IMAGE_WEIGHT: {{ .Values.config.imageWeight | quote }}
+  # ---- GitHub (Code Build dispatcher + estate discovery) ----
+  GITHUB_API: {{ .Values.config.githubApi | quote }}
+  GITHUB_CACHE_TTL: {{ .Values.config.githubCacheTtl | quote }}
+  BUILD_DISPATCH_ENABLED: {{ ternary "1" "0" .Values.config.buildDispatchEnabled | quote }}
+  BUILD_WORKFLOW_FILE: {{ .Values.config.buildWorkflowFile | quote }}
+  BUILD_RUN_FILTER: {{ .Values.config.buildRunFilter | quote }}
+  BUILD_CONFIG_PATH: {{ .Values.config.buildConfigPath | quote }}
+  # ---- Estate: the curated repo list the dashboard shows (config-driven) ----
+  ESTATE_REPOS: {{ join "," .Values.config.estate.repos | quote }}
+  ESTATE_DEFAULT_ORG: {{ .Values.config.estate.defaultOrg | quote }}
+  ESTATE_EXCLUDE: {{ .Values.config.estate.exclude | quote }}
+  ESTATE_ORGS: {{ .Values.config.estate.orgs | quote }}
+  ESTATE_INCLUDE_ARCHIVED: {{ ternary "1" "0" .Values.config.estate.includeArchived | quote }}
+  ESTATE_INCLUDE_FORKS: {{ ternary "1" "0" .Values.config.estate.includeForks | quote }}
+  SYNC_ESTATE_ON_START: {{ ternary "1" "0" .Values.config.estate.syncOnStart | quote }}
+  {{- if .Values.postgres.enabled }}
+  POSTGRES_HOST: {{ .Values.postgres.host | quote }}
+  POSTGRES_PORT: {{ .Values.postgres.port | quote }}
+  POSTGRES_DB: {{ .Values.postgres.database | quote }}
+  POSTGRES_USER: {{ .Values.postgres.user | quote }}
+  POSTGRES_SSLMODE: {{ .Values.postgres.sslmode | quote }}
+  POSTGRES_CONN_MAX_AGE: {{ .Values.postgres.connMaxAge | quote }}
+  {{- else }}
+  SQLITE_PATH: {{ printf "%s/db.sqlite3" .Values.persistence.mountPath | quote }}
+  {{- end }}
