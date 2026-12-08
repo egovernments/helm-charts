@@ -1,0 +1,66 @@
+{{- range $k := include "kp.projects" $ | fromJsonArray }}
+{{- range $svc := $k.services }}
+---
+# One Warehouse per service. Its Freight carries:
+{{- if $svc._image }}
+#   image  {{ $svc._repo }}
+{{- end }}
+{{- if $svc._chart }}
+#   chart  {{ $svc._chartRepo }} {{ $svc._chart }}
+{{- end }}
+{{- if $svc.configPath }}
+#   git    {{ $svc.configPath }}
+{{- end }}
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Warehouse
+metadata:
+  name: {{ $svc.name }}
+  namespace: {{ $k.project }}
+  labels:
+    {{- include "kp.labels" $ | nindent 4 }}
+spec:
+  freightCreationPolicy: {{ $svc.freightCreationPolicy | default "Automatic" }}
+  {{- with $svc.interval }}
+  interval: {{ . }}
+  {{- end }}
+  subscriptions:
+    {{- if $svc._image }}
+    - image:
+        repoURL: {{ $svc._repo }}
+        imageSelectionStrategy: {{ $svc.imageSelectionStrategy | default "NewestBuild" }}
+        {{- $allowTags := $svc.allowTags | default $k.allowTags }}
+        {{- if $svc.extraAllowTags }}
+        {{- $allowTags = $allowTags | empty | not | ternary (printf "%s|%s" $allowTags $svc.extraAllowTags) $svc.extraAllowTags }}
+        {{- end }}
+        {{- with $allowTags }}
+        allowTagsRegexes:
+          - {{ . | quote }}
+        {{- end }}
+        cacheByTag: {{ $svc.cacheByTag | default false }}
+        discoveryLimit: {{ $svc.discoveryLimit | default 10 }}
+    {{- end }}
+    {{- if $svc._chart }}
+    - chart:
+        repoURL: {{ $svc._chartRepo }}
+        name: {{ $svc._chart }}
+        {{- with ($svc.chartSemver | default $k.chartSemver) }}
+        semverConstraint: {{ . | quote }}
+        {{- end }}
+        discoveryLimit: {{ $svc.discoveryLimit | default 10 }}
+    {{- end }}
+    {{- if $svc.configPath }}
+    # Config promoted with the build. The stages' own commits touch only env files, not this
+    # path, so they create no new Freight.
+    - git:
+        repoURL: {{ $k.git.repoURL }}
+        branch: {{ $k.configBranch | default (index $k.stages 0).branch }}
+        commitSelectionStrategy: NewestFromBranch
+        includePaths:
+          - {{ $svc.configPath | quote }}
+        discoveryLimit: {{ $svc.discoveryLimit | default 10 }}
+    {{- end }}
+    {{- with $svc.extraSubscriptions }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+{{- end }}
+{{- end }}

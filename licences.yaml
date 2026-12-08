@@ -24,6 +24,7 @@
 #   A community chart installed by a helmfile goes under external_charts, keyed <repo alias>/<chart>.
 
 first_party:
+- digit3/backbone/kargo-pipelines
 - digit3/cluster-configs
 - digit3/cms/configurator
 - digit3/cms/digit-config-service

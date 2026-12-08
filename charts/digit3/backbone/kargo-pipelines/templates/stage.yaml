@@ -1,0 +1,184 @@
+{{- range $k := include "kp.projects" $ | fromJsonArray }}
+{{- $mergeWrite := eq ($k.envFileWrite | default "merge") "merge" }}
+{{- range $svc := $k.services }}
+{{- $imageTag := printf "${{ imageFrom(\"%s\").Tag }}" $svc._repo }}
+{{- $chartVersion := printf "${{ chartFrom(\"%s\", \"%s\").Version }}" $svc._chartRepo $svc._chart }}
+{{- /* What a promotion writes into the env file. key = path in the env file. */}}
+{{- $writes := list }}
+{{- if $svc._image }}
+{{- $writes = append $writes (dict "key" (printf "%s.%s" $svc._valuesKey ($k.imageTagKey | default "image.tag")) "value" $imageTag) }}
+{{- if $svc.dbMigration }}
+{{- $writes = append $writes (dict "key" (printf "%s.%s" $svc._valuesKey ($k.dbMigrationTagKey | default "initContainers.dbMigration.image.tag")) "value" $imageTag) }}
+{{- end }}
+{{- end }}
+{{- if $svc._chart }}
+{{- $writes = append $writes (dict "key" (printf "%s.%s" $svc._valuesKey ($k.chartVersionKey | default "chart-version")) "value" $chartVersion) }}
+{{- end }}
+{{- /* extraUpdates: {key, value} relative to the service's block, or {rootKey, value} from the file's root */}}
+{{- range $u := ($svc.extraUpdates | default list) }}
+{{- if not (or $u.key $u.rootKey) }}
+{{- fail (printf "kargo-pipelines: project %q, service %q: every extraUpdates entry needs key or rootKey" $k.project $svc.name) }}
+{{- end }}
+{{- $writes = append $writes (dict "key" ($u.rootKey | default (printf "%s.%s" $svc._valuesKey (toString $u.key))) "value" (toString $u.value)) }}
+{{- end }}
+{{- /* The same keys as a nested map, for yaml-merge. */}}
+{{- $tree := dict }}
+{{- range $w := $writes }}
+{{- $parts := splitList "." $w.key }}
+{{- $node := $tree }}
+{{- range $p := initial $parts }}
+{{- if not (kindIs "map" (get $node $p)) }}{{ $_ := set $node $p dict }}{{ end }}
+{{- $node = get $node $p }}
+{{- end }}
+{{- $_ := set $node (last $parts) $w.value }}
+{{- end }}
+{{- range $stage := $k.stages }}
+{{- $envFile := get ($svc.envFiles | default dict) $stage.name | default $svc.envFile | default $stage.envFile }}
+{{- $promoteConfig := and $svc.configPath $stage.from }}
+{{- $masterOnly := and $svc._image (has $stage.name ($k.masterOnlyStages | default list)) }}
+{{- $regex := $k.masterTagRegex | default "^master-" }}
+{{- $masterGuard := printf "${{ imageFrom(\"%s\").Tag matches '%s' }}" $svc._repo $regex }}
+{{- /* A non-matching tag turns this into a string, which Kargo treats as a failed step, so the
+       Promotion is rejected before anything is written (not silently skipped). */}}
+{{- $masterAssert := printf "${{ imageFrom(\"%s\").Tag matches '%s' ? true : 'REJECTED: only images matching %s may be promoted to %s' }}" $svc._repo $regex $regex $stage.name }}
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: {{ $svc.name }}-{{ $stage.name }}
+  namespace: {{ $k.project }}
+  labels:
+    {{- include "kp.labels" $ | nindent 4 }}
+  {{- with $stage.color }}
+  annotations:
+    kargo.akuity.io/color: {{ . | quote }}
+  {{- end }}
+spec:
+  requestedFreight:
+    - origin:
+        kind: Warehouse
+        name: {{ $svc.name }}
+      sources:
+      {{- if $stage.from }}
+        {{- if $stage.direct }}
+        direct: true
+        {{- end }}
+        stages:
+          - {{ $svc.name }}-{{ $stage.from }}
+      {{- else }}
+        direct: true
+      {{- end }}
+  {{- if and $k.verify.enabled $stage.verifyKubeconfigSecret (or $svc._image $svc.functionalCheck) }}
+  verification:
+    analysisTemplates:
+      {{- if $svc._image }}
+      - name: deploy-state-check
+      {{- end }}
+      {{- if $svc.functionalCheck }}
+      - name: functional-check-{{ $svc.name }}
+      {{- end }}
+    args:
+      - name: kubeconfigSecret
+        value: {{ $stage.verifyKubeconfigSecret | quote }}
+      {{- if $svc._image }}
+      - name: namespace
+        value: {{ $svc.namespace | default $k.verify.namespace | quote }}
+      - name: deployment
+        value: {{ $svc.deploymentName | default $svc.name | quote }}
+      - name: expectedTag
+        value: {{ $imageTag | quote }}
+      {{- end }}
+  {{- end }}
+  promotionTemplate:
+    spec:
+      steps:
+        - uses: git-clone
+          {{- if $masterOnly }}
+          if: {{ $masterAssert | quote }}
+          {{- end }}
+          config:
+            repoURL: {{ $k.git.repoURL }}
+            checkout:
+              {{- if $promoteConfig }}
+              # the config commit pinned in this Freight (what the upstream stage tested)
+              - commit: {{ printf "${{ commitFrom(\"%s\").ID }}" $k.git.repoURL | quote }}
+                path: ./src
+              {{- end }}
+              - branch: {{ $stage.branch }}
+                path: ./repo
+      {{- if $promoteConfig }}
+        # copy does not prune: a file deleted upstream stays downstream
+        - uses: copy
+          {{- if $masterOnly }}
+          if: {{ $masterGuard | quote }}
+          {{- end }}
+          config:
+            inPath: ./src/{{ $svc.configPath }}
+            outPath: ./repo/{{ $svc.configPath }}
+      {{- end }}
+      {{- if $writes }}
+      {{- if $mergeWrite }}
+        - uses: file-write
+          {{- if $masterOnly }}
+          if: {{ $masterGuard | quote }}
+          {{- end }}
+          config:
+            # outside ./repo, so it is never committed
+            path: ./kargo-promoted-values.yaml
+            overwrite: true
+            contents: |
+              {{- include "kp.tree" $tree | trim | nindent 14 }}
+        - uses: yaml-merge
+          {{- if $masterOnly }}
+          if: {{ $masterGuard | quote }}
+          {{- end }}
+          config:
+            inFiles:
+              - ./repo/{{ $envFile }}
+              - ./kargo-promoted-values.yaml
+            outFile: ./repo/{{ $envFile }}
+      {{- else }}
+        # yaml-update only replaces existing keys: seed them in the env file first
+        - uses: yaml-update
+          {{- if $masterOnly }}
+          if: {{ $masterGuard | quote }}
+          {{- end }}
+          config:
+            path: ./repo/{{ $envFile }}
+            updates:
+              {{- range $w := $writes }}
+              - key: {{ $w.key }}
+                value: {{ $w.value | quote }}
+              {{- end }}
+      {{- end }}
+      {{- end }}
+      {{- with $svc.extraSteps }}
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+        - uses: git-commit
+          {{- if $masterOnly }}
+          if: {{ $masterGuard | quote }}
+          {{- end }}
+          config:
+            path: ./repo
+            message: {{ printf "kargo: promote %s to %s" $svc.name $stage.name | quote }}
+        - uses: git-push
+          {{- if $masterOnly }}
+          if: {{ $masterGuard | quote }}
+          {{- end }}
+          config:
+            path: ./repo
+            targetBranch: {{ $stage.branch }}
+      {{- if $stage.argocdUpdate }}
+        - uses: argocd-update
+          {{- if $masterOnly }}
+          if: {{ $masterGuard | quote }}
+          {{- end }}
+          config:
+            apps:
+              - name: {{ $svc.argocdApp | default (printf "%s%s" ($k.argocdAppPrefix | default "") $svc.name) }}
+                namespace: {{ $stage.argocdNamespace | default "argocd" }}
+      {{- end }}
+{{- end }}
+{{- end }}
+{{- end }}

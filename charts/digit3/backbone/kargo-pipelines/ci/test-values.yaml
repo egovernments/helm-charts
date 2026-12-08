@@ -1,0 +1,60 @@
+# CI render: backbone (chart-only freight), core and lpms (chart + image), as in an env file.
+kargo-pipelines:
+  defaults:
+    git:
+      repoURL: https://github.com/egovernments/DIGIT-DevOps.git
+    argocdAppPrefix: ""
+    serviceDefaults:
+      freightCreationPolicy: Manual
+      interval: 5m0s
+      discoveryLimit: 20
+    stages:
+      - name: dev
+        branch: unified-sandbox
+        envFile: environments/unified-sandbox.yaml
+        argocdUpdate: true
+      - name: qa
+        from: dev
+        branch: unified-sandbox-qa
+        envFile: environments/unified-sandbox-qa.yaml
+        color: "#D64550"
+    masterOnlyStages: [qa]
+    teams:
+      - name: devops
+        role: admin
+        groups: ["egovernments:devops"]
+      - name: qa-promoters
+        role: promoter
+        promoteStages: [qa]
+        emails: [qa@example.org]
+  projects:
+    backbone:
+      chartRepo: https://helm.digit.org/digit3/backbone
+      freight: {image: false, chart: true}
+      services:
+        - kafka-kraft
+        - valkey
+        - {name: postgresql, valuesKey: postgres}
+    core:
+      chartRepo: https://helm.digit.org/digit3/core
+      chartSemver: "^3.0.0"
+      allowTags: '^(v?[0-9]+\.[0-9]+\.[0-9]+|master-[0-9a-f]{7,})$'
+      verify:
+        enabled: true
+        namespace: core
+      services:
+        - {name: workflow, dbMigration: true}
+        - {name: boundary, dbMigration: true, autoPromotion: {dev: true}}
+        - name: notification
+          extraUpdates:
+            - {key: env.RELEASE, value: '${{ imageFrom("docker.io/egovio/notification").Tag }}'}
+            - {rootKey: global.lastPromoted, value: notification}
+    lpms:
+      chartRepo: https://helm.digit.org/digit3/lpms
+      envFileWrite: update
+      services:
+        - {name: vc, dbMigration: true, envFiles: {dev: environments/unified-sandbox/20-lpms.yaml}}
+        - {name: license-admin, freight: {chart: false}}
+    retired:
+      enabled: false
+      services: [x]
