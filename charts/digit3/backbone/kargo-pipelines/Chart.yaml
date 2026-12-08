@@ -1,0 +1,15 @@
+apiVersion: v2
+name: kargo-pipelines
+description: Kargo promotion pipelines (Projects, Warehouses, Stages, RBAC, verification) for DIGIT products, configured from the environment file
+type: application
+# Seed version; later releases are bumped by the release workflow.
+version: 1.0.0
+# No appVersion: this chart deploys no image of its own (only Kargo custom resources).
+kubeVersion: ">=1.25.0-0"
+keywords:
+  - kargo
+  - gitops
+  - promotion
+annotations:
+  # Kargo control plane this chart's resources are written for (kargo.akuity.io/v1alpha1).
+  digit.org/kargo-version: "1.11.x"

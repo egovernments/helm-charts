@@ -1,0 +1,41 @@
+{{- range $k := include "kp.projects" $ | fromJsonArray }}
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Project
+metadata:
+  name: {{ $k.project }}
+  labels:
+    {{- include "kp.labels" $ | nindent 4 }}
+  annotations:
+    # The Project creates its namespace; everything else of the project lives in it.
+    argocd.argoproj.io/sync-wave: "-1"
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: ProjectConfig
+metadata:
+  name: {{ $k.project }}
+  namespace: {{ $k.project }}
+  labels:
+    {{- include "kp.labels" $ | nindent 4 }}
+spec:
+  {{- if and $k.services $k.stages }}
+  promotionPolicies:
+  {{- range $svc := $k.services }}
+  {{- range $stage := $k.stages }}
+    {{- $auto := $stage.autoPromotion | default false }}
+    {{- with $svc.autoPromotion }}{{ if hasKey . $stage.name }}{{ $auto = get . $stage.name }}{{ end }}{{ end }}
+    - stage: {{ $svc.name }}-{{ $stage.name }}
+      autoPromotionEnabled: {{ $auto }}
+  {{- end }}
+  {{- end }}
+  {{- else }}
+  # no services or stages yet (a bare key would serialize to null, which the CRD rejects)
+  promotionPolicies: []
+  {{- end }}
+  {{- with $k.webhookReceivers }}
+  # Kargo publishes each receiver's URL on .status.webhookReceivers[].url:
+  #   kubectl -n {{ $k.project }} get projectconfig {{ $k.project }} -o jsonpath='{.status.webhookReceivers[*].url}'
+  webhookReceivers:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+{{- end }}

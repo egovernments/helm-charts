@@ -1,0 +1,151 @@
+# kargo-pipelines: one release renders the Kargo pipelines of every project listed under `projects`.
+#
+# WHERE THE VALUES COME FROM
+#   Put everything under a top-level `kargo-pipelines:` block of the environment file and pass the
+#   whole environment file as a values file (Argo CD `valueFiles`, or `helmfile`). The block is
+#   merged over the keys below, so the environment file can override ANY default here.
+#   Passing the keys at the root (without the `kargo-pipelines:` wrapper) works too.
+#
+# HOW A PROJECT IS BUILT
+#   effective project = defaults  <-deep-merged-  projects.<name>
+#   effective service = project.serviceDefaults  <-deep-merged-  the service entry
+#   Maps merge key by key; lists (services, stages, teams, ...) are replaced as a whole;
+#   `false`, `0` and "" are honoured (they do override a default).
+#
+# WHAT A FREIGHT CARRIES (per project `freight:`, overridable per service `freight:`)
+#   image: true   the service's container image tag   -> <valuesKey>.image.tag
+#   chart: true   the service's packaged chart version -> <valuesKey>.chart-version
+#   configPath    (per service) a Git path promoted together with the image/chart
+#   extraSubscriptions (per service) any other Warehouse subscription, verbatim
+#
+#   backbone (chart only):      freight: {image: false, chart: true}
+#   core/lpms (chart + image):  freight: {image: true,  chart: true}
+#   image only (local chart):   freight: {image: true,  chart: false}
+
+# Defaults for every project. Each key can be set again in projects.<name> or per service.
+defaults:
+  # Image registry; a service's image is <registry>/<repo> (repo defaults to the service name).
+  registry: docker.io/egovio
+  # Helm repository of the services' charts, e.g. https://helm.digit.org/digit3/core.
+  chartRepo: ""
+  # Optional semver constraint for discovered chart versions, e.g. "^3.0.0".
+  chartSemver: ""
+  # Freight shape, see the header. Per service: `freight: {image: false}` etc.
+  freight:
+    image: true
+    chart: true
+
+  # Git repository holding the environment files Kargo writes to.
+  git:
+    repoURL: ""
+
+  # Where the promoted values are written, relative to the service's `valuesKey` block
+  # (valuesKey defaults to the service name) in the stage's envFile.
+  imageTagKey: image.tag
+  dbMigrationTagKey: initContainers.dbMigration.image.tag   # when the service sets dbMigration: true
+  chartVersionKey: chart-version
+
+  # merge  = yaml-merge: missing keys are created, nothing has to be seeded (recommended).
+  # update = yaml-update: only replaces keys that already exist in the env file.
+  envFileWrite: merge
+
+  # Image tags a Warehouse may discover (regex). Per service: allowTags / extraAllowTags.
+  allowTags: ""
+
+  # Stages whose promotion only accepts images whose tag matches masterTagRegex. A non-matching
+  # tag fails the Promotion before anything is written. Chart-only services are never guarded.
+  masterOnlyStages: []
+  masterTagRegex: "^master-"
+
+  # Prefix of the Argo CD Application of a service, used by a stage with argocdUpdate: true
+  # (Application name = <argocdAppPrefix><service>, or the service's `argocdApp`).
+  argocdAppPrefix: ""
+
+  # Branch whose `configPath` is watched. Default: the first stage's branch.
+  configBranch: ""
+
+  # Promotion path. Each stage:
+  #   name             required, e.g. dev / qa / uat
+  #   branch           required, branch Kargo commits to
+  #   envFile          required, env file on that branch (a service may override: envFile / envFiles.<stage>)
+  #   from             upstream stage; omitted = takes Freight straight from the Warehouse
+  #   direct: true     with `from`, ALSO accept Freight straight from the Warehouse
+  #   autoPromotion    default false (a service may override: autoPromotion.<stage>)
+  #   argocdUpdate     true = sync the service's Argo CD Application after the push (same cluster only)
+  #   argocdNamespace  default argocd
+  #   verifyKubeconfigSecret  Secret with a read-only kubeconfig of the stage's cluster (enables verify)
+  #   color            UI colour, e.g. "#6E56CF"
+  stages: []
+
+  # Applied to every service of the project before its own keys.
+  serviceDefaults:
+    freightCreationPolicy: Automatic   # Manual = assemble Freight in the UI
+    imageSelectionStrategy: NewestBuild
+    discoveryLimit: 10
+    cacheByTag: false
+    interval: 5m0s                     # how often the Warehouse looks for new versions
+
+  # Post-promotion verification (needs Argo Rollouts in the Kargo cluster).
+  verify:
+    enabled: false
+    namespace: egov                    # fallback namespace; per service `namespace`
+    image: alpine/k8s:1.34.1           # needs a shell + kubectl
+    timeoutSeconds: 600
+    stableSeconds: 60
+
+  # ProjectConfig.spec.webhookReceivers, verbatim (dockerhub, github, quay, ...). The referenced
+  # Secret must already exist in the project namespace.
+  webhookReceivers: []
+
+  # Kargo credentials, one Secret per entry in the project namespace (put them in the secrets file).
+  # Kargo needs write access to git.repoURL to push promotions.
+  #   credentials:
+  #     github:
+  #       type: git                 # git | image | helm
+  #       repoURL: https://github.com/egovernments/DIGIT-DevOps.git
+  #       repoURLIsRegex: false
+  #       username: <user>
+  #       password: <token>
+  #     # or a GitHub App: githubAppID / githubAppInstallationID / githubAppPrivateKey
+  credentials: {}
+
+  # GitHub teams / people allowed into the project. See README "Access".
+  #   - name: core-devs
+  #     role: admin | promoter | viewer
+  #     groups: ["<org>:<team-slug>"]
+  #     emails: [a@example.org]
+  #     promoteStages: [dev]       # promoter only: limit promotion to these stages
+  #     manageFreight: true        # create/edit/delete Freight in the project
+  teams: []
+  # Namespace scanned by the Kargo API server for global ServiceAccounts
+  # (GLOBAL_SERVICE_ACCOUNT_NAMESPACES). Default: the Kargo release namespace.
+  globalNamespace: kargo
+
+# Kargo projects, keyed by name (the name is also the project's namespace unless `project:` is set).
+# Every key of `defaults` can be set here. `enabled: false` skips a project.
+#
+#   projects:
+#     backbone:
+#       chartRepo: https://helm.digit.org/digit3/backbone
+#       freight: {image: false, chart: true}
+#       services: [kafka-kraft, valkey, {name: postgresql, valuesKey: postgres}]
+#     core:
+#       chartRepo: https://helm.digit.org/digit3/core
+#       services:
+#         - {name: workflow, dbMigration: true}
+#
+# Service keys (all optional except name; a plain string is just the name):
+#   name, enabled, freight {image, chart}, repo, chart, chartRepo, chartSemver, valuesKey,
+#   dbMigration, allowTags, extraAllowTags, imageSelectionStrategy, discoveryLimit, cacheByTag,
+#   interval, freightCreationPolicy, configPath, envFile, envFiles.<stage>, autoPromotion.<stage>,
+#   argocdApp, namespace, deploymentName, functionalCheck, extraSubscriptions, extraUpdates,
+#   extraSteps. See README "Service keys".
+projects: {}
+
+# Functional-check scripts by name, usable as functionalCheck.script next to the scripts shipped
+# in the chart's checks/ folder (superset.sh, clickhouse.sh, clickhouse-operator.sh).
+#   checks:
+#     my-service.sh: |
+#       #!/bin/sh
+#       kubectl -n "$NS" rollout status deploy/my-service --timeout="${TIMEOUT}s"
+checks: {}
