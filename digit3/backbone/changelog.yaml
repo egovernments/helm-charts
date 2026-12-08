@@ -1,4 +1,13 @@
 releases:
+  - date: "2026-12-08"
+    ref: "PR-262"
+    title: "feat(kargo-pipelines): package the Kargo pipelines chart"
+    author: "SriPadma8997-egov"
+    release_type: "major"
+    charts:
+      - name: "kargo-pipelines"
+        from: "0.0.0"
+        to: "1.0.0"
   - date: "2026-12-04"
     ref: "PR-252"
     title: "fix(openbao): bootstrap Job reaches the pod through the headless Service"
