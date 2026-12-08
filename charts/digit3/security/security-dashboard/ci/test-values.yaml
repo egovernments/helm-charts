@@ -1,0 +1,7 @@
+# Values chart-ci renders the chart with. An explicit host keeps the render
+# deterministic, and an existingSecret avoids seeding a random secret in CI.
+host: ci-test.digit.org
+secrets:
+  existingSecret: security-dashboard-ci
+postgres:
+  enabled: false

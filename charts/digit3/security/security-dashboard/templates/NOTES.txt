@@ -1,0 +1,15 @@
+security-dashboard is deployed.
+
+URL:      https://{{ .Values.host }}/{{ .Values.contextPath }}/
+Ingest:   POST https://{{ .Values.host }}/{{ .Values.contextPath }}/api/v1/ingest/
+{{ if .Values.secrets.ingestToken }}          (send header: Authorization: Bearer <INGEST_TOKEN>){{ end }}
+
+{{- if .Values.postgres.enabled }}
+Database: Postgres {{ .Values.postgres.host }}:{{ .Values.postgres.port }}/{{ .Values.postgres.database }}
+{{- else }}
+Database: SQLite (ephemeral unless persistence.enabled){{ end }}
+
+Override host / context-path / image:
+  helm upgrade --install security-dashboard ./helm/security-dashboard \
+    --set host=security.example.org --set contextPath=dashboard \
+    --set image.tag=<tag> --set postgres.host=<pg-host>

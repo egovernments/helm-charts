@@ -68,6 +68,7 @@ first_party:
 - digit3/health/beneficiary-idgen
 - digit3/health/health-service-request
 - digit3/security/dashboard
+- digit3/security/security-dashboard
 - digit3/studio/digit-studio
 - digit3/studio/public-service
 - digit3/studio/public-service-init

@@ -1,0 +1,17 @@
+apiVersion: v2
+name: security-dashboard
+description: Centralized Trivy vulnerability dashboard across GitHub orgs/repos - an Org > Repo > Service > Vulnerability tree with per-service secured-score, branch gates and a CI ingest API.
+type: application
+# No upstream dependency: this chart IS the dashboard (image egovio/security-dashboard,
+# a Django + DRF app). appVersion tracks the published image tag.
+version: 0.0.1
+appVersion: "v0.0.1"
+icon: https://security.digit.org/dashboard/static/scanner/favicon.svg
+keywords:
+  - security
+  - dashboard
+  - trivy
+  - vulnerability
+  - reporting
+sources:
+  - https://github.com/egovernments/helm-charts

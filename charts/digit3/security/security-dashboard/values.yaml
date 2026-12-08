@@ -1,0 +1,135 @@
+replicaCount: 1
+
+image:
+  repository: egovio/security-dashboard
+  tag: ""              # defaults to .Chart.AppVersion when empty
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+# ---- Routing: host/domain + base context-path, all overridable ----
+host: security.digit.org   # public domain
+contextPath: dashboard     # base context-path; app serves at https://<host>/<contextPath>
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations: {}
+  tls:
+    enabled: true
+    secretName: ""           # existing TLS secret; empty lets the controller/issuer manage it
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8000
+
+# ---- App configuration (env) ----
+config:
+  debug: false
+  logLevel: INFO
+  allowedHosts: "*"          # comma-separated; host is auto-appended
+  csrfTrusted: ""            # comma-separated scheme://host origins; host is auto-appended
+  gunicornWorkers: 3
+  gunicornTimeout: 60
+  sessionCookieSecure: true
+  csrfCookieSecure: true
+  runMigrations: true        # run `migrate` on container start
+
+  # ---- Branch gates + security scoring ----
+  branches: "master,develop"     # branch gates offered in the per-repo switcher
+  defaultBranch: master          # pre-selected branch
+  gateBlockSeverities: "CRITICAL"  # severities that block a gate when CI sends no explicit result
+  codeWeight: "0.4"              # secured-% weighting: code scan
+  imageWeight: "0.6"             # secured-% weighting: image scan (mirrors the engine)
+
+  # ---- GitHub (Code Build dispatcher + estate discovery). Token = secret below ----
+  githubApi: "https://api.github.com"
+  githubCacheTtl: 120
+  buildDispatchEnabled: false    # keep OFF until oauth2-proxy + per-user access check is live
+  buildWorkflowFile: build.yml
+  buildRunFilter: Build
+  buildConfigPath: build/build-config.yml
+
+  # ---- Estate: the CURATED repo list the dashboard shows (each appears
+  #      'not onboarded' until a scan arrives). Only these repos show — add or
+  #      remove them here, no code change. Entries may be a repo name, an
+  #      "org/name", or a GitHub URL; bare names use defaultOrg. ----
+  estate:
+    defaultOrg: egovernments     # org applied to bare repo names below
+    repos:
+      - health-campaign-services
+      - DIGIT-Core
+      - DIGIT-Studio
+      # - digitnxt/digit3                                  # org/name
+      # - https://github.com/egovernments/core-services    # or a URL
+    exclude: ""                  # "org/name" or bare repo names to skip, comma-separated
+    syncOnStart: true            # run `sync_estate` on container start
+    # Optional: also pull in EVERY repo of these orgs (needs GITHUB_TOKEN). Leave
+    # empty for a pure curated list.
+    orgs: ""
+    includeArchived: false
+    includeForks: false
+
+# Extra raw env vars: name/value pairs
+extraEnv: []
+
+# ---- Secrets (creds): create from values OR reference an existing Secret ----
+secrets:
+  # If existingSecret is set, it must provide keys: DJANGO_SECRET_KEY, INGEST_TOKEN,
+  # and (when postgres.enabled) POSTGRES_PASSWORD. Otherwise a Secret is created below.
+  # If existingSecret is set it must also carry GITHUB_TOKEN (read-only) when estate
+  # auto-discovery or the Code Build dispatcher is used.
+  existingSecret: ""
+  create: true
+  secretKey: ""              # Django SECRET_KEY (set in prod; generated per-release if blank)
+  ingestToken: ""            # bearer token required on the ingest API when non-empty
+  githubToken: ""            # read-only GitHub token for repo discovery + build listing
+
+# ---- Database: external Postgres (recommended) or in-memory SQLite fallback ----
+postgres:
+  enabled: true
+  host: ""                   # e.g. unified-dev-server.postgres.database.azure.com
+  port: 5432
+  database: securitydashboard
+  user: securitydashboard
+  password: ""               # used only when secrets.create and no existingSecret
+  sslmode: require
+  connMaxAge: 60
+  # Pull the password from a DIFFERENT existing secret/key (e.g. shared egov `db` secret)
+  passwordSecret:
+    name: ""
+    key: ""
+
+# SQLite needs a writable volume when postgres.enabled is false
+persistence:
+  enabled: false
+  size: 1Gi
+  storageClass: ""
+  mountPath: /app/data
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 192Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+serviceAccount:
+  create: true
+  name: ""
+
+podAnnotations: {}
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: false
+  capabilities:
+    drop: ["ALL"]
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
