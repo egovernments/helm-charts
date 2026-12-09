@@ -1,5 +1,14 @@
 releases:
   - date: "2026-12-09"
+    ref: "PR-269"
+    title: "feat(lpms): bump license-admin appVersion to v0.7.3"
+    author: "GJS2162"
+    release_type: "patch"
+    charts:
+      - name: "license-admin"
+        from: "3.0.3"
+        to: "3.0.4"
+  - date: "2026-12-09"
     ref: "PR-268"
     title: "feat(lpms): license-sandbox chart (v0.7.3)"
     author: "GJS2162"
