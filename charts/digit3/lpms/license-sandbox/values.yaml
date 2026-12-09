@@ -1,0 +1,28 @@
+labels:
+  app: "license-sandbox"
+  group: "lpms"
+
+ingress:
+  enabled: true
+  gateway: false        # SPA served directly by the pod
+  context: "license/sandbox"
+
+image:
+  repository: "license-sandbox"
+replicas: 1
+appType: "react"        # common injects API_PROXY_TARGET, VITE_API_PROXY_TARGET, VITE_POSTHOG_*
+httpPort: 80
+
+healthChecks:
+  enabled: true
+  livenessProbePath: "/health"
+  readinessProbePath: "/health"
+
+resources: |
+  requests:
+    cpu: "50m"
+    memory: "64Mi"
+  limits:
+    cpu: "200m"
+    memory: "256Mi"
+
