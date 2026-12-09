@@ -50,8 +50,8 @@ Shared infrastructure endpoints (database, Kafka, Redis, Vault, OpenTelemetry) a
 
 | Key | Env var | Description | Default |
 |---|---|---|---|
-| `ingress.context` | - | Gateway route segment | `individual` |
-| `context-path` | `SERVER_CONTEXT_PATH` | App servlet context path; blank derives `/<ingress.context>` so the app and gateway route stay in sync | `""` -> `/individual` |
+| `ingress.context` | - | Gateway route segment | `individuals` |
+| `context-path` | `SERVER_CONTEXT_PATH` | App servlet context path; blank derives `/<ingress.context>` so the app and gateway route stay in sync | `""` -> `/individuals` |
 | `canonical-api-prefix` | `CANONICAL_API_PREFIX` | Canonical API path prefix | `canonical` |
 | `log-level` | `LOG_LEVEL` | Application log level | `DEBUG` |
 

@@ -102,8 +102,8 @@ Collaborating service hosts come from `egov-service-host` (see the platform tabl
 | `billing-payments-validate-path` | `BILLING_PAYMENTS_VALIDATE_PATH` | Billing validate-payment path | `billing/v3/payments/validate` |
 | `registry-data-search-path` | `REGISTRY_DATA_SEARCH_PATH` | Registry data search path (AXIS bank-account lookup) | `registry/v3/{schemaCode}/data/_search` |
 | `registry-bank-account-schema` | `REGISTRY_BANK_ACCOUNT_SCHEMA` | Registry schema code for bank accounts | `bank-account` |
-| `individual-create-path` | `INDIVIDUAL_CREATE_PATH` | Individual create path | `individual/v3/individuals` |
-| `individual-search-path` | `INDIVIDUAL_SEARCH_PATH` | Individual search path | `individual/v3/individuals` |
+| `individual-create-path` | `INDIVIDUAL_CREATE_PATH` | Individual create path | `individuals/v3/individuals` |
+| `individual-search-path` | `INDIVIDUAL_SEARCH_PATH` | Individual search path | `individuals/v3/individuals` |
 | `user-create-enabled` | `PG_IS_USER_CREATE_ENABLED` | Create user on payment | `false` |
 
 ### Tenant / schema separation
