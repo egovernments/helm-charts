@@ -63,7 +63,7 @@ Shared infrastructure endpoints (database, Kafka, Redis, Keycloak, OpenTelemetry
 | `idgen-enabled` | `IDGEN_ENABLED` | Call IdGen for code generation | `true` |
 | `boundary-path` | `BOUNDARY_PATH` | Boundary relationship endpoint path | `boundary/v3/relationship` |
 | `boundary-enabled` | `BOUNDARY_ENABLED` | Call the boundary service | `true` |
-| `individual-path` | `INDIVIDUAL_PATH` | Individual registry endpoint path | `individual/v3/individuals` |
+| `individual-path` | `INDIVIDUAL_PATH` | Individual registry endpoint path | `individuals/v3/individuals` |
 | `individual-enabled` | `INDIVIDUAL_ENABLED` | Call the individual service | `true` |
 
 ### Keycloak
