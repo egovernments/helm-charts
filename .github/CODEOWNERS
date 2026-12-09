@@ -1,3 +1,3 @@
 # Code owners for egovernments/helm-charts.
 # master merges are restricted to these owners via branch protection push restrictions.
-*       @shivam-eGov @SriPadma8997-egov @nikhilmulinti
+* @shivam-eGov @SriPadma8997-egov @nikhilmulinti
