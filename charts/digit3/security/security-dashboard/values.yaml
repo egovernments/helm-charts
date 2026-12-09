@@ -39,6 +39,7 @@ config:
   branches: "master,develop"     # branch gates offered in the per-repo switcher
   defaultBranch: master          # pre-selected branch
   gateBlockSeverities: "CRITICAL"  # severities that block a gate when CI sends no explicit result
+  staleAfterDays: 7              # a repo's scan is flagged stale after this many days
   codeWeight: "0.4"              # secured-% weighting: code scan
   imageWeight: "0.6"             # secured-% weighting: image scan (mirrors the engine)
 

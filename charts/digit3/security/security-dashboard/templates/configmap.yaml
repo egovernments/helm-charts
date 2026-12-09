@@ -20,7 +20,7 @@ data:
   BRANCHES: {{ .Values.config.branches | quote }}
   DEFAULT_BRANCH: {{ .Values.config.defaultBranch | quote }}
   GATE_BLOCK_SEVERITIES: {{ .Values.config.gateBlockSeverities | quote }}
-  STALE_AFTER_DAYS: {{ .Values.config.staleAfterDays | quote }}
+  STALE_AFTER_DAYS: {{ .Values.config.staleAfterDays | default 7 | quote }}
   CODE_WEIGHT: {{ .Values.config.codeWeight | quote }}
   IMAGE_WEIGHT: {{ .Values.config.imageWeight | quote }}
   # ---- GitHub (Code Build dispatcher + estate discovery) ----
