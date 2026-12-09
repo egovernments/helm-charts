@@ -1,5 +1,14 @@
 releases:
   - date: "2026-12-09"
+    ref: "PR-266"
+    title: "fix(security-dashboard): favicon (appVersion v0.0.2)"
+    author: "shivam-eGov"
+    release_type: "patch"
+    charts:
+      - name: "security-dashboard"
+        from: "0.0.2"
+        to: "0.0.3"
+  - date: "2026-12-09"
     ref: "PR-264"
     title: "fix(security-dashboard): STALE_AFTER_DAYS default + collapse doubled name (0.0.2)"
     author: "shivam-eGov"
