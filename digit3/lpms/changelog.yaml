@@ -1,4 +1,16 @@
 releases:
+  - date: "2026-12-09"
+    ref: "PR-265"
+    title: "feat(lpms): bump license-certificate and vc appVersion to v0.7.2"
+    author: "GJS2162"
+    release_type: "patch"
+    charts:
+      - name: "license-certificate"
+        from: "3.0.3"
+        to: "3.0.4"
+      - name: "vc"
+        from: "3.0.3"
+        to: "3.0.4"
   - date: "2026-12-07"
     ref: "PR-260"
     title: "chore(lpms): appVersion v0.7.1 for LPMS UI charts"
