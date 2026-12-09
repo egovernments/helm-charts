@@ -1,5 +1,11 @@
 replicaCount: 1
 
+# Recreate, not RollingUpdate: the SQLite data PVC is ReadWriteOnce, so a rolling
+# update deadlocks on Multi-Attach (the new pod cannot mount the volume until the
+# old pod releases it). Set to RollingUpdate only with postgres + no RWO PVC.
+strategy:
+  type: Recreate
+
 image:
   repository: egovio/security-dashboard
   tag: ""              # defaults to .Chart.AppVersion when empty

@@ -6,6 +6,8 @@ metadata:
     {{- include "security-dashboard.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.replicaCount }}
+  strategy:
+    type: {{ .Values.strategy.type | default "Recreate" }}
   selector:
     matchLabels:
       {{- include "security-dashboard.selectorLabels" . | nindent 6 }}
