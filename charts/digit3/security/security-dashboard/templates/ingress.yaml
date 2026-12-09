@@ -31,4 +31,41 @@ spec:
                 name: {{ include "security-dashboard.fullname" . }}
                 port:
                   number: {{ .Values.service.port }}
+{{- if .Values.ingress.apiNoAuth.enabled }}
+---
+# Separate ingress for the token-authenticated write API (/<contextPath>/api/v1:
+# ingest + onboard). It carries NO auth annotations, so when the main ingress is
+# behind an external auth gate (oauth2-proxy via auth-url) this more-specific
+# prefix bypasses it and CI can POST with INGEST_TOKEN. The endpoints still
+# enforce the bearer token themselves; UI routes stay on the gated ingress.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "security-dashboard.fullname" . }}-api
+  labels:
+    {{- include "security-dashboard.labels" . | nindent 4 }}
+spec:
+  {{- with .Values.ingress.className }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  {{- if .Values.ingress.tls.enabled }}
+  tls:
+    - hosts:
+        - {{ .Values.host | quote }}
+      {{- with .Values.ingress.tls.secretName }}
+      secretName: {{ . }}
+      {{- end }}
+  {{- end }}
+  rules:
+    - host: {{ .Values.host | quote }}
+      http:
+        paths:
+          - path: /{{ .Values.contextPath }}/api/v1
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "security-dashboard.fullname" . }}
+                port:
+                  number: {{ .Values.service.port }}
+{{- end }}
 {{- end }}

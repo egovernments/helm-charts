@@ -14,6 +14,13 @@ ingress:
   enabled: true
   className: nginx
   annotations: {}
+  # When the UI is fronted by an external auth gate (oauth2-proxy via the
+  # auth-url annotation above), enable this to render a SECOND ingress for the
+  # token-authenticated write API (/<contextPath>/api/v1) without those auth
+  # annotations, so CI can POST scans with INGEST_TOKEN. The endpoints still
+  # require the bearer token; keep it off when there is no external gate.
+  apiNoAuth:
+    enabled: false
   tls:
     enabled: true
     secretName: ""           # existing TLS secret; empty lets the controller/issuer manage it
