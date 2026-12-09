@@ -103,7 +103,7 @@ vault-enabled: "true"
 heap: "-XX:InitialRAMPercentage=50.0 -XX:MaxRAMPercentage=75.0"
 
 # ── App config (overridable per env) ──────────────────────────────────────────
-context-path: ""  # blank -> /<ingress.context>
+context-path: "/individuals"  # explicit; keep in sync with ingress.context (blank -> /<ingress.context>)
 canonical-api-prefix: "canonical"
 log-level: "DEBUG"
 idgen-path: "idgen/v3/generate"
