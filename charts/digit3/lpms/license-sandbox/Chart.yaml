@@ -1,0 +1,11 @@
+apiVersion: v2
+name: license-sandbox
+description: LPMS sandbox UI and the sandbox plugin loaded by the admin UI (digitnxt)
+type: application
+version: 3.0.0
+# appVersion seeds the image tag; promoted per env by Kargo.
+appVersion: "v0.7.3"
+dependencies:
+  - name: common
+    version: 3.3.0
+    repository: https://helm.digit.org/digit3/common

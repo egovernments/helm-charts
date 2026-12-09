@@ -84,6 +84,7 @@ first_party:
 - digit3/lpms/license-certificate
 - digit3/lpms/license-citizen
 - digit3/lpms/license-employee
+- digit3/lpms/license-sandbox
 - digit3/lpms/license-validator
 - digit3/lpms/schema-registry
 - digit3/lpms/telemetry-dashboard
