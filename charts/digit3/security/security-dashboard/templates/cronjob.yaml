@@ -36,11 +36,16 @@ spec:
               imagePullPolicy: {{ .Values.image.pullPolicy }}
               securityContext: {{- toYaml .Values.securityContext | nindent 16 }}
               command: ["/bin/sh", "-c"]
+              # One line per poll; each command records its own cluster's state,
+              # so a failure on one cluster never aborts the others (no set -e).
               args:
-                - >-
-                  python manage.py poll_kubescape {{ .Values.posture.cluster }}
-                  --framework {{ .Values.posture.framework }} &&
+                - |-
+                  python manage.py poll_kubescape {{ .Values.posture.cluster }} --framework {{ .Values.posture.framework }}
                   python manage.py poll_policies --cluster {{ .Values.posture.cluster }}
+                  {{- range .Values.posture.remoteClusters }}
+                  python manage.py poll_kubescape {{ .name }} --framework {{ $.Values.posture.framework }} --server {{ .server }} --token-file /remote/{{ .name }}/token --ca-file /remote/{{ .name }}/ca.crt
+                  python manage.py poll_policies --cluster {{ .name }} --server {{ .server }} --token-file /remote/{{ .name }}/token --ca-file /remote/{{ .name }}/ca.crt
+                  {{- end }}
               envFrom:
                 - configMapRef:
                     name: {{ include "security-dashboard.fullname" . }}
@@ -58,6 +63,22 @@ spec:
                       key: {{ .Values.postgres.passwordSecret.key | default "POSTGRES_PASSWORD" }}
                 {{- end }}
               resources: {{- toYaml .Values.posture.resources | nindent 16 }}
+              {{- with .Values.posture.remoteClusters }}
+              volumeMounts:
+                {{- range . }}
+                - name: remote-{{ .name }}
+                  mountPath: /remote/{{ .name }}
+                  readOnly: true
+                {{- end }}
+              {{- end }}
+          {{- with .Values.posture.remoteClusters }}
+          volumes:
+            {{- range . }}
+            - name: remote-{{ .name }}
+              secret:
+                secretName: {{ .secretName }}
+            {{- end }}
+          {{- end }}
           {{- with .Values.nodeSelector }}
           nodeSelector:
             {{- toYaml . | nindent 12 }}

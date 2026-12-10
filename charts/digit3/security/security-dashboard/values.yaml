@@ -107,6 +107,13 @@ posture:
       memory: 768Mi
   rbac:
     create: true                # ClusterRole + binding granting read on Kubescape + Kyverno
+  # Additional clusters to collect from the SAME CronJob, each via a read-only
+  # token Secret (keys: token, ca.crt) mounted at /remote/<name> and the target
+  # API server URL. A cluster without Kubescape/Kyverno shows as "not onboarded".
+  remoteClusters: []
+  #  - name: unified-qa
+  #    server: "https://unified-qa-xxxx.hcp.centralindia.azmk8s.io:443"
+  #    secretName: dashboard-collector-unified-qa
 
 # ---- Secrets (creds): create from values OR reference an existing Secret ----
 secrets:
