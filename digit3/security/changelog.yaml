@@ -1,5 +1,14 @@
 releases:
   - date: "2026-12-10"
+    ref: "PR-277"
+    title: "feat(security-dashboard): multi-cluster posture collection"
+    author: "shivam-eGov"
+    release_type: "patch"
+    charts:
+      - name: "security-dashboard"
+        from: "0.0.5"
+        to: "0.0.6"
+  - date: "2026-12-10"
     ref: "PR-276"
     title: "security-dashboard: in-cluster Kubescape + Kyverno posture collector"
     author: "shivam-eGov"
