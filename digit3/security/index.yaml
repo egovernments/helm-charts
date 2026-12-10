@@ -3,7 +3,7 @@ entries:
   dashboard:
     - apiVersion: v2
       appVersion: 1.2.3
-      created: "2026-12-10T12:30:05.220521535Z"
+      created: "2026-12-10T17:20:59.024843391Z"
       description: Internal security dashboard - Kubescape findings and Kyverno policy violations across the unified environments, served behind oauth2-proxy
       digest: 73c34652fb5c8f6015561c910190e45ee030abc28236a03d96c7a6892a5301b7
       keywords:
@@ -19,7 +19,7 @@ entries:
       version: 1.3.0
     - apiVersion: v2
       appVersion: 1.2.3
-      created: "2026-12-10T12:30:05.219029972Z"
+      created: "2026-12-10T17:20:59.023308584Z"
       description: Internal security dashboard - Kubescape findings and Kyverno policy violations across the unified environments, served behind oauth2-proxy
       digest: 714dc3766fa52b4bdc865bae2b594e99dd2dc6ee0e1bd1e95337013939c8b983
       keywords:
@@ -35,7 +35,7 @@ entries:
       version: 1.2.3
     - apiVersion: v2
       appVersion: 1.2.2
-      created: "2026-12-10T12:30:05.217580356Z"
+      created: "2026-12-10T17:20:59.021902999Z"
       description: Internal security dashboard - Kubescape findings and Kyverno policy violations across the unified environments, served behind oauth2-proxy
       digest: c912ff65f29cef18a97a6777006d951079a3ef4bd9ce59c360a15761e3e5d228
       keywords:
@@ -51,7 +51,7 @@ entries:
       version: 1.2.2
     - apiVersion: v2
       appVersion: 1.2.1
-      created: "2026-12-10T12:30:05.214940878Z"
+      created: "2026-12-10T17:20:59.020534814Z"
       description: Internal security dashboard - Kubescape findings and Kyverno policy violations across the unified environments, served behind oauth2-proxy
       digest: 8440ebf5c9562b87f161b636d8677ac1c1d5409a6aaf4f66a374e9d27238b11b
       keywords:
@@ -67,7 +67,7 @@ entries:
       version: 1.2.1
     - apiVersion: v2
       appVersion: 1.2.0
-      created: "2026-12-10T12:30:05.213493036Z"
+      created: "2026-12-10T17:20:59.019095496Z"
       description: Internal security dashboard - Kubescape findings and Kyverno policy violations across the unified environments, served behind oauth2-proxy
       digest: 888b147d501af7c01053854696b0bc90288a2246c282434b3ca8c693be73e9d3
       keywords:
@@ -83,7 +83,7 @@ entries:
       version: 1.2.0
     - apiVersion: v2
       appVersion: 1.1.0
-      created: "2026-12-10T12:30:05.212156842Z"
+      created: "2026-12-10T17:20:59.016825404Z"
       description: Internal security dashboard - Kubescape findings and Kyverno policy violations across the unified environments, served behind oauth2-proxy
       digest: d7c33eb796fe70aed7aeac636dfd7fa065f29c33099db70cb9765421704cd7a8
       keywords:
@@ -99,7 +99,7 @@ entries:
       version: 1.1.0
     - apiVersion: v2
       appVersion: 1.0.0
-      created: "2026-12-10T12:30:05.210967542Z"
+      created: "2026-12-10T17:20:59.015512091Z"
       description: Internal security dashboard - Kubescape findings and Kyverno policy violations across the unified environments, served behind oauth2-proxy
       digest: c5c6c94d153956030fc8032b6bc33f7a6bb841da198673b44d3295c7c10b86ef
       keywords:
@@ -116,7 +116,7 @@ entries:
   kubescape:
     - apiVersion: v2
       appVersion: 1.42.0
-      created: "2026-12-10T12:30:05.239814183Z"
+      created: "2026-12-10T17:20:59.043527405Z"
       dependencies:
         - name: kubescape-operator
           repository: https://kubescape.github.io/helm-charts/
@@ -140,7 +140,7 @@ entries:
       version: 1.1.1
     - apiVersion: v2
       appVersion: 1.42.0
-      created: "2026-12-10T12:30:05.233801419Z"
+      created: "2026-12-10T17:20:59.037885178Z"
       dependencies:
         - name: kubescape-operator
           repository: https://kubescape.github.io/helm-charts/
@@ -164,7 +164,7 @@ entries:
       version: 1.1.0
     - apiVersion: v2
       appVersion: 1.42.0
-      created: "2026-12-10T12:30:05.227655588Z"
+      created: "2026-12-10T17:20:59.031335794Z"
       dependencies:
         - name: kubescape-operator
           repository: https://kubescape.github.io/helm-charts/
@@ -189,7 +189,7 @@ entries:
   kyverno:
     - apiVersion: v2
       appVersion: v1.20.0
-      created: "2026-12-10T12:30:05.331634872Z"
+      created: "2026-12-10T17:20:59.159160241Z"
       dependencies:
         - name: kyverno
           repository: https://kyverno.github.io/kyverno/
@@ -216,7 +216,7 @@ entries:
       version: 1.1.0
     - apiVersion: v2
       appVersion: v1.20.0
-      created: "2026-12-10T12:30:05.301369165Z"
+      created: "2026-12-10T17:20:59.129363312Z"
       dependencies:
         - name: kyverno
           repository: https://kyverno.github.io/kyverno/
@@ -243,7 +243,7 @@ entries:
       version: 1.0.1
     - apiVersion: v2
       appVersion: v1.20.0
-      created: "2026-12-10T12:30:05.272205587Z"
+      created: "2026-12-10T17:20:59.084353213Z"
       dependencies:
         - name: kyverno
           repository: https://kyverno.github.io/kyverno/
@@ -270,8 +270,27 @@ entries:
       version: 1.0.0
   security-dashboard:
     - apiVersion: v2
+      appVersion: v0.0.5
+      created: "2026-12-10T17:20:59.16349686Z"
+      description: Centralized Trivy vulnerability dashboard across GitHub orgs/repos - an Org > Repo > Service > Vulnerability tree with per-service secured-score, branch gates and a CI ingest API.
+      digest: c8a5be42a8338e2116d256767d1191045213889de25a971cc673176be0a41a24
+      icon: https://security.digit.org/dashboard/static/scanner/favicon.svg
+      keywords:
+        - security
+        - dashboard
+        - trivy
+        - vulnerability
+        - reporting
+      name: security-dashboard
+      sources:
+        - https://github.com/egovernments/helm-charts
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/security/security-dashboard/security-dashboard-0.0.7.tgz
+      version: 0.0.7
+    - apiVersion: v2
       appVersion: v0.0.4
-      created: "2026-12-10T12:30:05.335225894Z"
+      created: "2026-12-10T17:20:59.162831027Z"
       description: Centralized Trivy vulnerability dashboard across GitHub orgs/repos - an Org > Repo > Service > Vulnerability tree with per-service secured-score, branch gates and a CI ingest API.
       digest: 771af491bda5a56f83a90eba40ee34eab93f022fb9d3d45abfc4959bb2eed11f
       icon: https://security.digit.org/dashboard/static/scanner/favicon.svg
@@ -290,7 +309,7 @@ entries:
       version: 0.0.6
     - apiVersion: v2
       appVersion: v0.0.3
-      created: "2026-12-10T12:30:05.334560322Z"
+      created: "2026-12-10T17:20:59.162156778Z"
       description: Centralized Trivy vulnerability dashboard across GitHub orgs/repos - an Org > Repo > Service > Vulnerability tree with per-service secured-score, branch gates and a CI ingest API.
       digest: b258fbefea08b999f3805951691afac6b5d384d0d9b27375c540421e7300e77a
       icon: https://security.digit.org/dashboard/static/scanner/favicon.svg
@@ -309,7 +328,7 @@ entries:
       version: 0.0.5
     - apiVersion: v2
       appVersion: v0.0.2
-      created: "2026-12-10T12:30:05.33389463Z"
+      created: "2026-12-10T17:20:59.161471458Z"
       description: Centralized Trivy vulnerability dashboard across GitHub orgs/repos - an Org > Repo > Service > Vulnerability tree with per-service secured-score, branch gates and a CI ingest API.
       digest: 653c1a46a16ee99657f7281f6af14e9f99c76e3c409d2feaf3a62503ac5186f3
       icon: https://security.digit.org/dashboard/static/scanner/favicon.svg
@@ -328,7 +347,7 @@ entries:
       version: 0.0.4
     - apiVersion: v2
       appVersion: v0.0.2
-      created: "2026-12-10T12:30:05.333334715Z"
+      created: "2026-12-10T17:20:59.160905902Z"
       description: Centralized Trivy vulnerability dashboard across GitHub orgs/repos - an Org > Repo > Service > Vulnerability tree with per-service secured-score, branch gates and a CI ingest API.
       digest: 9f1c108901aa2180c8c20be7f25deeb0af4174d97e12a0b60762c58b75ffdb74
       icon: https://security.digit.org/dashboard/static/scanner/favicon.svg
@@ -347,7 +366,7 @@ entries:
       version: 0.0.3
     - apiVersion: v2
       appVersion: v0.0.1
-      created: "2026-12-10T12:30:05.332771063Z"
+      created: "2026-12-10T17:20:59.160299168Z"
       description: Centralized Trivy vulnerability dashboard across GitHub orgs/repos - an Org > Repo > Service > Vulnerability tree with per-service secured-score, branch gates and a CI ingest API.
       digest: 1e2881bdce7b85c19964eb07305703f6c8041d79f2aee59cd5ce122d44355ec4
       icon: https://security.digit.org/dashboard/static/scanner/favicon.svg
@@ -366,7 +385,7 @@ entries:
       version: 0.0.2
     - apiVersion: v2
       appVersion: v0.0.1
-      created: "2026-12-10T12:30:05.332223471Z"
+      created: "2026-12-10T17:20:59.159747969Z"
       description: Centralized Trivy vulnerability dashboard across GitHub orgs/repos - an Org > Repo > Service > Vulnerability tree with per-service secured-score, branch gates and a CI ingest API.
       digest: 2381bdef0a8e6558c5f512c800cc832908d858c4cfd7875b2970b342450377e6
       icon: https://security.digit.org/dashboard/static/scanner/favicon.svg
@@ -383,4 +402,4 @@ entries:
       urls:
         - https://helm.digit.org/digit3/security/security-dashboard/security-dashboard-0.0.1.tgz
       version: 0.0.1
-generated: "2026-12-10T12:30:05.209971193Z"
+generated: "2026-12-10T17:20:59.014711165Z"
