@@ -5,7 +5,7 @@ labels:
 ingress:
   enabled: true
   gateway: false        # SPA served directly by the pod
-  context: "license/sandbox"
+  context: ""          # site root (try.digit.org/): the image serves at / from v0.7.4
 
 image:
   repository: "license-sandbox"
@@ -15,8 +15,10 @@ httpPort: 80
 
 healthChecks:
   enabled: true
-  livenessProbePath: "/health"
-  readinessProbePath: "/health"
+  # common builds the probe path as "/{context}{probePath}"; with an empty context, no
+  # leading slash here, so the pod is probed at /health (not //health).
+  livenessProbePath: "health"
+  readinessProbePath: "health"
 
 resources: |
   requests:
