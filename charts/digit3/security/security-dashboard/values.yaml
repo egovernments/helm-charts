@@ -42,6 +42,12 @@ config:
   csrfCookieSecure: true
   runMigrations: true        # run `migrate` on container start
 
+  # Full-page cache for read-only views (seconds); 0 disables. Shared across
+  # replicas when redisUrl is set, else per-pod in-memory. Keeps the UI snappy
+  # under load since posture data only refreshes on the collector's schedule.
+  viewCacheTtl: 180
+  redisUrl: ""
+
   # ---- Branch gates + security scoring ----
   branches: "master,develop"     # branch gates offered in the per-repo switcher
   defaultBranch: master          # pre-selected branch
@@ -80,6 +86,27 @@ config:
 
 # Extra raw env vars: name/value pairs
 extraEnv: []
+
+# ---- Runtime security posture (Kubescape CIS config + image CVEs, Kyverno) ----
+# A CronJob reads the Kubescape aggregated API and Kyverno PolicyReports from
+# THIS cluster and writes the posture into the dashboard DB; the web pods only
+# read it. Collection is fully out-of-band, so page loads never touch the
+# cluster. Needs the cluster-wide READ RBAC below (Kubescape + Kyverno only).
+posture:
+  enabled: true
+  cluster: unified-dev          # name this cluster is filed under in the dashboard
+  framework: cis-v1.12.0        # CIS benchmark the compliance score is reported against
+  schedule: "23 */6 * * *"      # every 6h (cluster scans themselves run nightly)
+  # Short-lived job; sized for the per-object GETs + multi-MB CVE manifests.
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 768Mi
+  rbac:
+    create: true                # ClusterRole + binding granting read on Kubescape + Kyverno
 
 # ---- Secrets (creds): create from values OR reference an existing Secret ----
 secrets:

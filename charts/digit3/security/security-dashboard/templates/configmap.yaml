@@ -16,6 +16,12 @@ data:
   SESSION_COOKIE_SECURE: {{ ternary "1" "0" .Values.config.sessionCookieSecure | quote }}
   CSRF_COOKIE_SECURE: {{ ternary "1" "0" .Values.config.csrfCookieSecure | quote }}
   RUN_MIGRATIONS: {{ ternary "1" "0" .Values.config.runMigrations | quote }}
+  # ---- Runtime security posture (Kubescape + Kyverno) ----
+  POSTURE_DEFAULT_CLUSTER: {{ .Values.posture.cluster | quote }}
+  VIEW_CACHE_TTL: {{ .Values.config.viewCacheTtl | default 180 | quote }}
+  {{- if .Values.config.redisUrl }}
+  REDIS_URL: {{ .Values.config.redisUrl | quote }}
+  {{- end }}
   # ---- Branch gates + security scoring ----
   BRANCHES: {{ .Values.config.branches | quote }}
   DEFAULT_BRANCH: {{ .Values.config.defaultBranch | quote }}

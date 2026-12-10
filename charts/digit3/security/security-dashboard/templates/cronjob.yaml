@@ -1,0 +1,73 @@
+{{- if .Values.posture.enabled }}
+# Collects Kubescape CIS configuration + image-CVE posture and Kyverno policy
+# violations from this cluster into the dashboard DB. Runs in-cluster with the
+# ServiceAccount token (RBAC in rbac.yaml); the web pods only read the result.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "security-dashboard.fullname" . }}-posture
+  labels:
+    {{- include "security-dashboard.labels" . | nindent 4 }}
+spec:
+  schedule: {{ .Values.posture.schedule | quote }}
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 300
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 1800
+      template:
+        metadata:
+          labels:
+            {{- include "security-dashboard.selectorLabels" . | nindent 12 }}
+        spec:
+          restartPolicy: Never
+          serviceAccountName: {{ include "security-dashboard.serviceAccountName" . }}
+          {{- with .Values.imagePullSecrets }}
+          imagePullSecrets:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          securityContext: {{- toYaml .Values.podSecurityContext | nindent 12 }}
+          containers:
+            - name: collect
+              image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              securityContext: {{- toYaml .Values.securityContext | nindent 16 }}
+              command: ["/bin/sh", "-c"]
+              args:
+                - >-
+                  python manage.py poll_kubescape {{ .Values.posture.cluster }}
+                  --framework {{ .Values.posture.framework }} &&
+                  python manage.py poll_policies --cluster {{ .Values.posture.cluster }}
+              envFrom:
+                - configMapRef:
+                    name: {{ include "security-dashboard.fullname" . }}
+              env:
+                - name: DJANGO_SECRET_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ include "security-dashboard.secretName" . }}
+                      key: DJANGO_SECRET_KEY
+                {{- if .Values.postgres.enabled }}
+                - name: POSTGRES_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ .Values.postgres.passwordSecret.name | default (include "security-dashboard.secretName" .) }}
+                      key: {{ .Values.postgres.passwordSecret.key | default "POSTGRES_PASSWORD" }}
+                {{- end }}
+              resources: {{- toYaml .Values.posture.resources | nindent 16 }}
+          {{- with .Values.nodeSelector }}
+          nodeSelector:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.tolerations }}
+          tolerations:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.affinity }}
+          affinity:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+{{- end }}
