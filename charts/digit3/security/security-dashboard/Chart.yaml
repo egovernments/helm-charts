@@ -4,7 +4,7 @@ description: Centralized Trivy vulnerability dashboard across GitHub orgs/repos 
 type: application
 # No upstream dependency: this chart IS the dashboard (image egovio/security-dashboard,
 # a Django + DRF app). appVersion tracks the published image tag.
-version: 0.0.6
+version: 0.0.7
 appVersion: "v0.0.5"
 icon: https://security.digit.org/dashboard/static/scanner/favicon.svg
 keywords:
