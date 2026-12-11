@@ -1,5 +1,14 @@
 releases:
   - date: "2026-12-11"
+    ref: "PR-286"
+    title: "security-dashboard v0.0.11: auto-refresh recent runs after dispatch"
+    author: "shivam-eGov"
+    release_type: "patch"
+    charts:
+      - name: "security-dashboard"
+        from: "0.0.12"
+        to: "0.0.13"
+  - date: "2026-12-11"
     ref: "PR-285"
     title: "security-dashboard v0.0.10: fix Code Build dispatch inputs"
     author: "shivam-eGov"
