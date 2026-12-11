@@ -4,7 +4,7 @@ description: LPMS admin UI (digitnxt)
 type: application
 version: 3.0.6
 # appVersion seeds the image tag; promoted per env by Kargo.
-appVersion: "v0.7.5"
+appVersion: "v0.7.6"
 dependencies:
   - name: common
     version: 3.3.0
