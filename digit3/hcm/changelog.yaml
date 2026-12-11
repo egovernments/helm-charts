@@ -1,4 +1,13 @@
 releases:
+  - date: "2026-12-11"
+    ref: "PR-291"
+    title: "Add the DIGIT 3 HCM Excel ingestion chart"
+    author: "yogirajh007"
+    release_type: "minor"
+    charts:
+      - name: "excel-ingestion"
+        from: "0.0.0"
+        to: "3.0.0"
   - date: "2026-12-07"
     ref: "dispatch-283"
     title: "manual dispatch"
