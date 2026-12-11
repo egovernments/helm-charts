@@ -1,0 +1,71 @@
+labels:
+  app: excel-ingestion
+  group: hcm
+
+ingress:
+  enabled: true
+  gateway: true
+  context: excel-ingestion
+
+image:
+  repository: excel-ingestion
+replicas: 1
+appType: java
+
+initContainers:
+  dbMigration:
+    enabled: true
+    schemaTable: excel_ingestion_flyway_history
+    image:
+      repository: excel-ingestion-db
+    extraEnv: |
+      - name: SCHEMA_NAME
+        value: public
+
+healthChecks:
+  enabled: true
+  readinessProbe: |
+    tcpSocket:
+      port: http
+    periodSeconds: 5
+  livenessProbe: |
+    tcpSocket:
+      port: http
+    initialDelaySeconds: 30
+    periodSeconds: 30
+
+resources: |
+  requests:
+    cpu: 250m
+    memory: 1Gi
+  limits:
+    cpu: "2"
+    memory: 3Gi
+
+env: |
+  - name: JAVA_TOOL_OPTIONS
+    value: "-Xms256m -Xmx2g -XX:+ExitOnOutOfMemoryError"
+  - name: DIGIT_SERVICES_BOUNDARY_BASE_URL
+    valueFrom:
+      configMapKeyRef: { name: egov-service-host, key: boundary }
+  - name: DIGIT_SERVICES_MDMS_BASE_URL
+    valueFrom:
+      configMapKeyRef: { name: egov-service-host, key: mdms-v2 }
+  - name: DIGIT_SERVICES_FILESTORE_BASE_URL
+    valueFrom:
+      configMapKeyRef: { name: egov-service-host, key: filestore }
+  - name: DIGIT_SERVICES_LOCALIZATION_BASE_URL
+    valueFrom:
+      configMapKeyRef: { name: egov-service-host, key: localization }
+  - name: EGOV_CAMPAIGN_HOST
+    valueFrom:
+      configMapKeyRef: { name: egov-service-host, key: project-factory }
+  - name: EGOV_FACILITY_HOST
+    valueFrom:
+      configMapKeyRef: { name: egov-service-host, key: facility }
+  - name: EGOV_INDIVIDUAL_V3_BASE_URL
+    valueFrom:
+      configMapKeyRef: { name: egov-service-host, key: individual }
+  - name: EGOV_KEYCLOAK_BASE_URL
+    valueFrom:
+      configMapKeyRef: { name: egov-service-host, key: keycloak }
