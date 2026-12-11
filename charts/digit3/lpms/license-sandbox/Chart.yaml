@@ -2,7 +2,7 @@ apiVersion: v2
 name: license-sandbox
 description: LPMS sandbox UI and the sandbox plugin loaded by the admin UI (digitnxt)
 type: application
-version: 3.0.2
+version: 3.0.3
 # appVersion seeds the image tag; promoted per env by Kargo.
 appVersion: "v0.7.6"
 dependencies:
