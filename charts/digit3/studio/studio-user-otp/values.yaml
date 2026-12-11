@@ -24,7 +24,7 @@ tracing-enabled: false
 
 # ── App config (overridable per env) ──────────────────────────────────────────
 context-path: ""  # blank -> /<ingress.context>
-redis-host: "redis.backbone"
+redis-host: "valkey.backbone"   # Valkey (replaces Redis, same protocol)
 redis-port: "6379"
 otp-host: "http://otp-java.egov:8080/otp"
 security-basic-enabled: "false"
