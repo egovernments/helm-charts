@@ -5,7 +5,7 @@ type: application
 # No upstream dependency: this chart IS the dashboard (image egovio/security-dashboard,
 # a Django + DRF app). appVersion tracks the published image tag.
 version: 0.0.14
-appVersion: "v0.0.12"
+appVersion: "v0.0.13"
 icon: https://security.digit.org/dashboard/static/scanner/favicon.svg
 keywords:
   - security
