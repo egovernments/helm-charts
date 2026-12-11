@@ -1,0 +1,10 @@
+apiVersion: v2
+name: excel-ingestion
+description: Generate and validate health campaign workbooks.
+type: application
+version: 3.0.0
+appVersion: "master-069bc77"
+dependencies:
+  - name: common
+    version: 3.1.2
+    repository: https://helm.digit.org/digit3/common
