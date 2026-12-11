@@ -1,5 +1,14 @@
 releases:
   - date: "2026-12-11"
+    ref: "PR-292"
+    title: "chore(license-certificate): set appVersion to v0.7.4"
+    author: "rudras214"
+    release_type: "patch"
+    charts:
+      - name: "license-certificate"
+        from: "3.0.6"
+        to: "3.0.7"
+  - date: "2026-12-11"
     ref: "PR-290"
     title: "chore(lpms): bump appVersion for license-certificate v0.7.3, license-admin v0.7.6, license-sandbox v0.7.5"
     author: "rudras214"
