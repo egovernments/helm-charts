@@ -21,6 +21,11 @@ ingress:
   # require the bearer token; keep it off when there is no external gate.
   apiNoAuth:
     enabled: false
+    # Annotations for the API ingress only. The main ingress's annotations are
+    # NOT copied here, so the auth gate stays off this path. Set
+    # nginx.ingress.kubernetes.io/proxy-body-size here: image scan reports often
+    # exceed ingress-nginx's 1m default and get HTTP 413.
+    annotations: {}
   tls:
     enabled: true
     secretName: ""           # existing TLS secret; empty lets the controller/issuer manage it
