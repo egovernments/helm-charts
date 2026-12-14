@@ -1,4 +1,13 @@
 releases:
+  - date: "2026-12-14"
+    ref: "dispatch-318"
+    title: "manual dispatch"
+    author: "SriPadma8997-egov"
+    release_type: "major"
+    charts:
+      - name: "studio-analytics"
+        from: "0.0.0"
+        to: "3.0.0"
   - date: "2026-11-25"
     ref: "PR-176"
     title: "fix(digit3/studio): drop legacy -java egov-service-host keys"
