@@ -1,0 +1,10 @@
+apiVersion: v2
+name: studio-analytics
+description: Reporting schema for DIGIT Studio - builds each tenant's analytics views for BI tools and serves the field review API
+type: application
+version: 3.0.0
+appVersion: "v1.0.0-d773b83"
+dependencies:
+  - name: common
+    version: 3.1.2
+    repository: https://helm.digit.org/digit3/common

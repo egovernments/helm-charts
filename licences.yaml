@@ -73,6 +73,7 @@ first_party:
 - digit3/studio/digit-studio
 - digit3/studio/public-service
 - digit3/studio/public-service-init
+- digit3/studio/studio-analytics
 - digit3/studio/studio-calculator-service
 - digit3/studio/studio-hrms
 - digit3/studio/studio-individual
