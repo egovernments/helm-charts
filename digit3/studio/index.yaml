@@ -3,7 +3,7 @@ entries:
   digit-studio:
     - apiVersion: v2
       appVersion: studio-develop-dev-f9b92fd-2097
-      created: "2026-11-25T12:48:54.41670268Z"
+      created: "2026-12-14T10:04:16.764803493Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -17,7 +17,7 @@ entries:
       version: 3.0.2
     - apiVersion: v2
       appVersion: studio-develop-dev-f9b92fd-2097
-      created: "2026-11-25T12:48:54.414691208Z"
+      created: "2026-12-14T10:04:16.763965944Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -31,7 +31,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: studio-develop-dev-f9b92fd-2097
-      created: "2026-11-25T12:48:54.413668206Z"
+      created: "2026-12-14T10:04:16.761530873Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -46,7 +46,7 @@ entries:
   public-service:
     - apiVersion: v2
       appVersion: studio-digit3-migration-45a5551
-      created: "2026-11-25T12:48:54.42241186Z"
+      created: "2026-12-14T10:04:16.770279706Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -60,7 +60,7 @@ entries:
       version: 3.0.3
     - apiVersion: v2
       appVersion: studio-digit3-migration-45a5551
-      created: "2026-11-25T12:48:54.420974659Z"
+      created: "2026-12-14T10:04:16.768427672Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -74,7 +74,7 @@ entries:
       version: 3.0.2
     - apiVersion: v2
       appVersion: studio-digit3-migration-45a5551
-      created: "2026-11-25T12:48:54.419587582Z"
+      created: "2026-12-14T10:04:16.767237493Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -88,7 +88,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: studio-digit3-migration-45a5551
-      created: "2026-11-25T12:48:54.4181478Z"
+      created: "2026-12-14T10:04:16.766023748Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -103,7 +103,7 @@ entries:
   public-service-init:
     - apiVersion: v2
       appVersion: studio-digit3-migration-884d1d0
-      created: "2026-11-25T12:48:54.427262881Z"
+      created: "2026-12-14T10:04:16.773988111Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -117,7 +117,7 @@ entries:
       version: 3.0.2
     - apiVersion: v2
       appVersion: studio-digit3-migration-884d1d0
-      created: "2026-11-25T12:48:54.425851357Z"
+      created: "2026-12-14T10:04:16.772913686Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -131,7 +131,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: studio-digit3-migration-884d1d0
-      created: "2026-11-25T12:48:54.424482345Z"
+      created: "2026-12-14T10:04:16.771796797Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -143,10 +143,25 @@ entries:
       urls:
         - https://helm.digit.org/digit3/studio/public-service-init/public-service-init-3.0.0.tgz
       version: 3.0.0
+  studio-analytics:
+    - apiVersion: v2
+      appVersion: v1.0.0-d773b83
+      created: "2026-12-14T10:04:16.774768224Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.1.2
+      description: Reporting schema for DIGIT Studio - builds each tenant's analytics views for BI tools and serves the field review API
+      digest: c171f2580f2e2fa68ca7fbf27cc2d08972f0f848531c7a1fc23c27454b336267
+      name: studio-analytics
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/studio/studio-analytics/studio-analytics-3.0.0.tgz
+      version: 3.0.0
   studio-calculator-service:
     - apiVersion: v2
       appVersion: java-migration-5bd1009
-      created: "2026-11-25T12:48:54.428900087Z"
+      created: "2026-12-14T10:04:16.776127217Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -160,7 +175,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: java-migration-5bd1009
-      created: "2026-11-25T12:48:54.428087884Z"
+      created: "2026-12-14T10:04:16.775433684Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -175,7 +190,7 @@ entries:
   studio-hrms:
     - apiVersion: v2
       appVersion: develop-df51598
-      created: "2026-11-25T12:48:54.431898422Z"
+      created: "2026-12-14T10:04:16.779735055Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -189,7 +204,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: develop-df51598
-      created: "2026-11-25T12:48:54.430308652Z"
+      created: "2026-12-14T10:04:16.77860122Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -204,7 +219,7 @@ entries:
   studio-individual:
     - apiVersion: v2
       appVersion: studio-dynamic-dashboard-backend-f283291
-      created: "2026-11-25T12:48:54.434167852Z"
+      created: "2026-12-14T10:04:16.781630524Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -218,7 +233,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: studio-dynamic-dashboard-backend-f283291
-      created: "2026-11-25T12:48:54.433032279Z"
+      created: "2026-12-14T10:04:16.78067644Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -233,7 +248,7 @@ entries:
   studio-pdf:
     - apiVersion: v2
       appVersion: studio-dynamic-dashboard-backend-353d7fd
-      created: "2026-11-25T12:48:54.436870294Z"
+      created: "2026-12-14T10:04:16.783863251Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -247,7 +262,7 @@ entries:
       version: 3.0.2
     - apiVersion: v2
       appVersion: studio-dynamic-dashboard-backend-353d7fd
-      created: "2026-11-25T12:48:54.43597212Z"
+      created: "2026-12-14T10:04:16.783114365Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -261,7 +276,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: studio-dynamic-dashboard-backend-353d7fd
-      created: "2026-11-25T12:48:54.435081628Z"
+      created: "2026-12-14T10:04:16.782365499Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -276,7 +291,7 @@ entries:
   studio-pdf-helper-service:
     - apiVersion: v2
       appVersion: java-migration-5bd1009
-      created: "2026-11-25T12:48:54.440630198Z"
+      created: "2026-12-14T10:04:16.787340795Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -290,7 +305,7 @@ entries:
       version: 3.0.2
     - apiVersion: v2
       appVersion: java-migration-5bd1009
-      created: "2026-11-25T12:48:54.439628935Z"
+      created: "2026-12-14T10:04:16.786508974Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -304,7 +319,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: java-migration-5bd1009
-      created: "2026-11-25T12:48:54.438364785Z"
+      created: "2026-12-14T10:04:16.785240547Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -319,7 +334,7 @@ entries:
   studio-service-request:
     - apiVersion: v2
       appVersion: studio-dynamic-dashboard-backend-44ee338
-      created: "2026-11-25T12:48:54.443583859Z"
+      created: "2026-12-14T10:04:16.789786491Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -333,7 +348,7 @@ entries:
       version: 3.0.2
     - apiVersion: v2
       appVersion: studio-dynamic-dashboard-backend-44ee338
-      created: "2026-11-25T12:48:54.442566174Z"
+      created: "2026-12-14T10:04:16.78896071Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -347,7 +362,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: studio-dynamic-dashboard-backend-44ee338
-      created: "2026-11-25T12:48:54.441599111Z"
+      created: "2026-12-14T10:04:16.78814895Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -362,7 +377,7 @@ entries:
   studio-user-otp:
     - apiVersion: v2
       appVersion: studio-dynamic-dashboard-backend-76cd340
-      created: "2026-11-25T12:48:54.44537808Z"
+      created: "2026-12-14T10:04:16.791314709Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -376,7 +391,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: studio-dynamic-dashboard-backend-76cd340
-      created: "2026-11-25T12:48:54.44447903Z"
+      created: "2026-12-14T10:04:16.790544661Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -388,4 +403,4 @@ entries:
       urls:
         - https://helm.digit.org/digit3/studio/studio-user-otp/studio-user-otp-3.0.0.tgz
       version: 3.0.0
-generated: "2026-11-25T12:48:54.412449687Z"
+generated: "2026-12-14T10:04:16.759844067Z"
