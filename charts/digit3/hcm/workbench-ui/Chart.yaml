@@ -1,0 +1,11 @@
+apiVersion: v2
+name: workbench-ui
+description: DIGIT 3 HCM Workbench and Campaign Manager web console.
+type: application
+version: 3.0.0
+# Replace with the first published develop image tag before releasing this chart.
+appVersion: "unreleased"
+dependencies:
+  - name: common
+    version: 3.1.2
+    repository: https://helm.digit.org/digit3/common
