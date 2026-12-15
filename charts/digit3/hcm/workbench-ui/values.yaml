@@ -10,7 +10,8 @@ appType: ""
 tracing-enabled: false
 
 ingress:
-  enabled: false
+  enabled: true
+  gateway: false
   context: workbench-ui
 
 # Public settings read by the browser. Supply tenant and Keycloak values per environment.
