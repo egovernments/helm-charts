@@ -32,7 +32,7 @@ replicas: "1"
 metrics-enabled: "true"
 
 # ── App config (overridable per env) ──────────────────────────────────────────
-kc-proxy: "edge"
+kc-proxy-headers: "xforwarded"
 kc-http-relative-path: "/keycloak"
 kc-features: "token-exchange,admin-fine-grained-authz"
 kc-db: "postgres"
@@ -75,8 +75,11 @@ resources: |
 # ── Container env ──────────────────────────────────────────────────────────────
 env: |
   # ── Server ───────────────────────────────────────────────────────────────
-  - name: KC_PROXY
-    value: {{ index .Values "kc-proxy" | quote }}
+  # TLS ends at the ingress / Kong
+  - name: KC_HTTP_ENABLED
+    value: "true"
+  - name: KC_PROXY_HEADERS
+    value: {{ index .Values "kc-proxy-headers" | quote }}
   - name: KC_HTTP_RELATIVE_PATH
     value: {{ index .Values "kc-http-relative-path" | quote }}
   - name: KC_FEATURES

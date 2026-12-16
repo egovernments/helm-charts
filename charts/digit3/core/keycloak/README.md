@@ -61,7 +61,7 @@ Before Keycloak starts, a `db-init` init container reads the JDBC URL from `egov
 | `ingress.gateway` | - | Route through the gateway | `false` |
 | `ingress.context` | - | Route segment | `keycloak` |
 | `kc-http-relative-path` | `KC_HTTP_RELATIVE_PATH` | Keycloak HTTP relative path | `/keycloak` |
-| `kc-proxy` | `KC_PROXY` | Reverse-proxy mode | `edge` |
+| `kc-proxy-headers` | `KC_PROXY_HEADERS` | Proxy headers Keycloak trusts (`xforwarded` or `forwarded`). `KC_HTTP_ENABLED` is fixed at `true`: TLS ends at the ingress / Kong | `xforwarded` |
 | `hostname-strict` | `KC_HOSTNAME_STRICT` | Strict hostname resolution | `true` |
 
 `KC_HOSTNAME` is derived as `https://<global.domain>/keycloak` so issuer and redirect URLs are correct behind the ingress.
