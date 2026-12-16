@@ -1,0 +1,13 @@
+{{- /* common has no Recreate strategy, startup probe or container securityContext: add them here. */ -}}
+{{- $deployment := include "common.deployment" . | fromYaml -}}
+{{- $_ := set $deployment.spec "strategy" (dict "type" "Recreate") -}}
+{{- range $c := $deployment.spec.template.spec.containers -}}
+{{- if eq $c.name (include "common.name" $) -}}
+{{- $_ := set $c "securityContext" $.Values.containerSecurityContext -}}
+{{- if $.Values.healthChecks.enabled -}}
+{{- $probe := dict "httpGet" (dict "path" (printf "/%s%s" $.Values.ingress.context $.Values.healthChecks.livenessProbePath) "port" $.Values.httpPort) -}}
+{{- $_ := set $c "startupProbe" (merge $probe (deepCopy $.Values.startupProbe)) -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+{{ toYaml $deployment }}

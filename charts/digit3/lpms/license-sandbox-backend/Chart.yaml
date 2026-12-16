@@ -1,0 +1,12 @@
+apiVersion: v2
+name: license-sandbox-backend
+description: LPMS sandbox backend - one service with a module per feature (first - the partner dashboard), no database
+type: application
+version: 3.0.0
+# appVersion seeds the image tag (egovio/sandbox); promoted per env by Kargo.
+# PLACEHOLDER: set to the released image tag before merging.
+appVersion: "v0.7.0"
+dependencies:
+  - name: common
+    version: 3.3.0
+    repository: https://helm.digit.org/digit3/common
