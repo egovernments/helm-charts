@@ -1,0 +1,174 @@
+# LPMS sandbox backend. Deployment guide, in the license-certificate repository:
+# docs/services/sandbox/sandbox.md
+labels:
+  app: "license-sandbox-backend"
+  group: "lpms"
+
+# /sandbox goes straight to the service, not through kong: the gateway knows LnP's logins,
+# not the partner-dashboard realm's. No path rewrite.
+ingress:
+  enabled: true
+  gateway: false
+  context: "sandbox"
+
+image:
+  repository: "sandbox"
+replicas: 1
+httpPort: 8080
+# Not "java": common's java block would inject a datasource, and this service has no database.
+appType: ""
+
+# Liveness and readiness paths are prefixed with /<ingress.context> by common.
+healthChecks:
+  enabled: true
+  livenessProbePath: "/health"
+  readinessProbePath: "/health/readiness"
+
+# Allows 3 minutes to start.
+startupProbe:
+  periodSeconds: 5
+  failureThreshold: 36
+
+# The pod is open to the internet and holds the Kafka login, so the container is locked down.
+containerSecurityContext:
+  readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: ["ALL"]
+
+# Working files (Kafka Streams state). Kafka keeps a copy, so no persistent volume is needed.
+extraVolumes: |
+  - name: tmp
+    emptyDir: {}
+extraVolumeMounts: |
+  - name: tmp
+    mountPath: /tmp
+
+resources: |
+  requests:
+    cpu: "200m"
+    memory: "896Mi"
+  limits:
+    cpu: "1000m"
+    memory: "1792Mi"
+
+# ── App config (overridable per env) ──────────────────────────────────────────
+# Secret with keys posthog-personal-api-key, telemetry-server-mark, telemetry-instance-secret.
+# The two random texts must not change once data has been sent. The PostHog project key is not
+# here: it comes from the Secret "posthog" (key posthog_key) that the LPMS UIs already use.
+secret-name: "license-sandbox-backend"
+
+dashboard-enabled: "true"
+
+# PostHog: the project the LnP apps send their screen events to.
+posthog-host: "https://us.posthog.com"
+posthog-project-id: ""            # set per environment; the app does not start without it
+telemetry-destination-url: "https://us.i.posthog.com"
+
+# Keycloak
+keycloak-issuer-uri: "https://try.digit.org/keycloak/realms/partner-dashboard"           # blank -> https://<global.domain>/keycloak/realms/partner-dashboard
+keycloak-client-id: "partner-dashboard"
+egov-role: "egov-viewer"
+
+# Kafka
+kafka-brokers: ""                 # blank -> egov-config key kafka-brokers
+topic-account: "account-create-tenant,account-update-tenant,account-delete-tenant"
+
+# This installation
+partner-id: "egov"
+instance-id: "sandbox"
+environment: "sandbox"            # sandbox | uat | production
+# All installations shown, ";"-separated, each "instance|partner|environment|host".
+# Blank -> this installation on global.domain.
+instances: ""
+headline-environment: "sandbox"
+excluded-accounts: "BASETENANT"
+
+# Day and minute limits behind the figures
+stall-days: "10"
+dormant-days: "30"
+target-business-days: "5"
+freshness-window-minutes: "15"
+freshness-target-minutes: "60"
+
+# ── Container env ─────────────────────────────────────────────────────────────
+env: |
+  - name: SERVER_PORT
+    value: {{ .Values.httpPort | quote }}
+  - name: DASHBOARD_ENABLED
+    value: {{ index .Values "dashboard-enabled" | quote }}
+
+  # -- PostHog --
+  - name: POSTHOG_HOST
+    value: {{ index .Values "posthog-host" | quote }}
+  - name: POSTHOG_PROJECT_ID
+    value: {{ index .Values "posthog-project-id" | quote }}
+  - name: POSTHOG_PERSONAL_API_KEY
+    valueFrom:
+      secretKeyRef:
+        name: {{ index .Values "secret-name" | quote }}
+        key: posthog-personal-api-key
+  - name: TELEMETRY_DESTINATION_URL
+    value: {{ index .Values "telemetry-destination-url" | quote }}
+  - name: TELEMETRY_PROJECT_KEY
+    valueFrom:
+      secretKeyRef:
+        name: posthog
+        key: posthog_key
+  - name: TELEMETRY_SERVER_MARK
+    valueFrom:
+      secretKeyRef:
+        name: {{ index .Values "secret-name" | quote }}
+        key: telemetry-server-mark
+  - name: TELEMETRY_INSTANCE_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: {{ index .Values "secret-name" | quote }}
+        key: telemetry-instance-secret
+
+  # -- Keycloak --
+  - name: KEYCLOAK_ISSUER_URI
+    value: {{ index .Values "keycloak-issuer-uri" | default (printf "https://%s/keycloak/realms/partner-dashboard" .Values.global.domain) | quote }}
+  - name: KEYCLOAK_CLIENT_ID
+    value: {{ index .Values "keycloak-client-id" | quote }}
+  - name: DASHBOARD_EGOV_ROLE
+    value: {{ index .Values "egov-role" | quote }}
+
+  # -- Kafka --
+  - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
+  {{- with index .Values "kafka-brokers" }}
+    value: {{ . | quote }}
+  {{- else }}
+    valueFrom:
+      configMapKeyRef:
+        name: egov-config
+        key: kafka-brokers
+  {{- end }}
+  - name: TELEMETRY_TOPIC_ACCOUNT
+    value: {{ index .Values "topic-account" | quote }}
+
+  # -- This installation --
+  - name: TELEMETRY_PARTNER_ID
+    value: {{ index .Values "partner-id" | quote }}
+  - name: TELEMETRY_INSTANCE_ID
+    value: {{ index .Values "instance-id" | quote }}
+  - name: TELEMETRY_ENVIRONMENT
+    value: {{ .Values.environment | quote }}
+  - name: DASHBOARD_INSTANCES
+    value: {{ .Values.instances | default (printf "%s|%s|%s|%s" (index .Values "instance-id") (index .Values "partner-id") .Values.environment .Values.global.domain) | quote }}
+  - name: DASHBOARD_HEADLINE_ENVIRONMENT
+    value: {{ index .Values "headline-environment" | quote }}
+  - name: DASHBOARD_EXCLUDED_ACCOUNTS
+    value: {{ index .Values "excluded-accounts" | quote }}
+
+  # -- Figures --
+  - name: DASHBOARD_STALL_DAYS
+    value: {{ index .Values "stall-days" | quote }}
+  - name: DASHBOARD_DORMANT_DAYS
+    value: {{ index .Values "dormant-days" | quote }}
+  - name: DASHBOARD_TARGET_BUSINESS_DAYS
+    value: {{ index .Values "target-business-days" | quote }}
+  - name: DASHBOARD_FRESHNESS_WINDOW_MINUTES
+    value: {{ index .Values "freshness-window-minutes" | quote }}
+  - name: DASHBOARD_FRESHNESS_TARGET_MINUTES
+    value: {{ index .Values "freshness-target-minutes" | quote }}
