@@ -1,0 +1,10 @@
+apiVersion: v2
+name: service-request
+description: Store checklist definitions and responses for DIGIT 3 HCM.
+type: application
+version: 3.0.0
+appVersion: "develop-356d103"
+dependencies:
+  - name: common
+    version: 3.1.2
+    repository: https://helm.digit.org/digit3/common

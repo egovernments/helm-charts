@@ -1,0 +1,57 @@
+labels:
+  app: service-request
+  group: hcm
+
+ingress:
+  enabled: true
+  gateway: true
+  context: service-request
+
+image:
+  repository: service-request
+replicas: 1
+appType: java
+
+initContainers:
+  dbMigration:
+    enabled: true
+    schemaTable: service-request_schema
+    image:
+      repository: service-request-db
+    extraEnv: |
+      - name: SCHEMA_NAME
+        value: public
+
+healthChecks:
+  enabled: true
+  readinessProbe: |
+    tcpSocket:
+      port: http
+    periodSeconds: 5
+  livenessProbe: |
+    tcpSocket:
+      port: http
+    initialDelaySeconds: 30
+    periodSeconds: 30
+
+resources: |
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+env: |
+  - name: SERVER_PORT
+    value: {{ .Values.httpPort | quote }}
+  - name: SERVER_SERVLET_CONTEXT_PATH
+    value: "/service-request"
+  - name: JAVA_TOOL_OPTIONS
+    value: "-Xms64m -Xmx192m -XX:MaxMetaspaceSize=160m -XX:+ExitOnOutOfMemoryError"
+  - name: KAFKA_CONFIG_BOOTSTRAP_SERVER_CONFIG
+    valueFrom:
+      configMapKeyRef: { name: egov-config, key: kafka-brokers }
+  # Service Request makes no outbound HTTP calls.
+  - name: HCM_HTTP_PROPAGATION_ENABLED
+    value: "false"
