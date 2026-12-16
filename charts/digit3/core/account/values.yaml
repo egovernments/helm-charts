@@ -115,7 +115,6 @@ topic-delete-tenant: "account-delete-tenant"
 topic-create-tenant-config: "account-create-tenant-config"
 topic-update-tenant-config: "account-update-tenant-config"
 topic-migration: "account-migration"
-# LOGGING_LEVEL_ORG_DIGIT: account and tracer loggers (org.digit.*). DEBUG can log request details.
 log-level: "INFO"
 
 # ── Container env ─────────────────────────────────────────────────────────────
@@ -149,9 +148,7 @@ env: |
       secretKeyRef:
         name: kc-admin
         key: password
-  # Required (digit3 #1348): each realm's auth-server / employee-iam-client secret is derived from this key;
-  # account refuses to start while it is blank, a placeholder or under 32 characters. employee derives the
-  # same values, so both read this Secret. 32+ random chars, e.g. `openssl rand -hex 32`.
+  # required; employee uses the same key
   - name: REALM_CLIENT_SECRET_KEY
     valueFrom:
       secretKeyRef:
@@ -330,7 +327,6 @@ env: |
         key: redis-port
 
   # ── Logging ──────────────────────────────────────────────────────────────
-  # read by the tracer's logback-spring.xml (logging.level.org.digit); LOG_LEVEL is not read by anything
   - name: LOGGING_LEVEL_ORG_DIGIT
     value: {{ index .Values "log-level" | quote }}
 
