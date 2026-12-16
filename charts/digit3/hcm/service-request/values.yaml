@@ -12,15 +12,20 @@ image:
 replicas: 1
 appType: java
 
+java-tool-options: "-Xms64m -Xmx192m -XX:MaxMetaspaceSize=160m -XX:+ExitOnOutOfMemoryError"
+# Service Request makes no outbound HTTP calls.
+http-propagation-enabled: false
+
 initContainers:
   dbMigration:
     enabled: true
+    schemaName: public
     schemaTable: service-request_schema
     image:
       repository: service-request-db
     extraEnv: |
       - name: SCHEMA_NAME
-        value: public
+        value: {{ .Values.initContainers.dbMigration.schemaName | quote }}
 
 healthChecks:
   enabled: true
@@ -46,12 +51,11 @@ env: |
   - name: SERVER_PORT
     value: {{ .Values.httpPort | quote }}
   - name: SERVER_SERVLET_CONTEXT_PATH
-    value: "/service-request"
+    value: {{ printf "/%s" .Values.ingress.context | quote }}
   - name: JAVA_TOOL_OPTIONS
-    value: "-Xms64m -Xmx192m -XX:MaxMetaspaceSize=160m -XX:+ExitOnOutOfMemoryError"
+    value: {{ index .Values "java-tool-options" | quote }}
   - name: KAFKA_CONFIG_BOOTSTRAP_SERVER_CONFIG
     valueFrom:
       configMapKeyRef: { name: egov-config, key: kafka-brokers }
-  # Service Request makes no outbound HTTP calls.
   - name: HCM_HTTP_PROPAGATION_ENABLED
-    value: "false"
+    value: {{ index .Values "http-propagation-enabled" | quote }}
