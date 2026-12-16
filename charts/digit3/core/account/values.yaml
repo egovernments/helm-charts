@@ -68,6 +68,8 @@ heap: "-XX:InitialRAMPercentage=50.0 -XX:MaxRAMPercentage=75.0"
 # MANAGEMENT_TRACING_EXPORT_ENABLED; override per env
 tracing-export-enabled: "false"
 tracing-enabled: false
+# Vault PII encryption: flip per environment (the env block sets it)
+vault-enabled: "true"
 
 healthChecks:
   enabled: false
@@ -85,15 +87,14 @@ resources: |
 # ── App config (overridable per env) ──────────────────────────────────────────
 context-path: ""  # blank -> /<ingress.context>
 canonical-api-prefix: "canonical"
-tenant-migration-enabled: "true"
-schema-separation-mode: "true"
-citizen-broker-client-id: "citizen-broker"
 smtp-starttls: "true"
 smtp-ssl: "false"
 smtp-auth: "true"
 access-token-lifespan: "14400"
 sso-session-idle-timeout: "28800"
 sso-session-max-lifespan: "36000"
+offline-session-idle-timeout: "2592000"
+offline-session-max-lifespan: "5184000"
 notify-send-path: "notify/v3/notifications"
 temp-password-template-code: "account-tenant-temp-password"
 notification-timeout-seconds: "5"
@@ -105,8 +106,6 @@ signup-enabled: "true"
 otp-generate-path: "otp/v3/generate"
 otp-verify-path: "otp/v3/verify"
 otp-resend-path: "otp/v3/resend"
-otp-config-path: "otp/v3/config"
-otp-bootstrap-purposes: "login,registration"
 otp-timeout-seconds: "10"
 pubsub-enabled: "true"
 pubsub-type: "kafka"
@@ -116,7 +115,7 @@ topic-delete-tenant: "account-delete-tenant"
 topic-create-tenant-config: "account-create-tenant-config"
 topic-update-tenant-config: "account-update-tenant-config"
 topic-migration: "account-migration"
-log-level: "DEBUG"
+log-level: "INFO"
 
 # ── Container env ─────────────────────────────────────────────────────────────
 env: |
@@ -129,13 +128,6 @@ env: |
     value: {{ index .Values "context-path" | default (printf "/%s" .Values.ingress.context) | quote }}
   - name: CANONICAL_API_PREFIX
     value: {{ index .Values "canonical-api-prefix" | quote }}
-
-  # ── Tenant / schema separation ───────────────────────────────────────────
-  # consume account-migration, migrate into the tenant schema
-  - name: TENANT_MIGRATION_ENABLED
-    value: {{ index .Values "tenant-migration-enabled" | quote }}
-  - name: SCHEMA_SEPARATION_MODE
-    value: {{ index .Values "schema-separation-mode" | quote }}
 
   # ── Keycloak ─────────────────────────────────────────────────────────────
   - name: KEYCLOAK_BASE_URL
@@ -156,24 +148,12 @@ env: |
       secretKeyRef:
         name: kc-admin
         key: password
-  - name: CITIZEN_BROKER_CLIENT_ID
-    value: {{ index .Values "citizen-broker-client-id" | quote }}
-  - name: CITIZEN_BROKER_CLIENT_SECRET
+  # required; employee uses the same key
+  - name: REALM_CLIENT_SECRET_KEY
     valueFrom:
       secretKeyRef:
-        name: citizen-broker-secret
-        key: citizen-broker-client-secret
-  - name: EMPLOYEE_IAM_CLIENT_SECRET
-    valueFrom:
-      secretKeyRef:
-        name: employee-iam-secret
-        key: employee-iam-client-secret
-  # Required from master-625411a (digit3 #1313): account refuses to start while this is blank.
-  - name: AUTH_SERVER_CLIENT_SECRET
-    valueFrom:
-      secretKeyRef:
-        name: auth-server-secret
-        key: auth-server-client-secret
+        name: realm-client-secret
+        key: realm-client-secret-key
   - name: CLIENT_REDIRECT_URL
     value: https://{{ .Values.global.domain }}/*
   - name: FIRST_LOGIN_URLS
@@ -224,6 +204,10 @@ env: |
     value: {{ index .Values "sso-session-idle-timeout" | quote }}
   - name: SSO_SESSION_MAX_LIFESPAN
     value: {{ index .Values "sso-session-max-lifespan" | quote }}
+  - name: OFFLINE_SESSION_IDLE_TIMEOUT
+    value: {{ index .Values "offline-session-idle-timeout" | quote }}
+  - name: OFFLINE_SESSION_MAX_LIFESPAN
+    value: {{ index .Values "offline-session-max-lifespan" | quote }}
 
   # ── Notification (via notify service) ────────────────────────────────────
   - name: NOTIFY_BASE_URL
@@ -267,10 +251,6 @@ env: |
     value: {{ index .Values "otp-verify-path" | quote }}
   - name: OTP_RESEND_PATH
     value: {{ index .Values "otp-resend-path" | quote }}
-  - name: OTP_CONFIG_PATH
-    value: {{ index .Values "otp-config-path" | quote }}
-  - name: OTP_BOOTSTRAP_PURPOSES
-    value: {{ index .Values "otp-bootstrap-purposes" | quote }}
   - name: OTP_TIMEOUT_SECONDS
     value: {{ index .Values "otp-timeout-seconds" | quote }}
   - name: OTP_PLATFORM_TENANT
@@ -302,6 +282,32 @@ env: |
   - name: PUBSUB_TOPIC_MIGRATION
     value: {{ index .Values "topic-migration" | quote }}
 
+  # ── Vault / PII encryption ───────────────────────────────────────────────
+  - name: VAULT_HOST
+    valueFrom:
+      configMapKeyRef:
+        key: vault
+        name: egov-service-host
+  - name: VAULT_ROLE_ID
+    valueFrom:
+      secretKeyRef:
+        name: vault-approle
+        key: role-id
+        optional: true
+  - name: VAULT_SECRET_ID
+    valueFrom:
+      secretKeyRef:
+        name: vault-approle
+        key: secret-id
+        optional: true
+  - name: VAULT_ENABLED
+    value: {{ index .Values "vault-enabled" | quote }}
+  - name: HMAC_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: hmac-secret
+        key: hmac-secret
+
   # ── Redis ────────────────────────────────────────────────────────────────
   - name: REDIS_ADDRESS
     valueFrom:
@@ -320,7 +326,7 @@ env: |
         key: redis-port
 
   # ── Logging ──────────────────────────────────────────────────────────────
-  - name: LOG_LEVEL
+  - name: LOGGING_LEVEL_ORG_DIGIT
     value: {{ index .Values "log-level" | quote }}
 
   # ── Observability (OpenTelemetry) ────────────────────────────────────────

@@ -55,21 +55,23 @@ Shared infrastructure endpoints (database, Kafka, Redis, OpenTelemetry) are **no
 | `context-path` | `CONTEXT_PATH` | App servlet context path; blank derives `/<ingress.context>` so the app and gateway route stay in sync | `""` -> `/accounts` |
 | `canonical-api-prefix` | `CANONICAL_API_PREFIX` | Canonical API path prefix | `canonical` |
 
-### Tenant / schema separation
-
-| Key | Env var | Description | Default |
-|---|---|---|---|
-| `tenant-migration-enabled` | `TENANT_MIGRATION_ENABLED` | Consume tenant-migration events | `true` |
-| `schema-separation-mode` | `SCHEMA_SEPARATION_MODE` | Per-tenant schema isolation | `true` |
-
 ### Keycloak & sessions
 
+Lifespans are stamped onto each new realm only; existing tenants keep theirs.
+
 | Key | Env var | Description | Default |
 |---|---|---|---|
-| `citizen-broker-client-id` | `CITIZEN_BROKER_CLIENT_ID` | Citizen identity-broker client ID | `citizen-broker` |
 | `access-token-lifespan` | `ACCESS_TOKEN_LIFESPAN` | Access-token lifespan (seconds) | `14400` |
 | `sso-session-idle-timeout` | `SSO_SESSION_IDLE_TIMEOUT` | SSO session idle timeout (seconds) | `28800` |
 | `sso-session-max-lifespan` | `SSO_SESSION_MAX_LIFESPAN` | SSO session max lifespan (seconds) | `36000` |
+| `offline-session-idle-timeout` | `OFFLINE_SESSION_IDLE_TIMEOUT` | Offline session idle timeout (seconds) | `2592000` |
+| `offline-session-max-lifespan` | `OFFLINE_SESSION_MAX_LIFESPAN` | Offline session max lifespan (seconds) | `5184000` |
+
+### Vault / PII encryption
+
+| Key | Env var | Description | Default |
+|---|---|---|---|
+| `vault-enabled` | `VAULT_ENABLED` | Store tenant contact details and the signup cache as Vault Transit ciphertext (mount `transit-account`) | `true` |
 
 ### SMTP
 
@@ -104,8 +106,6 @@ Shared infrastructure endpoints (database, Kafka, Redis, OpenTelemetry) are **no
 | `otp-generate-path` | `OTP_GENERATE_PATH` | OTP generate path | `otp/v3/generate` |
 | `otp-verify-path` | `OTP_VERIFY_PATH` | OTP verify path | `otp/v3/verify` |
 | `otp-resend-path` | `OTP_RESEND_PATH` | OTP resend path | `otp/v3/resend` |
-| `otp-config-path` | `OTP_CONFIG_PATH` | OTP config path | `otp/v3/config` |
-| `otp-bootstrap-purposes` | `OTP_BOOTSTRAP_PURPOSES` | Purposes bootstrapped at startup | `login,registration` |
 | `otp-timeout-seconds` | `OTP_TIMEOUT_SECONDS` | OTP client timeout (seconds) | `10` |
 
 ### Migrations (init container)
@@ -131,7 +131,7 @@ Shared infrastructure endpoints (database, Kafka, Redis, OpenTelemetry) are **no
 
 | Key | Env var | Default |
 |---|---|---|
-| `log-level` | `LOG_LEVEL` | `DEBUG` |
+| `log-level` | `LOGGING_LEVEL_ORG_DIGIT` (account + tracer loggers) | `INFO` |
 | `tracing-export-enabled` | `MANAGEMENT_TRACING_EXPORT_ENABLED` | `false` |
 
 ## Sourced from the platform (not set in this chart)
@@ -146,9 +146,10 @@ These are injected from `cluster-configs` resources and must exist in the target
 | `REDIS_PORT` | `egov-config` / `redis-port` |
 | `KEYCLOAK_BASE_URL` | `egov-config` / `keycloak-base-url` |
 | `KEYCLOAK_ADMIN_USER` / `KEYCLOAK_ADMIN_PASS` | secret `kc-admin` |
-| `CITIZEN_BROKER_CLIENT_SECRET` | secret `citizen-broker-secret` |
-| `EMPLOYEE_IAM_CLIENT_SECRET` | secret `employee-iam-secret` |
-| `AUTH_SERVER_CLIENT_SECRET` | secret `auth-server-secret` / `auth-server-client-secret` (required; account won't start without it) |
+| `REALM_CLIENT_SECRET_KEY` | secret `realm-client-secret` / `realm-client-secret-key` (required, 32+ chars; account won't start without it; employee must use the same value) |
+| `VAULT_HOST` | `egov-service-host` / `vault` |
+| `VAULT_ROLE_ID` / `VAULT_SECRET_ID` | secret `vault-approle` / `role-id`, `secret-id` (optional) |
+| `HMAC_SECRET` | secret `hmac-secret` / `hmac-secret` (account won't start without it, Vault on or off) |
 | `SMTP_HOST` | `egov-config` / `smtp-host` |
 | `SMTP_PORT` | `egov-config` / `smtp-port` |
 | `SMTP_FROM_NAME` | `egov-config` / `mail-sender-name` |
