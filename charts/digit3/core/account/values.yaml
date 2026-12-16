@@ -307,7 +307,6 @@ env: |
       secretKeyRef:
         name: hmac-secret
         key: hmac-secret
-        optional: true
 
   # ── Redis ────────────────────────────────────────────────────────────────
   - name: REDIS_ADDRESS
