@@ -1,4 +1,13 @@
 releases:
+  - date: "2026-12-16"
+    ref: "PR-300"
+    title: "fix(cluster-configs): declare the realm-client-secret Secret #1419"
+    author: "prerna-egov"
+    release_type: "patch"
+    charts:
+      - name: "cluster-configs"
+        from: "3.2.2"
+        to: "3.2.3"
   - date: "2026-12-04"
     ref: "PR-248"
     title: "fix(cluster-configs): default OTel exporter endpoint with http:// scheme"

@@ -165,6 +165,7 @@ Each entry under `secrets` is a shell: `name`, `namespace` (list), optional `typ
 | `kc-db` | `username`, `password` | `keycloak` | Opaque |
 | `vault-approle` | `role-id`, `secret-id` (OpenBao AppRole) | `egov` | Opaque |
 | `hmac-secret` | `hmac-secret` | `egov` | Opaque |
+| `realm-client-secret` | `realm-client-secret-key` (account + employee; required from digit3 #1348, 32+ random chars, same value for both) | `egov` | Opaque |
 | `employee-iam-secret` | `employee-iam-client-secret` | `egov` | Opaque |
 | `citizen-broker-secret` | `citizen-broker-client-secret` | `egov` | Opaque |
 | `auth-server-secret` | `auth-server-client-secret` (account; required from digit3 #1313) | `egov` | Opaque |
