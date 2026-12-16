@@ -1,6 +1,6 @@
 # keycloak
 
-Keycloak for DIGIT 3.0 (custom citizen-registration SPI build). Identity and access management: issues tokens, registers citizens via OTP and emits Kafka events through the custom SPI listener.
+Keycloak for DIGIT 3.0 (custom citizen-registration SPI build). Identity and access management: issues tokens, registers citizens via OTP and assigns their role through the custom SPI listener.
 
 | | |
 |---|---|
@@ -34,7 +34,7 @@ keycloak:
   otp-host: "http://otp:8080/"
 ```
 
-Shared infrastructure endpoints (database URL, Kafka, OpenTelemetry) are **not** set here - they come from the `egov-config` ConfigMap and secrets (`kc-db`, `kc-admin`, `db`) managed by the `cluster-configs` chart. App-specific settings (OTP paths, features, telemetry toggles) live in this chart and are overridable per environment.
+Shared infrastructure endpoints (database URL) are **not** set here - they come from the `egov-config` ConfigMap and secrets (`kc-db`, `kc-admin`, `db`) managed by the `cluster-configs` chart. App-specific settings (OTP paths, features, metrics) live in this chart and are overridable per environment.
 
 Before Keycloak starts, a `db-init` init container reads the JDBC URL from `egov-config/<dbInit.urlKey>`, waits for the server and, as the admin user, creates the `kc-db` role and the database owned by it. It is idempotent on every start.
 
@@ -47,7 +47,7 @@ Before Keycloak starts, a `db-init` init container reads the JDBC URL from `egov
 | `replicas` | Number of pods | `1` |
 | `image.repository` | Backend image name | `keycloak` |
 | `image.tag` | Image tag (written per env by Kargo) | `master-625411a` |
-| `httpPort` | Container + service port (`SERVER_PORT`) | `8080` (from common) |
+| `httpPort` | Container + service port | `8080` (from common) |
 | `namespace` | Target namespace (`global.namespace` in the env file wins) | `digit3-core` |
 | `cpu_requests` / `memory_requests` | Resource requests | `250m` / `512Mi` |
 | `cpu_limits` / `memory_limits` | Resource limits | `500m` / `1024Mi` |
@@ -74,32 +74,21 @@ Before Keycloak starts, a `db-init` init container reads the JDBC URL from `egov
 
 ### Database
 
-`SPRING_DATASOURCE_DRIVER_CLASS_NAME` is fixed at `org.postgresql.Driver`.
-
 | Key | Env var | Description | Default |
 |---|---|---|---|
 | `kc-db` | `KC_DB` | Database vendor | `postgres` |
-| `db-port` | `DB_PORT` | Database port | `5432` |
 
-### Events / Kafka
+### Events
 
 | Key | Env var | Description | Default |
 |---|---|---|---|
-| `events-listeners` | `KC_EVENTS_LISTENERS` | Event listener SPIs | `jboss-logging,register-citizen-listener` |
 | `register-citizen-listener-enabled` | `KC_SPI_EVENTS_LISTENER_REGISTER_CITIZEN_LISTENER_ENABLED` | Enable the citizen-registration listener | `true` |
 
-### Observability (OpenTelemetry)
-
-The tracing/metrics block is gated: when `tracing-enabled` / `metrics-enabled` are off the env vars are not rendered, so adopting an existing deployment does not roll the pod. Use a real boolean in the env file (`tracing-enabled: false`); in Helm a non-empty string `"false"` is TRUTHY.
+### Metrics
 
 | Key | Env var | Description | Default |
 |---|---|---|---|
-| `tracing-enabled` | `KC_TRACING_ENABLED` / `OTEL_SERVICE_NAME`; drives `OTEL_TRACES_EXPORTER` (`otlp`/`none`) | Enable tracing | `true` |
-| `metrics-enabled` | `KC_METRICS_ENABLED` | Enable metrics (management stays on default port 9000) | `true` |
-| `otel-service-name` | `KC_TELEMETRY_SERVICE_NAME` / `OTEL_SERVICE_NAME` | Telemetry service name | `keycloak` |
-| `kc-telemetry-protocol` | `KC_TELEMETRY_PROTOCOL` | Telemetry protocol | `http` |
-| `otel-sampler-type` | `KC_TELEMETRY_SAMPLER_TYPE` | Trace sampler | `parentbased_always_on` |
-| `otel-exporter-protocol` | `OTEL_EXPORTER_OTLP_PROTOCOL` | OTLP exporter protocol (matches the :4318 collector port) | `http/protobuf` |
+| `metrics-enabled` | `KC_METRICS_ENABLED` | Enable metrics (management stays on default port 9000). Use a real boolean in the env file: a non-empty string `"false"` is truthy in Helm | `true` |
 
 ### OTP / citizen registration
 
@@ -141,9 +130,6 @@ These are injected from `cluster-configs` resources and must exist in the target
 | `KC_DB_URL` | `egov-config` / `keycloak-db-url` (`dbInit.urlKey`) |
 | `KC_DB_USERNAME` / `KC_DB_PASSWORD` | secret `kc-db` |
 | `KEYCLOAK_ADMIN` / `KEYCLOAK_ADMIN_PASSWORD` | secret `kc-admin` |
-| `KAFKA_BOOTSTRAP_SERVERS` | `egov-config` / `kafka-brokers` |
-| `KC_TELEMETRY_ENDPOINT` | `egov-config` / `otel-exporter-otlp-endpoint` |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | `egov-config` (common otel block) |
 | `PGPASSWORD` (db-init admin) | secret `db` / `superuserPassword` |
 
 ## Source
