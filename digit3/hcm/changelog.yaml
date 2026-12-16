@@ -1,5 +1,14 @@
 releases:
   - date: "2026-12-16"
+    ref: "PR-298"
+    title: "Add the DIGIT 3 HCM Service Request chart"
+    author: "yogirajh007"
+    release_type: "minor"
+    charts:
+      - name: "service-request"
+        from: "0.0.0"
+        to: "3.0.0"
+  - date: "2026-12-16"
     ref: "PR-296"
     title: "feat(hcm): add DIGIT 3 Workbench UI chart"
     author: "rajp152k"
