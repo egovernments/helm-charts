@@ -62,7 +62,7 @@ dashboard-enabled: "true"
 
 # PostHog: the project the LnP apps send their screen events to.
 posthog-host: "https://us.posthog.com"
-posthog-project-id: ""            # set per environment; the app does not start without it
+posthog-project-id: "529761"            # set per environment; the app does not start without it
 telemetry-destination-url: "https://us.i.posthog.com"
 
 # Keycloak
