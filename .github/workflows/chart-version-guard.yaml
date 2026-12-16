@@ -35,7 +35,12 @@ jobs:
 
           ver() { grep -E '^version:' | head -1 | sed -E 's/^version:[[:space:]]*"?([^"#]*)"?.*/\1/' | xargs || true; }
 
-          git diff --name-only --diff-filter=ACMR "$BASE" "$HEAD" -- charts \
+          # Compare with the merge base, not the base branch tip: when master has moved on (e.g. a
+          # release bump of another chart), a two-dot diff against the tip shows the branch's older
+          # Chart.yaml versions as hand-made downgrades of charts the PR never touched.
+          MB=$(git merge-base "$BASE" "$HEAD")
+
+          git diff --name-only --diff-filter=ACMR "$MB" "$HEAD" -- charts \
             | grep -E '(^|/)Chart\.yaml$' | sort -u > /tmp/charts.txt || true
 
           if [[ ! -s /tmp/charts.txt ]]; then
@@ -45,12 +50,12 @@ jobs:
           rc=0
           while read -r cy; do
             [[ -n "$cy" ]] || continue
-            # New chart: Chart.yaml did not exist at base -> version is the seed, allowed.
-            if ! git cat-file -e "$BASE:$cy" 2>/dev/null; then
+            # New chart: Chart.yaml did not exist at the merge base -> version is the seed, allowed.
+            if ! git cat-file -e "$MB:$cy" 2>/dev/null; then
               echo "ok    $cy (new chart - version is the seed)"
               continue
             fi
-            base_v=$(git show "$BASE:$cy" | ver)
+            base_v=$(git show "$MB:$cy" | ver)
             head_v=$(git show "$HEAD:$cy" | ver)
             if [[ "$base_v" != "$head_v" ]]; then
               echo "::error file=$cy::$cy: Chart.yaml version changed by hand ($base_v -> $head_v). Chart version is owned by the release mechanism (index.yaml + the release:<type> label), not edited in PRs. Revert the version line; bump it by merging with the release label. See docs/release-sop.md."
