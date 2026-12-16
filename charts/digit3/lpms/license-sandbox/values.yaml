@@ -28,3 +28,8 @@ resources: |
     cpu: "200m"
     memory: "256Mi"
 
+env: |
+  # Keycloak address for the partner dashboard's sign-in, without a trailing "/". The realm and
+  # client keep the app's default, "partner-dashboard".
+  - name: VITE_PARTNER_DASHBOARD_KEYCLOAK_URL
+    value: "https://{{ .Values.global.domain }}/keycloak"
