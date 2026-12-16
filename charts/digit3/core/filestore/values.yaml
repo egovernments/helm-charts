@@ -92,18 +92,32 @@ heap: "-Xmx256m -Xms256m"
 tracing-export-enabled: "false"
 tracing-enabled: true
 
-# ── Storage (any S3 API); creds from the `minio` secret ─────────────────────
+# ── Storage ───────────────────────────────────────────────────────────────────
+# s3-source picks the backend: "s3" (any S3 API; creds from the `minio` secret) or "azure" (Azure Blob Storage, below).
 # Default: the in-cluster SeaweedFS (digit3/backbone/seaweedfs), so filestore runs the same on
 # every cloud and on-prem. To use the cloud's object store instead (see README "Clouds"):
 #   AWS S3:  s3-endpoint "s3.<region>.amazonaws.com", s3-region "<region>", s3-use-ssl "true"
 #   GCP GCS: s3-endpoint "storage.googleapis.com", s3-region "auto", s3-use-ssl "true" (HMAC keys)
-#   Azure:   Blob Storage has no S3 API - keep SeaweedFS (default)
+#   Azure:   Blob Storage has no S3 API - an s3-endpoint can't point at it. Keep SeaweedFS (default), or set
+#            s3-source "azure" + the azure-storage-* keys below (needs a filestore image with digit3 #1341)
 s3-bucket: "digit-filestore-bucket"
 s3-region: "us-east-1"
 s3-endpoint: "seaweedfs.backbone:8333"
 s3-source: "s3"
 s3-use-ssl: "false"
 minio-use-ssl: "false"
+# How long presigned download/upload URLs stay valid (seconds), on S3 and Azure. At most 604800 (7 days) on S3.
+file-url-expiry-seconds: "3600"
+
+# ── Azure Blob Storage (only when s3-source is "azure") ──────────────────────
+# The account key is read from a Secret (azure-storage-secret-name, key `account-key`), never from values.
+# The container must already exist, and should be private: filestore never creates it and hands out SAS URLs.
+# Prefer a storage account dedicated to filestore: the account key opens every container in the account.
+azure-storage-account-name: ""                  # required with "azure"
+azure-storage-container: ""                     # write container, required with "azure"
+azure-storage-read-container: ""                # blank = azure-storage-container
+azure-storage-endpoint: ""                      # blank = https://<account>.blob.core.windows.net
+azure-storage-secret-name: "filestore-azure"
 
 # ── App config (overridable per env) ──────────────────────────────────────────
 context-path: ""  # blank -> /<ingress.context>
@@ -227,7 +241,32 @@ env: |
   - name: MIGRATION_SCHEMA_TABLE
     value: {{ .Values.initContainers.dbMigration.schemaTable | quote }}
 
-  # ── Storage (S3: AWS S3 or SeaweedFS) ───────────────────────────────────
+  # ── Storage ──────────────────────────────────────────────────────────────
+  - name: S3_SOURCE
+    value: {{ index .Values "s3-source" | quote }}
+  - name: FILE_URL_EXPIRY_SECONDS
+    value: {{ index .Values "file-url-expiry-seconds" | quote }}
+  {{- if eq (index .Values "s3-source" | default "s3" | lower) "azure" }}
+  # Azure Blob Storage: no `minio` secret needed
+  - name: AZURE_STORAGE_ACCOUNT_NAME
+    value: {{ required "filestore: azure-storage-account-name is required when s3-source is azure" (index .Values "azure-storage-account-name") | quote }}
+  - name: AZURE_STORAGE_ACCOUNT_KEY
+    valueFrom:
+      secretKeyRef:
+        name: {{ required "filestore: azure-storage-secret-name is required when s3-source is azure" (index .Values "azure-storage-secret-name") | quote }}
+        key: account-key
+  - name: AZURE_STORAGE_CONTAINER
+    value: {{ required "filestore: azure-storage-container is required when s3-source is azure" (index .Values "azure-storage-container") | quote }}
+  {{- with index .Values "azure-storage-read-container" }}
+  - name: AZURE_STORAGE_READ_CONTAINER
+    value: {{ . | quote }}
+  {{- end }}
+  {{- with index .Values "azure-storage-endpoint" }}
+  - name: AZURE_STORAGE_ENDPOINT
+    value: {{ . | quote }}
+  {{- end }}
+  {{- else }}
+  # S3: AWS S3 or SeaweedFS
   - name: MINIO_USE_SSL
     value: {{ index .Values "minio-use-ssl" | quote }}
   - name: S3_BUCKET
@@ -248,10 +287,9 @@ env: |
       secretKeyRef:
         key: secretkey
         name: minio
-  - name: S3_SOURCE
-    value: {{ index .Values "s3-source" | quote }}
   - name: S3_ENDPOINT
     value: {{ index .Values "s3-endpoint" | quote }}
+  {{- end }}
 
   # ── Kafka ────────────────────────────────────────────────────────────────
   - name: KAFKA_BROKERS
