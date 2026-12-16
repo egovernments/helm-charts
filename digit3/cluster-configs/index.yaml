@@ -2,7 +2,16 @@ apiVersion: v1
 entries:
   cluster-configs:
     - apiVersion: v2
-      created: "2026-12-04T13:38:08.060567409Z"
+      created: "2026-12-16T11:58:22.664586061Z"
+      description: A Helm chart for Kubernetes
+      digest: 0b07da470668b63f95e75d22c3595e74bc699fe20932c1cb2b249be14237ef1d
+      name: cluster-configs
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/cluster-configs/cluster-configs/cluster-configs-3.2.3.tgz
+      version: 3.2.3
+    - apiVersion: v2
+      created: "2026-12-16T11:58:22.664040786Z"
       description: A Helm chart for Kubernetes
       digest: 86a82dcedaf0e16e543bd2cc2ad0c6d389f3ca19e78c34b3fb1ec10c83ba87d8
       name: cluster-configs
@@ -11,7 +20,7 @@ entries:
         - https://helm.digit.org/digit3/cluster-configs/cluster-configs/cluster-configs-3.2.2.tgz
       version: 3.2.2
     - apiVersion: v2
-      created: "2026-12-04T13:38:08.058431393Z"
+      created: "2026-12-16T11:58:22.66348729Z"
       description: A Helm chart for Kubernetes
       digest: 5933e0fec7f124d948ae11bed9ede305a7b92250a5d07ff0f64a58c0509564af
       name: cluster-configs
@@ -20,7 +29,7 @@ entries:
         - https://helm.digit.org/digit3/cluster-configs/cluster-configs/cluster-configs-3.2.1.tgz
       version: 3.2.1
     - apiVersion: v2
-      created: "2026-12-04T13:38:08.057744249Z"
+      created: "2026-12-16T11:58:22.662938295Z"
       description: A Helm chart for Kubernetes
       digest: f04e7d4773b897cd8398fbd4cccd4b46562141130cd4c301a2908d811b117067
       name: cluster-configs
@@ -29,7 +38,7 @@ entries:
         - https://helm.digit.org/digit3/cluster-configs/cluster-configs/cluster-configs-3.2.0.tgz
       version: 3.2.0
     - apiVersion: v2
-      created: "2026-12-04T13:38:08.057038486Z"
+      created: "2026-12-16T11:58:22.662353724Z"
       description: A Helm chart for Kubernetes
       digest: 93cabbf32fe467263dec21290e45e52ee08e8f88f8ba32d8ea5a0567147dd2f9
       name: cluster-configs
@@ -39,7 +48,7 @@ entries:
       version: 3.1.1
     - apiVersion: v2
       appVersion: 1.0.0
-      created: "2026-12-04T13:38:08.056355017Z"
+      created: "2026-12-16T11:58:22.661760364Z"
       description: A Helm chart for Kubernetes
       digest: a16b8a8f31d4bed53d7b46b608284f28faedbb96722840ac8ce7759c872b7d8b
       name: cluster-configs
@@ -49,7 +58,7 @@ entries:
       version: 3.1.0
     - apiVersion: v2
       appVersion: 1.0.0
-      created: "2026-12-04T13:38:08.055816346Z"
+      created: "2026-12-16T11:58:22.661253643Z"
       description: A Helm chart for Kubernetes
       digest: 2d7c119100011846e409d9f7948a2d51e2c72e290f5f5dcd4eeaf78fd8fc0e1d
       name: cluster-configs
@@ -57,4 +66,4 @@ entries:
       urls:
         - https://helm.digit.org/digit3/cluster-configs/cluster-configs/cluster-configs-3.0.0.tgz
       version: 3.0.0
-generated: "2026-12-04T13:38:08.055253198Z"
+generated: "2026-12-16T11:58:22.66069895Z"
