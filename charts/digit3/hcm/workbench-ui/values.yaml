@@ -1,0 +1,50 @@
+labels:
+  app: workbench-ui
+  group: hcm
+
+image:
+  repository: workbench-ui
+replicas: 1
+httpPort: 80
+appType: ""
+tracing-enabled: false
+
+ingress:
+  enabled: true
+  gateway: false
+  context: workbench-ui
+
+# Public settings read by the browser. Supply tenant and Keycloak values per environment.
+browserConfig:
+  CONTEXT_PATH: workbench-ui
+  DIGIT_PLATFORM_VERSION: "3.0"
+  UICONFIG_MODULENAME: commonUiConfig
+  LOCALE_DEFAULT: en
+  ENABLE_SINGLEINSTANCE: false
+  MDMS_CONTEXT_PATH: mdms-v2
+  MDMS_V2_CONTEXT_PATH: mdms-v2
+  PROJECT_SERVICE_PATH: project
+  SERVICE_REQUEST_CONTEXT_PATH: service-request
+
+extraVolumes: |
+  - name: browser-config
+    configMap:
+      name: {{ include "workbench-ui.browserConfigName" . }}
+extraVolumeMounts: |
+  - name: browser-config
+    mountPath: /var/web/workbench-ui/globalConfigs.js
+    subPath: globalConfigs.js
+    readOnly: true
+
+healthChecks:
+  enabled: true
+  livenessProbePath: /index.html
+  readinessProbePath: /globalConfigs.js
+
+resources: |
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 256Mi

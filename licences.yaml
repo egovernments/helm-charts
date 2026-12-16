@@ -66,6 +66,7 @@ first_party:
 - digit3/hcm/project
 - digit3/hcm/project-factory
 - digit3/hcm/stock
+- digit3/hcm/workbench-ui
 - digit3/health/beneficiary-idgen
 - digit3/health/health-service-request
 - digit3/security/dashboard
