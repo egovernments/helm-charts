@@ -277,7 +277,6 @@ env: |
       secretKeyRef:
         name: hmac-secret
         key: hmac-secret
-        optional: true
 
   # ── Observability (OpenTelemetry) ────────────────────────────────────────
   # span switch is *_EXPORT_ENABLED, not *_ENABLED
