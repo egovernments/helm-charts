@@ -104,7 +104,7 @@ Before Keycloak starts, a `db-init` init container reads the JDBC URL from `egov
 | `otp-email-purpose` | `OTP_EMAIL_PURPOSE` | Email OTP purpose | `login` |
 | `otp-sms-purpose` | `OTP_SMS_PURPOSE` | SMS OTP purpose | `login` |
 | `otp-registration-purpose` | `OTP_REGISTRATION_PURPOSE` | Registration OTP purpose | `registration` |
-| `otp-default` | `OTP_EMAIL_DEFAULT_OTP` / `OTP_SMS_DEFAULT_OTP` / `OTP_REGISTRATION_DEFAULT_OTP` | Fixed OTP, test environments only; empty renders no `*_DEFAULT_OTP` | `""` (off) |
+| `otp-default` | `OTP_EMAIL_DEFAULT_OTP` / `OTP_SMS_DEFAULT_OTP` / `OTP_REGISTRATION_DEFAULT_OTP` | Fixed OTP, test environments only; empty means off | `""` (off) |
 | `otp-registration-roles` | `OTP_REGISTRATION_ROLES` | Roles granted on self-registration | `CITIZEN` |
 | `email-destination-attribute` | `KEYCLOAK_EMAIL_DESTINATION_ATTRIBUTE` | User attribute holding email | `email` |
 | `sms-destination-attribute` | `KEYCLOAK_SMS_DESTINATION_ATTRIBUTE` | User attribute holding mobile | `mobileNumber` |

@@ -144,16 +144,14 @@ env: |
     value: {{ index .Values "otp-email-purpose" | quote }}
   - name: OTP_SMS_PURPOSE
     value: {{ index .Values "otp-sms-purpose" | quote }}
+  - name: OTP_EMAIL_DEFAULT_OTP
+    value: {{ index .Values "otp-default" | quote }}
+  - name: OTP_SMS_DEFAULT_OTP
+    value: {{ index .Values "otp-default" | quote }}
   - name: OTP_REGISTRATION_PURPOSE
     value: {{ index .Values "otp-registration-purpose" | quote }}
-  {{- with index .Values "otp-default" }}
-  - name: OTP_EMAIL_DEFAULT_OTP
-    value: {{ . | quote }}
-  - name: OTP_SMS_DEFAULT_OTP
-    value: {{ . | quote }}
   - name: OTP_REGISTRATION_DEFAULT_OTP
-    value: {{ . | quote }}
-  {{- end }}
+    value: {{ index .Values "otp-default" | quote }}
   - name: OTP_REGISTRATION_ROLES
     value: {{ index .Values "otp-registration-roles" | default "CITIZEN" | quote }}
   - name: KEYCLOAK_EMAIL_DESTINATION_ATTRIBUTE
