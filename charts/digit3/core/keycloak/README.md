@@ -92,7 +92,7 @@ Before Keycloak starts, a `db-init` init container reads the JDBC URL from `egov
 
 ### OTP / citizen registration
 
-`*_DEFAULT_OTP` is a NON-PRODUCTION convenience; override `otp-default`, never ship a fixed OTP.
+`otp-default` sets a fixed code that always logs in (browser and direct grant) and completes registration. Leave it empty, the default, except in test environments.
 
 | Key | Env var | Description | Default |
 |---|---|---|---|
@@ -104,7 +104,7 @@ Before Keycloak starts, a `db-init` init container reads the JDBC URL from `egov
 | `otp-email-purpose` | `OTP_EMAIL_PURPOSE` | Email OTP purpose | `login` |
 | `otp-sms-purpose` | `OTP_SMS_PURPOSE` | SMS OTP purpose | `login` |
 | `otp-registration-purpose` | `OTP_REGISTRATION_PURPOSE` | Registration OTP purpose | `registration` |
-| `otp-default` | `OTP_EMAIL_DEFAULT_OTP` / `OTP_SMS_DEFAULT_OTP` / `OTP_REGISTRATION_DEFAULT_OTP` | Fixed OTP (non-prod only) | `123456` |
+| `otp-default` | `OTP_EMAIL_DEFAULT_OTP` / `OTP_SMS_DEFAULT_OTP` / `OTP_REGISTRATION_DEFAULT_OTP` | Fixed OTP, test environments only; empty renders no `*_DEFAULT_OTP` | `""` (off) |
 | `otp-registration-roles` | `OTP_REGISTRATION_ROLES` | Roles granted on self-registration | `CITIZEN` |
 | `email-destination-attribute` | `KEYCLOAK_EMAIL_DESTINATION_ATTRIBUTE` | User attribute holding email | `email` |
 | `sms-destination-attribute` | `KEYCLOAK_SMS_DESTINATION_ATTRIBUTE` | User attribute holding mobile | `mobileNumber` |

@@ -44,6 +44,8 @@ otp-invalidate-path: "otp/v3/invalidate"
 otp-email-purpose: "login"
 otp-sms-purpose: "login"
 otp-registration-purpose: "registration"
+# test envs only: this code always logs in
+otp-default: ""
 email-destination-attribute: "email"
 sms-destination-attribute: "mobileNumber"
 http-client-connect-timeout-ms: "3000"
@@ -139,16 +141,16 @@ env: |
     value: {{ index .Values "otp-email-purpose" | quote }}
   - name: OTP_SMS_PURPOSE
     value: {{ index .Values "otp-sms-purpose" | quote }}
-  # Citizen self-registration via OTP (present on every running deployment).
-  # *_DEFAULT_OTP is a NON-PRODUCTION convenience; override `otp-default`, never ship a fixed OTP.
-  - name: OTP_EMAIL_DEFAULT_OTP
-    value: {{ index .Values "otp-default" | default "123456" | quote }}
-  - name: OTP_SMS_DEFAULT_OTP
-    value: {{ index .Values "otp-default" | default "123456" | quote }}
   - name: OTP_REGISTRATION_PURPOSE
     value: {{ index .Values "otp-registration-purpose" | quote }}
+  {{- with index .Values "otp-default" }}
+  - name: OTP_EMAIL_DEFAULT_OTP
+    value: {{ . | quote }}
+  - name: OTP_SMS_DEFAULT_OTP
+    value: {{ . | quote }}
   - name: OTP_REGISTRATION_DEFAULT_OTP
-    value: {{ index .Values "otp-default" | default "123456" | quote }}
+    value: {{ . | quote }}
+  {{- end }}
   - name: OTP_REGISTRATION_ROLES
     value: {{ index .Values "otp-registration-roles" | default "CITIZEN" | quote }}
   - name: KEYCLOAK_EMAIL_DESTINATION_ATTRIBUTE
