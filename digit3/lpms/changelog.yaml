@@ -1,4 +1,13 @@
 releases:
+  - date: "2026-12-16"
+    ref: "PR-302"
+    title: "feat(lpms): add license-sandbox-backend chart"
+    author: "rudras214"
+    release_type: "major"
+    charts:
+      - name: "license-sandbox-backend"
+        from: "0.0.0"
+        to: "3.0.0"
   - date: "2026-12-11"
     ref: "PR-293"
     title: "chore(lpms): bump appVersion for license-admin v0.7.7 and license-sandbox v0.7.6"
