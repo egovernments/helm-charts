@@ -122,6 +122,9 @@ cluster-configs:
     hmac-secret:                 # hmac-secret
       name: hmac-secret
       namespace: [ egov ]
+    realm-client-secret:         # realm-client-secret-key
+      name: realm-client-secret
+      namespace: [ egov ]
     employee-iam-secret:         # employee-iam-client-secret
       name: employee-iam-secret
       namespace: [ egov ]

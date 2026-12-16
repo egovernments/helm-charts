@@ -54,6 +54,9 @@ cluster-configs:
     hmac-secret:
       namespace: [ digit3-core ]
       data: { hmac-secret: ci }
+    realm-client-secret:
+      namespace: [ digit3-core ]
+      data: { realm-client-secret-key: ci }
     employee-iam-secret:
       namespace: [ digit3-core ]
       data: { employee-iam-client-secret: ci }
