@@ -169,7 +169,6 @@ tracing-export-enabled: "false"
 metrics-export-enabled: "false"
 management-endpoints-exposure: "health,info"
 tracing-sampling-probability: "1.0"
-# LOGGING_LEVEL_ORG_DIGIT: pg-service and tracer loggers (org.digit.*). DEBUG can log request details.
 log-level: "INFO"
 
 # ── Container env ─────────────────────────────────────────────────────────────
@@ -450,7 +449,6 @@ env: |
         key: otel-tracing-export-otlp-endpoint
 
   # ── Logging ───────────────────────────────────────────────────────────
-  # the code is org.digit.pgservice; LOGGING_LEVEL_ORG_EGOV_PG targeted a package that does not exist
   - name: LOGGING_LEVEL_ORG_DIGIT
     value: {{ index .Values "log-level" | quote }}
   - name: JAVA_ARGS
