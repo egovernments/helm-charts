@@ -227,11 +227,6 @@ env: |
     value: {{ index .Values "pubsub-enabled" | quote }}
   - name: PUBSUB_TYPE
     value: {{ index .Values "pubsub-type" | quote }}
-  - name: KAFKA_BROKERS
-    valueFrom:
-      configMapKeyRef:
-        key: kafka-brokers
-        name: egov-config
   - name: PUBSUB_TOPIC_CREATE_EMPLOYEE
     value: {{ index .Values "topic-create-employee" | quote }}
   - name: PUBSUB_TOPIC_UPDATE_EMPLOYEE
