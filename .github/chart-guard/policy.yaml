@@ -1,0 +1,62 @@
+# chart-guard policy for egovernments/helm-charts (master). Engine: chart_guard.py.
+# Docs: docs/pr-guardrails/README.md on DIGIT-DevOps unified-dev.
+version: 1
+mode: report            # report: comment + labels only; enforce: the env-guard App approves and merges `auto` PRs
+
+limits:
+  max_files: 25
+  max_charts: 5
+
+# Platform areas and third-party (open-source) software: always DevOps.
+protected_modules: [backbone, analytics, security, common, cluster-configs]
+protected_charts:
+  - kong*
+  - keycloak*
+  - vault*
+  - openbao*
+  - redis*
+  - valkey*
+  - kafka*
+  - minio*
+  - seaweedfs*
+  - postgres*
+  - metabase*
+  - superset*
+  - clickhouse*
+  - walt*
+  - novu*
+  - inji*
+  - esignet*
+  - matomo*
+  - posthog*
+  - jupyterhub*
+  - grafana*
+  - prometheus*
+  - telemetry-dashboard*   # metabase-based
+
+common_repository: https://helm.digit.org/digit3/common
+image_repositories: ["egovio/*", "docker.io/egovio/*", "ghcr.io/egovernments/*"]
+
+# Top-level values that shape the Kubernetes objects (DIGIT common chart). A new chart may
+# only use structure that another chart in the same module already uses.
+structural_keys: [namespace, replicas, httpPort, appType, dbEnv, ingress, image, affinity, initContainers, healthChecks,
+  lifecycle, cpu_requests, memory_requests, cpu_limits, memory_limits, resources, extraEnv, extraInitContainers,
+  extraContainers, extraVolumes, extraVolumeMounts, additionalLabels, podSecurityContext, securityContext, service,
+  serviceMonitor, cron, persistence, hpa, autoscaling, nodeSelector, tolerations, serviceAccount, podAnnotations]
+
+sensitive_key_pattern: >-
+  (otp|auth|keycloak|oauth|sso|login|captcha|whitelist|allowlist|open-?paths|open-?endpoints|mixed-?mode|cors|csp|
+  password|secret|token|credential|api-?key|encrypt|signing|cert|ssl|tls|
+  ingress\.(host|annotations|tls|className)|annotation|
+  role|rbac|serviceaccount|privileged|securitycontext|capabilit|hostnetwork|hostpath|hostport|
+  service\.type|nodeport|loadbalancer|persistence|storage|volume|pvc|
+  hpa|autoscal|maxreplicas|nodeselector|toleration|affinity|priority|
+  extracontainers|extrainitcontainers|lifecycle|^namespace)
+
+# Keys that only name a Secret, a key in it, or a Kafka topic are not secrets themselves.
+sensitive_exempt_pattern: '(-secret-name|-secret-key|-name|^topic-.*)$'
+
+resources:
+  max_increase: {memory: 512Mi, cpu: 200m}
+  new_chart: {memory_limit: 1Gi, cpu_limit: "1", replicas: 1}
+  chart_defaults: {cpu_requests: 50m, memory_requests: 256Mi, cpu_limits: 300m, memory_limits: 512Mi}
