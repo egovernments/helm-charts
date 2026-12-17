@@ -105,7 +105,6 @@ s3-region: "us-east-1"
 s3-endpoint: "seaweedfs.backbone:8333"
 s3-source: "s3"
 s3-use-ssl: "false"
-minio-use-ssl: "false"
 # How long presigned download/upload URLs stay valid (seconds), on S3 and Azure. At most 604800 (7 days) on S3.
 file-url-expiry-seconds: "3600"
 
@@ -121,6 +120,7 @@ azure-storage-secret-name: "filestore-azure"
 
 # ── App config (overridable per env) ──────────────────────────────────────────
 context-path: ""  # blank -> /<ingress.context>
+# schema per tenant; false serves every tenant from public
 tenant-migration-enabled: "true"
 tenant-migration-delete-topic: "account-delete-tenant"   # = account's topic-delete-tenant
 tenant-migration-delete-mode: "RENAME"          # RENAME (keep as deleted_<epoch>_<code>, drop after grace) | RETAIN | DROP
@@ -131,32 +131,15 @@ tenant-migration-reconcile-interval: "15m"      # periodic re-check of every ten
 tenant-migration-token-url: ""
 tenant-migration-client-id: ""
 tenant-migration-client-secret-name: ""
-schema-separation-mode: "true"
-schema-separation-topic: "account-migration"
-migration-locations: "classpath:db/migration"
-kafka-auto-create-topics: "true"
-kafka-partitions: "1"
-kafka-replication-factor: "1"
 kafka-consumer-group: "filestore-service"
 pubsub-enabled: "true"
 pubsub-type: "kafka"
-topic-upload-file: "filestore-upload-file"
 topic-create-doc-category: "filestore-create-doc-category"
 topic-update-doc-category: "filestore-update-doc-category"
 topic-delete-doc-category: "filestore-delete-doc-category"
-redis-db: "0"
-redis-consumer-group: "filestore-service"
-redis-consumer-id: "filestore-service-1"
-redis-retention-days: "7"
-redis-max-stream-length: "1000000"
-redis-cleanup-interval: "86400"
-console-logs-enabled: "true"
-otel-enabled: "true"
 otel-service-name: "filestore"
-otel-service-version: "1.0.0"
 otel-metrics-enabled: "true"
 otel-sampler-arg: "1.0"
-prometheus-port: "9090"
 
 healthChecks:
   enabled: true
@@ -226,20 +209,6 @@ env: |
         name: {{ index .Values "tenant-migration-client-secret-name" | quote }}
         key: client-secret
   {{- end }}
-  - name: SCHEMA_SEPARATION_MODE
-    value: {{ index .Values "schema-separation-mode" | quote }}
-  - name: SCHEMA_SEPARATION_TOPIC
-    value: {{ index .Values "schema-separation-topic" | quote }}
-
-  # ── App-level migrations ─────────────────────────────────────────────────
-  - name: MIGRATION_FLYWAY_LOCATIONS
-    value: {{ index .Values "migration-locations" | quote }}
-  - name: MIGRATION_SCRIPT_PATH
-    value: /opt/digit/migrate.sh
-  - name: MIGRATION_FLYWAY_BIN
-    value: /opt/flyway/flyway
-  - name: MIGRATION_SCHEMA_TABLE
-    value: {{ .Values.initContainers.dbMigration.schemaTable | quote }}
 
   # ── Storage ──────────────────────────────────────────────────────────────
   - name: S3_SOURCE
@@ -267,8 +236,6 @@ env: |
   {{- end }}
   {{- else }}
   # S3: AWS S3 or SeaweedFS
-  - name: MINIO_USE_SSL
-    value: {{ index .Values "minio-use-ssl" | quote }}
   - name: S3_BUCKET
     value: {{ index .Values "s3-bucket" | quote }}
   - name: S3_READ_BUCKET
@@ -292,17 +259,6 @@ env: |
   {{- end }}
 
   # ── Kafka ────────────────────────────────────────────────────────────────
-  - name: KAFKA_BROKERS
-    valueFrom:
-      configMapKeyRef:
-        key: kafka-brokers
-        name: egov-config
-  - name: KAFKA_AUTO_CREATE_TOPICS_ENABLE
-    value: {{ index .Values "kafka-auto-create-topics" | quote }}
-  - name: KAFKA_PARTITION_COUNT
-    value: {{ index .Values "kafka-partitions" | quote }}
-  - name: KAFKA_REPLICATION_FACTOR
-    value: {{ index .Values "kafka-replication-factor" | quote }}
   - name: KAFKA_CONSUMER_GROUP
     value: {{ index .Values "kafka-consumer-group" | quote }}
 
@@ -311,8 +267,6 @@ env: |
     value: {{ index .Values "pubsub-enabled" | quote }}
   - name: PUBSUB_TYPE
     value: {{ index .Values "pubsub-type" | quote }}
-  - name: PUBSUB_TOPIC_UPLOAD_FILE
-    value: {{ index .Values "topic-upload-file" | quote }}
   - name: PUBSUB_TOPIC_CREATE_DOC_CATEGORY
     value: {{ index .Values "topic-create-doc-category" | quote }}
   - name: PUBSUB_TOPIC_UPDATE_DOC_CATEGORY
@@ -320,48 +274,19 @@ env: |
   - name: PUBSUB_TOPIC_DELETE_DOC_CATEGORY
     value: {{ index .Values "topic-delete-doc-category" | quote }}
 
-  # ── Redis ────────────────────────────────────────────────────────────────
-  - name: REDIS_ADDRESS
-    valueFrom:
-      configMapKeyRef:
-        name: egov-config
-        key: redis-address
-  - name: REDIS_PASSWORD
-  - name: REDIS_DB
-    value: {{ index .Values "redis-db" | quote }}
-  - name: REDIS_CONSUMER_GROUP
-    value: {{ index .Values "redis-consumer-group" | quote }}
-  - name: REDIS_CONSUMER_ID
-    value: {{ index .Values "redis-consumer-id" | quote }}
-  - name: REDIS_RETENTION_DAYS
-    value: {{ index .Values "redis-retention-days" | quote }}
-  - name: REDIS_MAX_STREAM_LENGTH
-    value: {{ index .Values "redis-max-stream-length" | quote }}
-  - name: REDIS_CLEANUP_INTERVAL
-    value: {{ index .Values "redis-cleanup-interval" | quote }}
-
-  # ── Logging ──────────────────────────────────────────────────────────────
-  - name: CONSOLE_LOGS_ENABLED
-    value: {{ index .Values "console-logs-enabled" | quote }}
-
-  # ── Observability (OpenTelemetry) ────────────────────────────────────────
-  - name: OTEL_ENABLED
-    value: {{ index .Values "otel-enabled" | quote }}
+  # ── Observability ────────────────────────────────────────────────────────
   - name: OTEL_SERVICE_NAME
     value: {{ index .Values "otel-service-name" | quote }}
-  - name: OTEL_SERVICE_VERSION
-    value: {{ index .Values "otel-service-version" | quote }}
   - name: OTEL_METRICS_ENABLED
     value: {{ index .Values "otel-metrics-enabled" | quote }}
   - name: OTEL_TRACES_SAMPLER_ARG
     value: {{ index .Values "otel-sampler-arg" | quote }}
+  # OTLP metrics export URL base; also read when tracing-enabled is false
   - name: OTEL_EXPORTER_OTLP_ENDPOINT
     valueFrom:
       configMapKeyRef:
         name: egov-config
         key: otel-exporter-otlp-endpoint
-  - name: PROMETHEUS_PORT
-    value: {{ index .Values "prometheus-port" | quote }}
   - name: MANAGEMENT_TRACING_EXPORT_ENABLED
     value: {{ index .Values "tracing-export-enabled" | quote }}
   - name: MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT
