@@ -1,5 +1,14 @@
 releases:
   - date: "2026-12-17"
+    ref: "PR-313"
+    title: "fix(otp): sync chart env vars with the otp service #1419"
+    author: "anishEgov"
+    release_type: "patch"
+    charts:
+      - name: "otp"
+        from: "3.2.2"
+        to: "3.2.3"
+  - date: "2026-12-17"
     ref: "PR-311"
     title: "fix(individual): sync chart env vars with the individual service #1419"
     author: "prerna-egov"
