@@ -1,0 +1,86 @@
+labels:
+  app: beneficiary-idgen
+  group: hcm
+
+ingress:
+  enabled: true
+  gateway: true
+  context: beneficiary-idgen
+
+image:
+  repository: beneficiary-idgen
+replicas: 1
+appType: java
+tracing-enabled: false
+
+java-tool-options: "-Xms64m -Xmx192m -XX:MaxMetaspaceSize=160m -XX:+ExitOnOutOfMemoryError"
+http-propagation-enabled: false
+idgen:
+  hostKey: idgen
+  templateCode: id.pool.number
+redis:
+  hostKey: redis-host
+  portKey: redis-port
+  keyPrefix: ""
+
+initContainers:
+  dbMigration:
+    enabled: true
+    schemaName: public
+    schemaTable: beneficiary_idgen_schema
+    image:
+      repository: beneficiary-idgen-db
+    extraEnv: |
+      - name: FLYWAY_SCHEMAS
+        value: {{ .Values.initContainers.dbMigration.schemaName | quote }}
+      - name: FLYWAY_DEFAULT_SCHEMA
+        value: {{ .Values.initContainers.dbMigration.schemaName | quote }}
+
+healthChecks:
+  enabled: true
+  readinessProbe: |
+    tcpSocket:
+      port: http
+    periodSeconds: 5
+  livenessProbe: |
+    tcpSocket:
+      port: http
+    initialDelaySeconds: 30
+    periodSeconds: 30
+
+resources: |
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+env: |
+  - name: SERVER_PORT
+    value: {{ .Values.httpPort | quote }}
+  - name: SERVER_SERVLET_CONTEXT_PATH
+    value: {{ printf "/%s" .Values.ingress.context | quote }}
+  - name: JAVA_TOOL_OPTIONS
+    value: {{ index .Values "java-tool-options" | quote }}
+  - name: HCM_HTTP_PROPAGATION_ENABLED
+    value: {{ index .Values "http-propagation-enabled" | quote }}
+  - name: DIGIT_SERVICES_IDGEN_BASE_URL
+    valueFrom:
+      configMapKeyRef: { name: egov-service-host, key: {{ .Values.idgen.hostKey | quote }} }
+  - name: ID_POOL_SEQ_CODE
+    value: {{ .Values.idgen.templateCode | quote }}
+  - name: SPRING_DATA_REDIS_HOST
+    valueFrom:
+      configMapKeyRef: { name: egov-config, key: {{ .Values.redis.hostKey | quote }} }
+  - name: SPRING_DATA_REDIS_PORT
+    valueFrom:
+      configMapKeyRef: { name: egov-config, key: {{ .Values.redis.portKey | quote }} }
+  - name: REDISSON_REDIS_HOST
+    valueFrom:
+      configMapKeyRef: { name: egov-config, key: {{ .Values.redis.hostKey | quote }} }
+  - name: REDISSON_REDIS_PORT
+    valueFrom:
+      configMapKeyRef: { name: egov-config, key: {{ .Values.redis.portKey | quote }} }
+  - name: REDISSON_REDIS_KEY_PREFIX
+    value: {{ .Values.redis.keyPrefix | quote }}

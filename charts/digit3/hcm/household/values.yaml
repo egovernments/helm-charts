@@ -1,0 +1,74 @@
+labels:
+  app: household
+  group: hcm
+
+ingress:
+  enabled: true
+  gateway: true
+  context: household
+
+image:
+  repository: household
+replicas: 1
+appType: java
+tracing-enabled: false
+
+java-tool-options: "-Xms64m -Xmx192m -XX:MaxMetaspaceSize=160m -XX:+ExitOnOutOfMemoryError"
+cache-key-prefix: ""
+serviceHostKeys:
+  DIGIT_SERVICES_BOUNDARY_BASE_URL: boundary
+  DIGIT_SERVICES_IDGEN_BASE_URL: idgen
+  DIGIT_SERVICES_MDMS_BASE_URL: mdms-v2
+  EGOV_INDIVIDUAL_HOST: individual
+
+initContainers:
+  dbMigration:
+    enabled: true
+    schemaName: public
+    schemaTable: household_schema
+    image:
+      repository: household-db
+    extraEnv: |
+      - name: SCHEMA_NAME
+        value: {{ .Values.initContainers.dbMigration.schemaName | quote }}
+
+healthChecks:
+  enabled: true
+  readinessProbe: |
+    tcpSocket:
+      port: http
+    periodSeconds: 5
+  livenessProbe: |
+    tcpSocket:
+      port: http
+    initialDelaySeconds: 30
+    periodSeconds: 30
+
+resources: |
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+env: |
+  - name: SERVER_PORT
+    value: {{ .Values.httpPort | quote }}
+  - name: SERVER_SERVLET_CONTEXT_PATH
+    value: {{ printf "/%s" .Values.ingress.context | quote }}
+  - name: JAVA_TOOL_OPTIONS
+    value: {{ index .Values "java-tool-options" | quote }}
+  - name: HCM_CACHE_KEY_PREFIX
+    value: {{ index .Values "cache-key-prefix" | quote }}
+  - name: SPRING_DATA_REDIS_HOST
+    valueFrom:
+      configMapKeyRef: { name: egov-config, key: redis-host }
+  - name: SPRING_DATA_REDIS_PORT
+    valueFrom:
+      configMapKeyRef: { name: egov-config, key: redis-port }
+  {{- range $name, $key := .Values.serviceHostKeys }}
+  - name: {{ $name }}
+    valueFrom:
+      configMapKeyRef: { name: egov-service-host, key: {{ $key | quote }} }
+  {{- end }}
