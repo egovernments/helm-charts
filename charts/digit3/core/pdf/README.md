@@ -105,6 +105,7 @@ The `egov-service-host` values end in `/`, so the paths have no leading `/`.
 | Key | Env var | Description | Default |
 |---|---|---|---|
 | `initContainers.dbMigration.schemaTable` | `SCHEMA_TABLE` / `TENANT_MIGRATION_SCHEMA_TABLE` | Flyway history table | `pdf_schema` |
+| `dbSchema` | `FLYWAY_SCHEMAS` / `FLYWAY_DEFAULT_SCHEMA` (init) | Schema the init container migrates first. Tenant schemas are migrated separately (on init and by the app on `account-migration`) | `public` |
 | `initContainers.dbMigration.tenantMigrationOnInit` | `TENANT_MIGRATION_ON_INIT` (init) | Migrate every existing tenant's schema before the app starts (on every pod roll); the init container also gets `TENANT_MIGRATION_ENABLED` and `ACCOUNT_SERVICE_HOST` (`egov-service-host` key `account`) | `true` |
 
 ### Observability
