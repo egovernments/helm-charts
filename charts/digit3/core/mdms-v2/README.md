@@ -28,12 +28,10 @@ Every parameter below is overridable. Values resolve from lowest to highest prio
 ```yaml
 # environments/<env>.yaml  -- overrides win over the chart defaults
 mdms-v2:
-  kafka-consumer-group: "egov-mdms-service-consumer-group"
   heap: "-Xmx512m -Xms512m"
-  otel-traces-exporter: "none"
 ```
 
-Shared infrastructure endpoints (database, Kafka, Redis, OpenTelemetry) are **not** set here - they come from the `egov-config` ConfigMap and secrets managed by the `cluster-configs` chart. App-specific settings (topics, consumer groups) live in this chart and are overridable per environment.
+Shared infrastructure endpoints (database, Kafka, Redis, OpenTelemetry) are **not** set here - they come from the `egov-config` ConfigMap and secrets managed by the `cluster-configs` chart. App-specific settings live in this chart and are overridable per environment.
 
 ## Parameters
 
@@ -60,28 +58,7 @@ The servlet context path is fixed in the application image (`/mdms-v2`); the gat
 
 | Key | Env var | Description | Default |
 |---|---|---|---|
-| `security-basic-enabled` | `SECURITY_BASIC_ENABLED` | HTTP basic auth | `false` |
-| `management-security-enabled` | `MANAGEMENT_SECURITY_ENABLED` | Secure actuator endpoints | `false` |
 | `java-enable-debug` | `JAVA_ENABLE_DEBUG` | Enable remote debug | `true` |
-
-### Kafka
-
-| Key | Env var | Description | Default |
-|---|---|---|---|
-| `kafka-consumer-group` | `SPRING_KAFKA_CONSUMER_GROUP_ID` | Consumer group | `egov-mdms-service-consumer-group` |
-
-### MDMS topics
-
-| Key | Env var | Default |
-|---|---|---|
-| `egov-mdms-schema-definition-save-topic` | `EGOV_MDMS_SCHEMA_DEFINITION_SAVE_TOPIC` | `save-mdms-schema-definition` |
-| `egov-mdms-data-save-topic` | `EGOV_MDMS_DATA_SAVE_TOPIC` | `save-mdms-data` |
-
-### Observability
-
-| Key | Env var | Default |
-|---|---|---|
-| `otel-traces-exporter` | `OTEL_TRACES_EXPORTER` | `none` |
 
 ## Sourced from the platform (not set in this chart)
 
@@ -89,6 +66,8 @@ These are injected from `cluster-configs` resources and must exist in the target
 
 | Env var | Source |
 |---|---|
+| `SPRING_REDIS_HOST` / `SPRING_REDIS_PORT` | `egov-config` / `redis-host`, `redis-port` (the search cache) |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | `egov-config` / `otel-exporter-otlp-endpoint` (common chart, with `tracing-enabled`) |
 | `DB_URL` / `FLYWAY_LOCATIONS` | `egov-config` (init container) |
 | `FLYWAY_USER` / `FLYWAY_PASSWORD` | secret `db` (init container) |
 
