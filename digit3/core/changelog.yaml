@@ -1,5 +1,14 @@
 releases:
   - date: "2026-12-17"
+    ref: "PR-312"
+    title: "fix(mdms-v2): sync chart env vars with the mdms-v2 service #1419"
+    author: "prerna-egov"
+    release_type: "patch"
+    charts:
+      - name: "mdms-v2"
+        from: "3.1.5"
+        to: "3.1.6"
+  - date: "2026-12-17"
     ref: "PR-309"
     title: "fix(employee-onboarding): sync chart env vars with the employee-onboarding service #1419"
     author: "prerna-egov"

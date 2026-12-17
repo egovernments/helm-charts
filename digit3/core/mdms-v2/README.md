@@ -1,6 +1,6 @@
 # mdms-v2
 
-Master Data Management service (v2) for DIGIT 3.0. Stores and serves tenant master data and schema definitions, with changes published to Kafka.
+Master Data Management service (v2) for DIGIT 3.0. Stores and serves tenant master data and schema definitions, each tenant in its own schema.
 
 | | |
 |---|---|
@@ -28,12 +28,10 @@ Every parameter below is overridable. Values resolve from lowest to highest prio
 ```yaml
 # environments/<env>.yaml  -- overrides win over the chart defaults
 mdms-v2:
-  kafka-consumer-group: "egov-mdms-service-consumer-group"
   heap: "-Xmx512m -Xms512m"
-  otel-traces-exporter: "none"
 ```
 
-Shared infrastructure endpoints (database, Kafka, Redis, OpenTelemetry) are **not** set here - they come from the `egov-config` ConfigMap and secrets managed by the `cluster-configs` chart. App-specific settings (topics, consumer groups) live in this chart and are overridable per environment.
+Shared infrastructure endpoints (database, Kafka, Redis, OpenTelemetry) are **not** set here - they come from the `egov-config` ConfigMap and secrets managed by the `cluster-configs` chart. App-specific settings live in this chart and are overridable per environment.
 
 ## Parameters
 
@@ -46,7 +44,8 @@ Shared infrastructure endpoints (database, Kafka, Redis, OpenTelemetry) are **no
 | `httpPort` | Container + service port (`SERVER_PORT`) | `8080` (from common) |
 | `heap` | JVM heap flags (`JAVA_OPTS`) | `-Xmx512m -Xms512m` |
 | `java-args` | Extra JVM args (`JAVA_ARGS`) | `-Dspring.profiles.active=monitoring` |
-| `initContainers.dbMigration.schemaTable` | Flyway history table | `mdms_v2_schema` |
+| `initContainers.dbMigration.schemaTable` | Flyway history table (`SCHEMA_TABLE`, `TENANT_MIGRATION_SCHEMA_TABLE`) | `mdms_v2_schema` |
+| `initContainers.dbMigration.tenantMigrationOnInit` | `TENANT_MIGRATION_ON_INIT`: migrate every existing tenant's schema before the app starts | `true` |
 
 ### Routing
 
@@ -60,28 +59,17 @@ The servlet context path is fixed in the application image (`/mdms-v2`); the gat
 
 | Key | Env var | Description | Default |
 |---|---|---|---|
-| `security-basic-enabled` | `SECURITY_BASIC_ENABLED` | HTTP basic auth | `false` |
-| `management-security-enabled` | `MANAGEMENT_SECURITY_ENABLED` | Secure actuator endpoints | `false` |
 | `java-enable-debug` | `JAVA_ENABLE_DEBUG` | Enable remote debug | `true` |
 
-### Kafka
+### Tenant schemas
 
 | Key | Env var | Description | Default |
 |---|---|---|---|
-| `kafka-consumer-group` | `SPRING_KAFKA_CONSUMER_GROUP_ID` | Consumer group | `egov-mdms-service-consumer-group` |
+| `tenant-migration-enabled` | `TENANT_MIGRATION_ENABLED` (app and init container) | Schema per tenant; `false` serves every tenant from `public` | `true` |
+| `tenant-migration-consumer-group` | `TENANT_MIGRATION_CONSUMER_GROUP` | Kafka consumer group for account's tenant events | `mdms-v2` |
+| `tenant-migration-delete-topic` | `TENANT_MIGRATION_DELETE_TOPIC` | account's tenant-delete topic | `account-delete-tenant` |
 
-### MDMS topics
-
-| Key | Env var | Default |
-|---|---|---|
-| `egov-mdms-schema-definition-save-topic` | `EGOV_MDMS_SCHEMA_DEFINITION_SAVE_TOPIC` | `save-mdms-schema-definition` |
-| `egov-mdms-data-save-topic` | `EGOV_MDMS_DATA_SAVE_TOPIC` | `save-mdms-data` |
-
-### Observability
-
-| Key | Env var | Default |
-|---|---|---|
-| `otel-traces-exporter` | `OTEL_TRACES_EXPORTER` | `none` |
+Turning `tenant-migration-enabled` on in an environment that already has data: master data stored in `public` is no longer read, so every tenant's existing schemas and records are not found until they are moved into the tenant's schema. To keep serving from `public`, set `tenant-migration-enabled: "false"` in the environment file.
 
 ## Sourced from the platform (not set in this chart)
 
@@ -89,6 +77,9 @@ These are injected from `cluster-configs` resources and must exist in the target
 
 | Env var | Source |
 |---|---|
+| `SPRING_REDIS_HOST` / `SPRING_REDIS_PORT` | `egov-config` / `redis-host`, `redis-port` (the search cache) |
+| `ACCOUNT_SERVICE_HOST` | `egov-service-host` / `account` (app and init container: the tenant list) |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | `egov-config` / `otel-exporter-otlp-endpoint` (common chart, with `tracing-enabled`) |
 | `DB_URL` / `FLYWAY_LOCATIONS` | `egov-config` (init container) |
 | `FLYWAY_USER` / `FLYWAY_PASSWORD` | secret `db` (init container) |
 
