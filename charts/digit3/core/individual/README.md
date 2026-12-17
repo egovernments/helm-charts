@@ -55,6 +55,14 @@ Shared infrastructure endpoints (database, Kafka, Redis, Vault, OpenTelemetry) a
 | `canonical-api-prefix` | `CANONICAL_API_PREFIX` | Canonical API path prefix | `canonical` |
 | `log-level` | `LOGGING_LEVEL_ORG_DIGIT` | Log level of the `org.digit` loggers | `INFO` |
 
+### Limits and cache
+
+| Key | Env var | Description | Default |
+|---|---|---|---|
+| `bulk-max-records` | `BULK_MAX_RECORDS` | Most records one bulk request may carry | `100` |
+| `search-max-page-size` | `SEARCH_MAX_PAGE_SIZE` | Largest page size a search may ask for | `100` |
+| `config-cache-ttl` | `CONFIG_CACHE_TTL` | How long a tenant's config stays cached in Redis | `10m` |
+
 ### External services (IdGen)
 
 | Key | Env var | Description | Default |
@@ -68,6 +76,7 @@ Shared infrastructure endpoints (database, Kafka, Redis, Vault, OpenTelemetry) a
 | Key | Env var | Description | Default |
 |---|---|---|---|
 | `vault-enabled` | `VAULT_ENABLED` | Enable Vault-backed PII encryption | `true` |
+| `events-encryption-enabled` | `EVENTS_ENCRYPTION_ENABLED` | Encrypt the personal data in published events too; the service refuses to start with this on and Vault off | `false` |
 
 ### PubSub topics
 

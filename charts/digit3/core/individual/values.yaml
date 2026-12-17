@@ -100,12 +100,17 @@ tracing-export-enabled: "false"
 tracing-enabled: false
 # Vault PII encryption: flip per environment (the env block sets it)
 vault-enabled: "true"
+# Encrypt the personal data in published events too; needs vault-enabled "true"
+events-encryption-enabled: "false"
 heap: "-XX:InitialRAMPercentage=50.0 -XX:MaxRAMPercentage=75.0"
 
 # ── App config (overridable per env) ──────────────────────────────────────────
 context-path: "/individuals"  # explicit; keep in sync with ingress.context (blank -> /<ingress.context>)
 canonical-api-prefix: "canonical"
 log-level: "INFO"
+bulk-max-records: "100"        # most records one bulk request may carry
+search-max-page-size: "100"    # largest page size a search may ask for
+config-cache-ttl: "10m"        # how long a tenant's config stays cached in Redis
 idgen-path: "idgen/v3/generate"
 idgen-enabled: "true"
 idgen-id-format: "individual"
@@ -154,6 +159,10 @@ env: |
     value: {{ index .Values "canonical-api-prefix" | quote }}
   - name: LOGGING_LEVEL_ORG_DIGIT
     value: {{ index .Values "log-level" | quote }}
+  - name: BULK_MAX_RECORDS
+    value: {{ index .Values "bulk-max-records" | quote }}
+  - name: SEARCH_MAX_PAGE_SIZE
+    value: {{ index .Values "search-max-page-size" | quote }}
 
   # ── External services ────────────────────────────────────────────────────
   - name: IDGEN_HOST
@@ -193,6 +202,8 @@ env: |
       secretKeyRef:
         name: hmac-secret
         key: hmac-secret
+  - name: EVENTS_ENCRYPTION_ENABLED
+    value: {{ index .Values "events-encryption-enabled" | quote }}
 
   # ── PubSub ───────────────────────────────────────────────────────────────
   - name: PUBSUB_ENABLED
@@ -219,6 +230,8 @@ env: |
       configMapKeyRef:
         name: egov-config
         key: redis-port
+  - name: CONFIG_CACHE_TTL
+    value: {{ index .Values "config-cache-ttl" | quote }}
 
   # ── Tenant / schema separation ───────────────────────────────────────────
   - name: TENANT_MIGRATION_ENABLED
