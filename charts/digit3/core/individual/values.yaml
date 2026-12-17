@@ -105,7 +105,7 @@ heap: "-XX:InitialRAMPercentage=50.0 -XX:MaxRAMPercentage=75.0"
 # ── App config (overridable per env) ──────────────────────────────────────────
 context-path: "/individuals"  # explicit; keep in sync with ingress.context (blank -> /<ingress.context>)
 canonical-api-prefix: "canonical"
-log-level: "DEBUG"
+log-level: "INFO"
 idgen-path: "idgen/v3/generate"
 idgen-enabled: "true"
 idgen-id-format: "individual"
@@ -115,7 +115,7 @@ topic-create-individual: "individual-create-individual"
 topic-update-individual: "individual-update-individual"
 topic-delete-individual: "individual-delete-individual"
 topic-upsert-config: "individual-upsert-config"
-redis-db: "0"
+# schema per tenant; false serves every tenant from public
 tenant-migration-enabled: "true"
 tenant-migration-delete-topic: "account-delete-tenant"   # = account's topic-delete-tenant
 tenant-migration-delete-mode: "RENAME"          # RENAME (keep as deleted_<epoch>_<code>, drop after grace) | RETAIN | DROP
@@ -152,7 +152,7 @@ env: |
     value: {{ index .Values "context-path" | default (printf "/%s" .Values.ingress.context) | quote }}
   - name: CANONICAL_API_PREFIX
     value: {{ index .Values "canonical-api-prefix" | quote }}
-  - name: LOG_LEVEL
+  - name: LOGGING_LEVEL_ORG_DIGIT
     value: {{ index .Values "log-level" | quote }}
 
   # ── External services ────────────────────────────────────────────────────
@@ -193,7 +193,6 @@ env: |
       secretKeyRef:
         name: hmac-secret
         key: hmac-secret
-        optional: true
 
   # ── PubSub ───────────────────────────────────────────────────────────────
   - name: PUBSUB_ENABLED
@@ -209,13 +208,6 @@ env: |
   - name: PUBSUB_TOPIC_UPSERT_CONFIG
     value: {{ index .Values "topic-upsert-config" | quote }}
 
-  # ── Kafka ────────────────────────────────────────────────────────────────
-  - name: KAFKA_BROKERS
-    valueFrom:
-      configMapKeyRef:
-        key: kafka-brokers
-        name: egov-config
-
   # ── Redis ────────────────────────────────────────────────────────────────
   - name: REDIS_HOST
     valueFrom:
@@ -227,9 +219,6 @@ env: |
       configMapKeyRef:
         name: egov-config
         key: redis-port
-  - name: REDIS_PASSWORD
-  - name: REDIS_DB
-    value: {{ index .Values "redis-db" | quote }}
 
   # ── Tenant / schema separation ───────────────────────────────────────────
   - name: TENANT_MIGRATION_ENABLED
@@ -260,7 +249,6 @@ env: |
         name: {{ index .Values "tenant-migration-client-secret-name" | quote }}
         key: client-secret
   {{- end }}
-  # some services spell the same switch SCHEMA_SEPARATION_MODE
   - name: TENANT_MIGRATION_SCHEMA_TABLE
     value: {{ .Values.initContainers.dbMigration.schemaTable | quote }}
   - name: TENANT_MIGRATION_CONSUMER_GROUP
