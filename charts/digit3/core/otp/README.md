@@ -44,7 +44,7 @@ Shared infrastructure endpoints (database, Kafka, Redis, OpenTelemetry, Vault) a
 | `replicas` | Number of pods | `1` |
 | `image.repository` | Backend image name | `otp` |
 | `httpPort` | Container + service port (`SERVER_PORT`) | `8080` (from common) |
-| `initContainers.dbMigration.schemaTable` | Flyway history table (`SCHEMA_TABLE` / `MIGRATION_SCHEMA_TABLE`) | `otp_schema` |
+| `initContainers.dbMigration.schemaTable` | Flyway history table (`SCHEMA_TABLE` in the init container, `TENANT_MIGRATION_SCHEMA_TABLE` in the app) | `otp_schema` |
 | `initContainers.dbMigration.tenantMigrationOnInit` | `TENANT_MIGRATION_ON_INIT` (init) | Migrate every existing tenant's schema before the app starts (on every pod roll); the init container also gets `TENANT_MIGRATION_ENABLED` and `ACCOUNT_SERVICE_HOST` (`egov-service-host` key `account`) | `true` |
 
 ### Routing
@@ -69,36 +69,27 @@ Shared infrastructure endpoints (database, Kafka, Redis, OpenTelemetry, Vault) a
 | `max-generate-per-dest-hour` | `MAX_GENERATE_PER_DEST_HOUR` | Generations per destination per hour | `200` |
 | `max-generate-per-ip-hour` | `MAX_GENERATE_PER_IP_HOUR` | Generations per IP per hour | `200` |
 | `enable-rate-limit` | `ENABLE_RATE_LIMIT` | Enforce the rate limits above | `false` |
-| `notify-async` | `NOTIFY_ASYNC` | Send to notification asynchronously | `false` |
+| `notify-async` | `NOTIFY_ASYNC` | Send to notify asynchronously | `false` |
+| `notify-request-timeout-seconds` | `NOTIFY_REQUEST_TIMEOUT_SECONDS` | How long one call to notify may take | `15` |
+
+### Vault / PII encryption
+
+| Key | Env var | Description | Default |
+|---|---|---|---|
+| `vault-enabled` | `VAULT_ENABLED` | Encrypt stored OTP data with Vault Transit | `true` |
 
 ### Tenant / schema separation
 
 | Key | Env var | Description | Default |
 |---|---|---|---|
-| `tenant-migration-enabled` | `TENANT_MIGRATION_ENABLED` | Consume tenant-migration events | `true` |
+| `tenant-migration-enabled` | `TENANT_MIGRATION_ENABLED` | Schema per tenant; `false` serves every tenant from `public` | `true` |
 | `tenant-migration-delete-topic` | `TENANT_MIGRATION_DELETE_TOPIC` | Account's tenant-delete topic; the tenant's schema is dropped on delete | `account-delete-tenant` |
 | `tenant-migration-delete-mode` | `DIGIT_TENANTMIGRATION_DELETE_MODE` | On tenant delete: `RENAME` (keep as `deleted_<epoch>_<code>`, drop after the grace period), `RETAIN` or `DROP` | `RENAME` |
 | `tenant-migration-delete-grace-period` | `DIGIT_TENANTMIGRATION_DELETE_GRACEPERIOD` | How long a renamed schema is kept | `30d` |
 | `tenant-migration-reconcile-interval` | `DIGIT_TENANTMIGRATION_RECONCILE_INTERVAL` | Periodic re-check of every tenant | `15m` |
 | `tenant-migration-token-url`, `tenant-migration-client-id`, `tenant-migration-client-secret-name` | `ACCOUNT_TOKEN_URL`/`_CLIENT_ID`/`_CLIENT_SECRET` (init), `DIGIT_TENANTMIGRATION_ACCOUNT_TOKENURL`/`_CLIENTID`/`_CLIENTSECRET` (app) | Platform-realm client-credentials token for listing tenants; needed only with account's `platform-auth-enabled: "true"`. Secret key `client-secret`. Blank URL = no token | `""` |
 | - | `DIGIT_TENANTMIGRATION_ACCOUNT_HOST` | Account's base URL (`egov-service-host` / `account`) for tenant-migration's periodic reconcile, delete check and migrate-on-miss | from configmap |
-| `schema-separation-mode` | `SCHEMA_SEPARATION_MODE` | Per-tenant schema isolation | `true` |
-| `schema-separation-topic` | `SCHEMA_SEPARATION_TOPIC` | Migration topic | `account-migration` |
-
-### Migrations (init container)
-
-| Key | Env var | Description | Default |
-|---|---|---|---|
-| `migration-locations` | `MIGRATION_FLYWAY_LOCATIONS` | App-level migration scripts | `classpath:db/migration` |
-
-### Kafka
-
-| Key | Env var | Description | Default |
-|---|---|---|---|
-| `kafka-auto-create-topics` | `KAFKA_AUTO_CREATE_TOPICS_ENABLE` | Auto-create topics | `true` |
-| `kafka-partitions` | `KAFKA_PARTITION_COUNT` | Default partitions | `1` |
-| `kafka-replication-factor` | `KAFKA_REPLICATION_FACTOR` | Default replication | `1` |
-| `kafka-consumer-group` | `KAFKA_CONSUMER_GROUP` | Consumer group | `otp-service` |
+| `tenant-migration-consumer-group` | `TENANT_MIGRATION_CONSUMER_GROUP` | Migration consumer group | `otp-service` |
 
 ### PubSub topics
 
@@ -116,23 +107,15 @@ Shared infrastructure endpoints (database, Kafka, Redis, OpenTelemetry, Vault) a
 | Key | Env var | Default |
 |---|---|---|
 | `redis-db` | `REDIS_DB` | `0` |
-| `redis-consumer-group` | `REDIS_CONSUMER_GROUP` | `otp-service` |
-| `redis-consumer-id` | `REDIS_CONSUMER_ID` | `otp-service-1` |
-| `redis-retention-days` | `REDIS_RETENTION_DAYS` | `7` |
-| `redis-max-stream-length` | `REDIS_MAX_STREAM_LENGTH` | `1000000` |
-| `redis-cleanup-interval` | `REDIS_CLEANUP_INTERVAL` | `86400` |
 
 ### Observability
 
 | Key | Env var | Default |
 |---|---|---|
-| `console-logs-enabled` | `CONSOLE_LOGS_ENABLED` | `true` |
 | `otel-enabled` | `OTEL_ENABLED` | `false` |
 | `otel-service-name` | `OTEL_SERVICE_NAME` | `otp` |
-| `otel-service-version` | `OTEL_SERVICE_VERSION` | `1.0.0` |
 | `otel-metrics-enabled` | `OTEL_METRICS_ENABLED` | `true` |
 | `otel-sampler-arg` | `OTEL_TRACES_SAMPLER_ARG` | `1.0` |
-| `prometheus-port` | `PROMETHEUS_PORT` | `9090` |
 | `tracing-export-enabled` | `MANAGEMENT_TRACING_EXPORT_ENABLED` | `false` |
 
 ## Sourced from the platform (not set in this chart)
@@ -141,14 +124,13 @@ These are injected from `cluster-configs` resources and must exist in the target
 
 | Env var | Source |
 |---|---|
-| `KAFKA_BROKERS` | `egov-config` / `kafka-brokers` |
 | `REDIS_HOST` / `REDIS_PORT` | `egov-config` / `redis-host`, `redis-port` |
-| `REDIS_ADDRESS` | `egov-config` / `redis-address` |
-| `NOTIFY_BASE_URL` | `egov-service-host` / `notification` |
+| `NOTIFY_BASE_URL` | `egov-service-host` / `notify` |
+| `NOTIFY_PLATFORM_TENANT` | `egov-config` / `platform-tenant` |
 | `VAULT_HOST` | `egov-service-host` / `vault` |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | `egov-config` / `otel-exporter-otlp-endpoint` |
 | `MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT` | `egov-config` / `otel-tracing-export-otlp-endpoint` |
-| `HMAC_SECRET` | secret `hmac-secret` / `hmac-secret` (optional) |
+| `HMAC_SECRET` | secret `hmac-secret` / `hmac-secret` (required) |
 | `VAULT_ROLE_ID` / `VAULT_SECRET_ID` | secret `vault-approle` / `role-id`, `secret-id` (optional) |
 | `DB_URL` / `FLYWAY_LOCATIONS` | `egov-config` (init container) |
 | `FLYWAY_USER` / `FLYWAY_PASSWORD` | secret `db` (init container) |
