@@ -175,6 +175,14 @@ env: |
   - name: SMSCOUNTRY_SENDER_ID
     value: {{ index .Values "smscountry-sender-id" | quote }}
 
+  # ── Hashing ──────────────────────────────────────────────────────────────
+  # same key as account, billing, individual and otp (blind-index hashes of personal data)
+  - name: HMAC_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: hmac-secret
+        key: hmac-secret
+
   # ── Management / actuator ────────────────────────────────────────────────
   - name: MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE
     value: {{ index .Values "management-exposure-include" | quote }}

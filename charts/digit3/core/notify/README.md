@@ -124,6 +124,7 @@ These are injected from `cluster-configs` resources and must exist in the target
 | `KEYCLOAK_PUBLIC_BASE_URL` | `https://<global.domain>/keycloak` (expected token issuer) |
 | `GMAIL_FROM_ADDRESS` / `GMAIL_APP_PASSWORD` | secret `egov-notification-mail` / `mailsenderusername`, `mailsenderpassword` |
 | `SMSCOUNTRY_USERNAME` / `SMSCOUNTRY_PASSWORD` | secret `egov-notification-sms` / `username`, `password` |
+| `HMAC_SECRET` | secret `hmac-secret` / `hmac-secret` (required; the same key the other core services use for blind-index hashes) |
 | `MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT` | `egov-config` / `otel-tracing-export-otlp-endpoint` |
 | `DB_URL` / `FLYWAY_LOCATIONS` | `egov-config` (init container) |
 | `FLYWAY_USER` / `FLYWAY_PASSWORD` | secret `db` (init container) |
