@@ -131,7 +131,6 @@ These are injected from `cluster-configs` resources and must exist in the target
 | `KEYCLOAK_BASE_URL` | `egov-config` / `keycloak-base-url` |
 | `KEYCLOAK_ENABLED` | `egov-config` / `keycloak-enabled` |
 | `REALM_CLIENT_SECRET_KEY` | secret `realm-client-secret` / `realm-client-secret-key` (required; same value as account; derives each realm's `employee-iam-client` secret) |
-| `KAFKA_BROKERS` | `egov-config` / `kafka-brokers` |
 | `REDIS_HOST` | `egov-config` / `redis-host` |
 | `REDIS_PORT` | `egov-config` / `redis-port` |
 | `MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT` | `egov-config` / `otel-tracing-export-otlp-endpoint` |
