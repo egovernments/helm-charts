@@ -1,5 +1,17 @@
 releases:
   - date: "2026-12-17"
+    ref: "PR-301"
+    title: "fix(billing, pg-service): add Vault wiring and drop unused env vars #1419"
+    author: "prerna-egov"
+    release_type: "patch"
+    charts:
+      - name: "billing"
+        from: "3.1.5"
+        to: "3.1.6"
+      - name: "pg-service"
+        from: "3.1.6"
+        to: "3.1.7"
+  - date: "2026-12-17"
     ref: "PR-308"
     title: "fix(employee): sync chart env vars with the employee service #1419"
     author: "prerna-egov"

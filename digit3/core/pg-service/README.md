@@ -34,7 +34,7 @@ pg-service:
   log-level: "INFO"
 ```
 
-Shared infrastructure endpoints (database, Kafka, OpenTelemetry) and the collaborating service hosts (idgen, billing, registry, individual) are **not** set here - they come from the `egov-config` and `egov-service-host` ConfigMaps and the secrets managed by the `cluster-configs` chart. App-specific settings (gateway toggles, topics, paths) live in this chart and are overridable per environment.
+Shared infrastructure endpoints (database, Kafka, OpenTelemetry) and the collaborating service hosts (idgen, billing, registry, Vault) are **not** set here - they come from the `egov-config` and `egov-service-host` ConfigMaps and the secrets managed by the `cluster-configs` chart. App-specific settings (gateway toggles, topics, paths) live in this chart and are overridable per environment.
 
 ## Parameters
 
@@ -102,9 +102,6 @@ Collaborating service hosts come from `egov-service-host` (see the platform tabl
 | `billing-payments-validate-path` | `BILLING_PAYMENTS_VALIDATE_PATH` | Billing validate-payment path | `billing/v3/payments/validate` |
 | `registry-data-search-path` | `REGISTRY_DATA_SEARCH_PATH` | Registry data search path (AXIS bank-account lookup) | `registry/v3/{schemaCode}/data/_search` |
 | `registry-bank-account-schema` | `REGISTRY_BANK_ACCOUNT_SCHEMA` | Registry schema code for bank accounts | `bank-account` |
-| `individual-create-path` | `INDIVIDUAL_CREATE_PATH` | Individual create path | `individuals/v3/individuals` |
-| `individual-search-path` | `INDIVIDUAL_SEARCH_PATH` | Individual search path | `individuals/v3/individuals` |
-| `user-create-enabled` | `PG_IS_USER_CREATE_ENABLED` | Create user on payment | `false` |
 
 ### Tenant / schema separation
 
@@ -119,6 +116,12 @@ Collaborating service hosts come from `egov-service-host` (see the platform tabl
 | - | `DIGIT_TENANTMIGRATION_ACCOUNT_HOST` | Account's base URL (`egov-service-host` / `account`) for tenant-migration's periodic reconcile, delete check and migrate-on-miss | from configmap |
 | `schema-separation-mode` | `SCHEMA_SEPARATION_MODE` | Per-tenant schema isolation | `true` |
 | `tenant-migration-consumer-group` | `TENANT_MIGRATION_CONSUMER_GROUP` | Migration consumer group | `pg-service` |
+
+### Vault / PII encryption
+
+| Key | Env var | Description | Default |
+|---|---|---|---|
+| `vault-enabled` | `VAULT_ENABLED` | Store transaction user details, additional details and gateway request/response as Vault Transit ciphertext under the tenant's key (mount `transit-pg`) | `true` |
 
 ### Payment gateways
 
@@ -150,7 +153,7 @@ Each gateway is advertised only when its toggle is `true` **and** its credential
 | `metrics-export-enabled` | `MANAGEMENT_OTLP_METRICS_EXPORT_ENABLED` | Export OTLP metrics | `false` |
 | `management-endpoints-exposure` | `MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE` | Exposed actuator endpoints | `health,info` |
 | `tracing-sampling-probability` | `MANAGEMENT_TRACING_SAMPLING_PROBABILITY` | Trace sampling probability | `1.0` |
-| `log-level` | `LOGGING_LEVEL_ORG_EGOV_PG` | App log level | `DEBUG` |
+| `log-level` | `LOGGING_LEVEL_ORG_DIGIT` | Log level of pg-service and tracer loggers (`org.digit.*`) | `INFO` |
 
 ## Sourced from the platform (not set in this chart)
 
@@ -162,7 +165,8 @@ These are injected from `cluster-configs` resources and must exist in the target
 | `IDGEN_HOST` | `egov-service-host` / `idgen` |
 | `BILLING_HOST` | `egov-service-host` / `billing` |
 | `REGISTRY_HOST` | `egov-service-host` / `registry` |
-| `INDIVIDUAL_HOST` | `egov-service-host` / `individual` |
+| `VAULT_HOST` | `egov-service-host` / `vault` |
+| `VAULT_ROLE_ID` / `VAULT_SECRET_ID` | secret `vault-approle` / `role-id`, `secret-id` (optional) |
 | `MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT` | `egov-config` / `otel-tracing-export-otlp-endpoint` |
 | `STRIPE_SECRET_KEY` | secret `egov-pg-service` / `stripe-secret-key` (optional) |
 | `AXIS_MERCHANT_ID` / `AXIS_MERCHANT_SECRET_KEY` / `AXIS_MERCHANT_USER` / `AXIS_MERCHANT_PWD` / `AXIS_MERCHANT_ACCESS_CODE` | secret `egov-pg-service` |

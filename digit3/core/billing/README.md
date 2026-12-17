@@ -106,6 +106,12 @@ Hosts come from `egov-service-host` (see the platform table); the paths below ar
 | `schema-separation-mode` | `SCHEMA_SEPARATION_MODE` | Per-tenant schema isolation | `true` |
 | `tenant-migration-consumer-group` | `TENANT_MIGRATION_CONSUMER_GROUP` | Tenant-migration consumer group | `billing` |
 
+### Vault / PII encryption
+
+| Key | Env var | Description | Default |
+|---|---|---|---|
+| `vault-enabled` | `VAULT_ENABLED` | Store payer details (name, address, mobile, email; paid-by and instrument number on payments) as Vault Transit ciphertext under the tenant's key (mount `transit-billing`) | `true` |
+
 ### Datasource / migrations (init container)
 
 | Key | Env var | Description | Default |
@@ -134,6 +140,9 @@ These are injected from `cluster-configs` resources and must exist in the target
 | `BILLING_IDGEN_HOST` | `egov-service-host` / `idgen` |
 | `BILLING_APPORTION_HOST` | `egov-service-host` / `apportion` |
 | `BILLING_FILESTORE_HOST` | `egov-service-host` / `filestore` |
+| `VAULT_HOST` | `egov-service-host` / `vault` |
+| `VAULT_ROLE_ID` / `VAULT_SECRET_ID` | secret `vault-approle` / `role-id`, `secret-id` (optional) |
+| `HMAC_SECRET` | secret `hmac-secret` / `hmac-secret` (billing won't start without it, Vault on or off) |
 | `ACCOUNT_SERVICE_HOST` | `egov-service-host` / `account` (init container; used only when `tenantMigrationOnInit` is on) |
 | `MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT` | `egov-config` / `otel-tracing-export-otlp-endpoint` |
 | `DB_URL` / `FLYWAY_LOCATIONS` | `egov-config` (init container) |
