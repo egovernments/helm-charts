@@ -1,5 +1,14 @@
 releases:
   - date: "2026-12-17"
+    ref: "PR-331"
+    title: "feat(schema-registry): add the core schema-registry chart #1375"
+    author: "prerna-egov"
+    release_type: "minor"
+    charts:
+      - name: "schema-registry"
+        from: "0.0.0"
+        to: "3.0.0"
+  - date: "2026-12-17"
     ref: "PR-312"
     title: "fix(mdms-v2): sync chart env vars with the mdms-v2 service #1419"
     author: "prerna-egov"
