@@ -1,0 +1,10 @@
+apiVersion: v2
+name: expense
+description: Manage payment bills and payment status for DIGIT 3 HCM.
+type: application
+version: 3.0.0
+appVersion: "master-bacaafa"
+dependencies:
+  - name: common
+    version: 3.1.2
+    repository: https://helm.digit.org/digit3/common

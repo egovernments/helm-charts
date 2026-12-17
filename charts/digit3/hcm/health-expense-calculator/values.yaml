@@ -1,0 +1,68 @@
+labels:
+  app: health-expense-calculator
+  group: hcm
+
+ingress:
+  enabled: true
+  gateway: true
+  context: health-expense-calculator
+
+image:
+  repository: health-expense-calculator
+replicas: 1
+appType: java
+
+java-tool-options: "-Xms64m -Xmx256m -XX:MaxMetaspaceSize=192m -XX:+ExitOnOutOfMemoryError"
+serviceHostKeys: {}
+
+initContainers:
+  dbMigration:
+    enabled: true
+    schemaName: public
+    schemaTable: health_expense_calculator_schema
+    image:
+      repository: health-expense-calculator-db
+    extraEnv: |
+      - name: FLYWAY_SCHEMAS
+        value: {{ .Values.initContainers.dbMigration.schemaName | quote }}
+      - name: FLYWAY_DEFAULT_SCHEMA
+        value: {{ .Values.initContainers.dbMigration.schemaName | quote }}
+
+healthChecks:
+  enabled: true
+  readinessProbe: |
+    tcpSocket:
+      port: http
+    periodSeconds: 5
+  livenessProbe: |
+    tcpSocket:
+      port: http
+    initialDelaySeconds: 60
+    periodSeconds: 30
+
+resources: |
+  requests:
+    cpu: 200m
+    memory: 384Mi
+  limits:
+    cpu: 750m
+    memory: 640Mi
+
+env: |
+  - name: SERVER_PORT
+    value: {{ .Values.httpPort | quote }}
+  - name: SERVER_SERVLET_CONTEXT_PATH
+    value: {{ printf "/%s" .Values.ingress.context | quote }}
+  - name: JAVA_TOOL_OPTIONS
+    value: {{ index .Values "java-tool-options" | quote }}
+  - name: SPRING_DATA_REDIS_HOST
+    valueFrom:
+      configMapKeyRef: { name: egov-config, key: redis-host }
+  - name: SPRING_DATA_REDIS_PORT
+    valueFrom:
+      configMapKeyRef: { name: egov-config, key: redis-port }
+  {{- range $name, $key := .Values.serviceHostKeys }}
+  - name: {{ $name }}
+    valueFrom:
+      configMapKeyRef: { name: egov-service-host, key: {{ $key | quote }} }
+  {{- end }}
