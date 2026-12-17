@@ -22,10 +22,7 @@ initContainers:
   dbMigration:
     enabled: true  # migrations handled in the app
     schemaTable: registry_schema
-    # TENANT_MIGRATION_ON_INIT: before the app starts, migrate every existing tenant's schema
-    # On: every pod roll migrates every existing tenant before the app starts (no-op when current).
-    # Account must be reachable (tenants are listed from it; the pod retries until it is). With account's
-    # platform-auth-enabled "true", also set ACCOUNT_TOKEN_URL / ACCOUNT_CLIENT_ID / ACCOUNT_CLIENT_SECRET.
+    # migrate every existing tenant's schema before the app starts
     tenantMigrationOnInit: "true"
     image:
       repository: "registry-db"
@@ -58,13 +55,11 @@ initContainers:
           value: public
         - name: FLYWAY_DEFAULT_SCHEMA
           value: public
-        # ── Existing tenants (tenant-migration reconcile) ──
-        # migrate.sh runs it only when TENANT_MIGRATION_ON_INIT and the app's tenant switch are both true;
-        # it can't see the app's default, so the switch is passed explicitly.
+        # existing-tenant reconcile runs only when both switches are true
         - name: TENANT_MIGRATION_ON_INIT
           value: {{ .Values.initContainers.dbMigration.tenantMigrationOnInit | quote }}
-        - name: SCHEMA_SEPARATION_MODE
-          value: {{ index .Values "schema-separation-mode" | quote }}
+        - name: TENANT_MIGRATION_ENABLED
+          value: {{ index .Values "tenant-migration-enabled" | quote }}
         - name: ACCOUNT_SERVICE_HOST
           valueFrom:
             configMapKeyRef:
@@ -96,48 +91,25 @@ idgenBaseUrl: "http://idgen:8080/idgen"
 
 # ── App config (overridable per env) ──────────────────────────────────────────
 context-path: ""  # blank -> /<ingress.context>
-log-level: "info"
-tenant-migration-enabled: "true"
+log-level: "INFO"  # LOGGING_LEVEL_ORG_DIGIT
+tenant-migration-enabled: "true"  # schema per tenant; false serves every tenant from public
 tenant-migration-delete-topic: "account-delete-tenant"   # = account's topic-delete-tenant
 tenant-migration-delete-mode: "RENAME"          # RENAME (keep as deleted_<epoch>_<code>, drop after grace) | RETAIN | DROP
 tenant-migration-delete-grace-period: "30d"     # how long a renamed schema is kept (RENAME)
 tenant-migration-reconcile-interval: "15m"      # periodic re-check of every tenant in the running app
-# Platform token for listing tenants; needed only when account's platform-auth-enabled is "true".
-# Leave token-url blank to send no token. The secret is read from tenant-migration-client-secret-name / key client-secret.
+# platform token for listing tenants; blank sends none (secret key client-secret)
 tenant-migration-token-url: ""
 tenant-migration-client-id: ""
 tenant-migration-client-secret-name: ""
-schema-separation-mode: "true"
 schema-separation-topic: "account-migration"
 migration-locations: "classpath:db/migration"
-kafka-auto-create-topics: "true"
-kafka-partitions: "1"
-kafka-replication-factor: "1"
 kafka-consumer-group: "registry-service"
-pubsub-enabled: "true"
-pubsub-type: "kafka"
-redis-db: "0"
-redis-consumer-group: "registry-service"
-redis-consumer-id: "registry-service-1"
-redis-retention-days: "7"
-redis-max-stream-length: "1000000"
-redis-cleanup-interval: "86400"
 vault-required: "false"
 vault-transit-mount: "transit"
 vault-key-prefix: "registry-"
-vault-timeout: "30s"
 idgen-template-id: "registryId"
 idgen-org-value: "REGISTRY"
-idgen-http-timeout: "5s"
-idgen-table-templates: "idgen_templates"
-idgen-table-sequence-lookups: "idgen_sequence_lookup"
-idgen-table-sequence-resets: "idgen_sequence_resets"
-otel-enabled: "false"
-otel-metrics-enabled: "false"
 otel-service-name: "registry"
-otel-service-version: "1.0.0"
-otel-sampler-arg: "1.0"
-prometheus-port: "9090"
 
 resources: |
   requests:
@@ -152,7 +124,7 @@ env: |
   # ── Service ───────────────────────────────────────────────────────────
   - name: PORT
     value: {{ .Values.httpPort | quote }}
-  - name: LOG_LEVEL
+  - name: LOGGING_LEVEL_ORG_DIGIT
     value: {{ index .Values "log-level" | quote }}
   - name: SERVER_CONTEXT_PATH
     value: {{ index .Values "context-path" | default (printf "/%s" .Values.ingress.context) | quote }}
@@ -186,61 +158,18 @@ env: |
         name: {{ index .Values "tenant-migration-client-secret-name" | quote }}
         key: client-secret
   {{- end }}
-  - name: SCHEMA_SEPARATION_MODE
-    value: {{ index .Values "schema-separation-mode" | quote }}
   - name: SCHEMA_SEPARATION_TOPIC
     value: {{ index .Values "schema-separation-topic" | quote }}
 
   # ── App-level migrations ──────────────────────────────────────────────
   - name: MIGRATION_FLYWAY_LOCATIONS
     value: {{ index .Values "migration-locations" | quote }}
-  - name: MIGRATION_SCRIPT_PATH
-    value: /opt/digit/migrate.sh
-  - name: MIGRATION_FLYWAY_BIN
-    value: /opt/flyway/flyway
-  - name: MIGRATION_SCHEMA_TABLE
+  - name: TENANT_MIGRATION_SCHEMA_TABLE
     value: {{ .Values.initContainers.dbMigration.schemaTable | quote }}
 
-  # ── Kafka ─────────────────────────────────────────────────────────────
-  - name: KAFKA_BROKERS
-    valueFrom:
-      configMapKeyRef:
-        key: kafka-brokers
-        name: egov-config
-  - name: KAFKA_AUTO_CREATE_TOPICS_ENABLE
-    value: {{ index .Values "kafka-auto-create-topics" | quote }}
-  - name: KAFKA_PARTITION_COUNT
-    value: {{ index .Values "kafka-partitions" | quote }}
-  - name: KAFKA_REPLICATION_FACTOR
-    value: {{ index .Values "kafka-replication-factor" | quote }}
+  # ── Kafka (brokers come from common's SPRING_KAFKA_BOOTSTRAP_SERVERS) ──
   - name: KAFKA_CONSUMER_GROUP
     value: {{ index .Values "kafka-consumer-group" | quote }}
-
-  # ── PubSub ────────────────────────────────────────────────────────────
-  - name: PUBSUB_ENABLED
-    value: {{ index .Values "pubsub-enabled" | quote }}
-  - name: PUBSUB_TYPE
-    value: {{ index .Values "pubsub-type" | quote }}
-
-  # ── Redis ─────────────────────────────────────────────────────────────
-  - name: REDIS_ADDRESS
-    valueFrom:
-      configMapKeyRef:
-        name: egov-config
-        key: redis-address
-  - name: REDIS_PASSWORD
-  - name: REDIS_DB
-    value: {{ index .Values "redis-db" | quote }}
-  - name: REDIS_CONSUMER_GROUP
-    value: {{ index .Values "redis-consumer-group" | quote }}
-  - name: REDIS_CONSUMER_ID
-    value: {{ index .Values "redis-consumer-id" | quote }}
-  - name: REDIS_RETENTION_DAYS
-    value: {{ index .Values "redis-retention-days" | quote }}
-  - name: REDIS_MAX_STREAM_LENGTH
-    value: {{ index .Values "redis-max-stream-length" | quote }}
-  - name: REDIS_CLEANUP_INTERVAL
-    value: {{ index .Values "redis-cleanup-interval" | quote }}
 
   # ── Vault ─────────────────────────────────────────────────────────────
   - name: VAULT_REQUIRED
@@ -249,8 +178,6 @@ env: |
     value: {{ index .Values "vault-transit-mount" | quote }}
   - name: VAULT_KEY_PREFIX
     value: {{ index .Values "vault-key-prefix" | quote }}
-  - name: VAULT_TIMEOUT
-    value: {{ index .Values "vault-timeout" | quote }}
 
   # ── IDGen ─────────────────────────────────────────────────────────────
   - name: IDGEN_BASE_URL
@@ -259,34 +186,16 @@ env: |
     value: {{ index .Values "idgen-template-id" | quote }}
   - name: IDGEN_ORG_VALUE
     value: {{ index .Values "idgen-org-value" | quote }}
-  - name: IDGEN_HTTP_TIMEOUT
-    value: {{ index .Values "idgen-http-timeout" | quote }}
-  - name: IDGEN_TABLE_TEMPLATES
-    value: {{ index .Values "idgen-table-templates" | quote }}
-  - name: IDGEN_TABLE_SEQUENCE_LOOKUPS
-    value: {{ index .Values "idgen-table-sequence-lookups" | quote }}
-  - name: IDGEN_TABLE_SEQUENCE_RESETS
-    value: {{ index .Values "idgen-table-sequence-resets" | quote }}
 
   # ── Observability (OpenTelemetry) ─────────────────────────────────────
   # span switch is MANAGEMENT_TRACING_EXPORT_ENABLED, not MANAGEMENT_TRACING_ENABLED
-  - name: OTEL_ENABLED
-    value: {{ index .Values "otel-enabled" | quote }}
-  - name: OTEL_METRICS_ENABLED
-    value: {{ index .Values "otel-metrics-enabled" | quote }}
   - name: OTEL_SERVICE_NAME
     value: {{ index .Values "otel-service-name" | quote }}
-  - name: OTEL_SERVICE_VERSION
-    value: {{ index .Values "otel-service-version" | quote }}
   - name: OTEL_EXPORTER_OTLP_ENDPOINT
     valueFrom:
       configMapKeyRef:
         name: egov-config
         key: otel-exporter-otlp-endpoint
-  - name: OTEL_TRACES_SAMPLER_ARG
-    value: {{ index .Values "otel-sampler-arg" | quote }}
-  - name: PROMETHEUS_PORT
-    value: {{ index .Values "prometheus-port" | quote }}
   - name: MANAGEMENT_TRACING_EXPORT_ENABLED
     value: {{ index .Values "tracing-export-enabled" | quote }}
   - name: MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT
