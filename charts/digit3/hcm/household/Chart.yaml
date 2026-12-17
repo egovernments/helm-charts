@@ -3,7 +3,7 @@ name: household
 description: Manage households and their members for DIGIT 3 HCM.
 type: application
 version: 3.0.0
-appVersion: "develop-356d103"
+appVersion: "master-33154b2"
 dependencies:
   - name: common
     version: 3.1.2
