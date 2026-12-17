@@ -59,6 +59,7 @@ Shared infrastructure endpoints (database, Kafka, Redis, Keycloak, OpenTelemetry
 | Key | Env var | Description | Default |
 |---|---|---|---|
 | `idgen-path` | `IDGEN_PATH` | IdGen generate endpoint path | `idgen/v3/generate` |
+| `idgen-bulk-path` | `IDGEN_BULK_PATH` | IdGen bulk generate endpoint path | `idgen/v3/generate/bulk` |
 | `idgen-name` | `IDGEN_NAME` | IdGen format name used for employee codes | `EmployeeCode` |
 | `idgen-enabled` | `IDGEN_ENABLED` | Call IdGen for code generation | `true` |
 | `boundary-path` | `BOUNDARY_PATH` | Boundary relationship endpoint path | `boundary/v3/relationship` |
@@ -71,6 +72,14 @@ Shared infrastructure endpoints (database, Kafka, Redis, Keycloak, OpenTelemetry
 | Key | Env var | Description | Default |
 |---|---|---|---|
 | `keycloak-client-id` | `KEYCLOAK_EMPLOYEE_IAM_CLIENT_ID` | Employee IAM client id | `employee-iam-client` |
+| `keycloak-lookup-concurrency` | `KEYCLOAK_LOOKUP_CONCURRENCY` | Parallel user lookups per create batch; Keycloak has no lookup-by-many-ids | `8` |
+
+### Roles and search
+
+| Key | Env var | Description | Default |
+|---|---|---|---|
+| `denied-roles` | `EMPLOYEE_DENIED_ROLES` | Realm roles PATCH `roles` can't grant (comma-separated); a user who already holds one keeps it. An override replaces the list, so keep `SUPERUSER` in it | `SUPERUSER` |
+| `search-max-resolved-individuals` | `SEARCH_MAX_RESOLVED_INDIVIDUALS` | Most individuals a name/email filter may match; a broader filter is a 400 asking to refine it | `500` |
 
 ### PubSub topics
 

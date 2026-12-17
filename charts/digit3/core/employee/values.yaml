@@ -110,6 +110,7 @@ resources: |
 context-path: ""  # blank -> /<ingress.context>
 canonical-api-prefix: "canonical"
 idgen-path: "idgen/v3/generate"
+idgen-bulk-path: "idgen/v3/generate/bulk"
 idgen-name: "EmployeeCode"
 idgen-enabled: "true"
 boundary-path: "boundary/v3/relationship"
@@ -117,6 +118,12 @@ boundary-enabled: "true"
 individual-path: "individuals/v3/individuals"
 individual-enabled: "true"
 keycloak-client-id: "employee-iam-client"
+keycloak-lookup-concurrency: "8"   # parallel Keycloak user lookups per create batch
+# Realm roles PATCH roles may not grant (comma-separated); a user who already holds one keeps it
+# An override replaces the list: keep SUPERUSER in it
+denied-roles: "SUPERUSER"
+# Most individuals a name/email search filter may match; a broader filter gets a 400
+search-max-resolved-individuals: "500"
 pubsub-enabled: "true"
 pubsub-type: "kafka"
 topic-create-employee: "employee-create-employee"
@@ -157,6 +164,8 @@ env: |
         name: egov-service-host
   - name: IDGEN_PATH
     value: {{ index .Values "idgen-path" | quote }}
+  - name: IDGEN_BULK_PATH
+    value: {{ index .Values "idgen-bulk-path" | quote }}
   - name: IDGEN_NAME
     value: {{ index .Values "idgen-name" | quote }}
   - name: IDGEN_ENABLED
@@ -204,6 +213,14 @@ env: |
       secretKeyRef:
         name: realm-client-secret
         key: realm-client-secret-key
+  - name: KEYCLOAK_LOOKUP_CONCURRENCY
+    value: {{ index .Values "keycloak-lookup-concurrency" | quote }}
+
+  # ── Roles / search ───────────────────────────────────────────────────────
+  - name: EMPLOYEE_DENIED_ROLES
+    value: {{ index .Values "denied-roles" | quote }}
+  - name: SEARCH_MAX_RESOLVED_INDIVIDUALS
+    value: {{ index .Values "search-max-resolved-individuals" | quote }}
 
   # ── Kafka / PubSub ───────────────────────────────────────────────────────
   - name: PUBSUB_ENABLED
