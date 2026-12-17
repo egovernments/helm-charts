@@ -1,5 +1,14 @@
 releases:
   - date: "2026-12-17"
+    ref: "PR-309"
+    title: "fix(employee-onboarding): sync chart env vars with the employee-onboarding service #1419"
+    author: "prerna-egov"
+    release_type: "patch"
+    charts:
+      - name: "employee-onboarding"
+        from: "3.1.6"
+        to: "3.1.7"
+  - date: "2026-12-17"
     ref: "PR-313"
     title: "fix(otp): sync chart env vars with the otp service #1419"
     author: "anishEgov"
