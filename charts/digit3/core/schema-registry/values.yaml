@@ -49,9 +49,9 @@ initContainers:
             name: egov-config
             key: flyway-locations
       - name: FLYWAY_SCHEMAS
-        value: public
+        value: {{ .Values.dbSchema | default "public" | quote }}
       - name: FLYWAY_DEFAULT_SCHEMA
-        value: public
+        value: {{ .Values.dbSchema | default "public" | quote }}
       # existing-tenant reconcile runs only when both switches are true
       - name: TENANT_MIGRATION_ON_INIT
         value: {{ .Values.initContainers.dbMigration.tenantMigrationOnInit | quote }}
@@ -100,6 +100,7 @@ resources: |
 
 # ── App config (overridable per env) ──────────────────────────────────────────
 context-path: ""  # blank -> /<ingress.context>
+dbSchema: "public"  # schema the init container migrates first; tenant schemas are separate
 topic-create-schema: "schema-registry-create"
 topic-update-schema: "schema-registry-update"
 topic-delete-schema: "schema-registry-delete"
