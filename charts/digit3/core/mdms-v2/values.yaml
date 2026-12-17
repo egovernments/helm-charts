@@ -24,8 +24,23 @@ initContainers:
   dbMigration:
     enabled: true
     schemaTable: "mdms_v2_schema"
+    # Before the app starts, migrate every existing tenant's schema (no-op when current). Account must be
+    # reachable: the tenants are listed from it.
+    tenantMigrationOnInit: "true"
     image:
       repository: "mdms-v2-db"
+    # Appended to the common chart's db-migration env. ACCOUNT_SERVICE_HOST must be set here: otherwise Kubernetes
+    # injects the account Service's bare ClusterIP (no scheme or port) under that name and the tenant fetch hangs.
+    extraEnv: |
+      - name: TENANT_MIGRATION_ON_INIT
+        value: {{ .Values.initContainers.dbMigration.tenantMigrationOnInit | quote }}
+      - name: TENANT_MIGRATION_ENABLED
+        value: {{ index .Values "tenant-migration-enabled" | quote }}
+      - name: ACCOUNT_SERVICE_HOST
+        valueFrom:
+          configMapKeyRef:
+            name: egov-service-host
+            key: account
 
 # ── Container ─────────────────────────────────────────────────────────────────
 image:
@@ -38,6 +53,10 @@ java-args: "-Dspring.profiles.active=monitoring"
 
 # ── App config (overridable per env) ──────────────────────────────────────────
 java-enable-debug: "true"
+# schema per tenant; false serves every tenant from public
+tenant-migration-enabled: "true"
+tenant-migration-consumer-group: "mdms-v2"
+tenant-migration-delete-topic: "account-delete-tenant"   # = account's topic-delete-tenant
 
 healthChecks:
   enabled: true
@@ -75,3 +94,21 @@ env: |
       configMapKeyRef:
         name: egov-config
         key: redis-port
+
+  # ── Tenant / schema separation ───────────────────────────────────────────
+  - name: TENANT_MIGRATION_ENABLED
+    value: {{ index .Values "tenant-migration-enabled" | quote }}
+  - name: TENANT_MIGRATION_SCHEMA_TABLE
+    value: {{ .Values.initContainers.dbMigration.schemaTable | quote }}
+  - name: TENANT_MIGRATION_CONSUMER_GROUP
+    value: {{ index .Values "tenant-migration-consumer-group" | quote }}
+  # account's tenant-delete event; tenant-migration drops that tenant's schema
+  - name: TENANT_MIGRATION_DELETE_TOPIC
+    value: {{ index .Values "tenant-migration-delete-topic" | quote }}
+  # tenant-migration reads account's tenant list: periodic reconcile, delete check, migrate-on-miss.
+  # Also replaces the bare ClusterIP Kubernetes injects under this name.
+  - name: ACCOUNT_SERVICE_HOST
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: account
