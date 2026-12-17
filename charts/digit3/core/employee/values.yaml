@@ -110,6 +110,7 @@ resources: |
 context-path: ""  # blank -> /<ingress.context>
 canonical-api-prefix: "canonical"
 idgen-path: "idgen/v3/generate"
+idgen-bulk-path: "idgen/v3/generate/bulk"
 idgen-name: "EmployeeCode"
 idgen-enabled: "true"
 boundary-path: "boundary/v3/relationship"
@@ -117,6 +118,12 @@ boundary-enabled: "true"
 individual-path: "individuals/v3/individuals"
 individual-enabled: "true"
 keycloak-client-id: "employee-iam-client"
+keycloak-lookup-concurrency: "8"   # parallel Keycloak user lookups per create batch
+# Realm roles PATCH roles may not grant (comma-separated); a user who already holds one keeps it
+# An override replaces the list: keep SUPERUSER in it
+denied-roles: "SUPERUSER"
+# Most individuals a name/email search filter may match; a broader filter gets a 400
+search-max-resolved-individuals: "500"
 pubsub-enabled: "true"
 pubsub-type: "kafka"
 topic-create-employee: "employee-create-employee"
@@ -124,7 +131,7 @@ topic-update-employee: "employee-update-employee"
 topic-delete-employee: "employee-delete-employee"
 topic-create-jurisdiction: "employee-create-jurisdiction"
 topic-update-jurisdiction: "employee-update-jurisdiction"
-redis-db: "0"
+# schema per tenant; false serves every tenant from public
 tenant-migration-enabled: "true"
 tenant-migration-delete-topic: "account-delete-tenant"   # = account's topic-delete-tenant
 tenant-migration-delete-mode: "RENAME"          # RENAME (keep as deleted_<epoch>_<code>, drop after grace) | RETAIN | DROP
@@ -135,7 +142,6 @@ tenant-migration-reconcile-interval: "15m"      # periodic re-check of every ten
 tenant-migration-token-url: ""
 tenant-migration-client-id: ""
 tenant-migration-client-secret-name: ""
-schema-separation-mode: "true"
 tenant-migration-consumer-group: "employee-service"
 
 # ── Container env ─────────────────────────────────────────────────────────────
@@ -158,6 +164,8 @@ env: |
         name: egov-service-host
   - name: IDGEN_PATH
     value: {{ index .Values "idgen-path" | quote }}
+  - name: IDGEN_BULK_PATH
+    value: {{ index .Values "idgen-bulk-path" | quote }}
   - name: IDGEN_NAME
     value: {{ index .Values "idgen-name" | quote }}
   - name: IDGEN_ENABLED
@@ -199,11 +207,20 @@ env: |
         key: keycloak-enabled
   - name: KEYCLOAK_EMPLOYEE_IAM_CLIENT_ID
     value: {{ index .Values "keycloak-client-id" | quote }}
-  - name: KEYCLOAK_EMPLOYEE_IAM_CLIENT_SECRET
+  # same key as account
+  - name: REALM_CLIENT_SECRET_KEY
     valueFrom:
       secretKeyRef:
-        name: employee-iam-secret
-        key: employee-iam-client-secret
+        name: realm-client-secret
+        key: realm-client-secret-key
+  - name: KEYCLOAK_LOOKUP_CONCURRENCY
+    value: {{ index .Values "keycloak-lookup-concurrency" | quote }}
+
+  # ── Roles / search ───────────────────────────────────────────────────────
+  - name: EMPLOYEE_DENIED_ROLES
+    value: {{ index .Values "denied-roles" | quote }}
+  - name: SEARCH_MAX_RESOLVED_INDIVIDUALS
+    value: {{ index .Values "search-max-resolved-individuals" | quote }}
 
   # ── Kafka / PubSub ───────────────────────────────────────────────────────
   - name: PUBSUB_ENABLED
@@ -237,9 +254,6 @@ env: |
       configMapKeyRef:
         name: egov-config
         key: redis-port
-  - name: REDIS_PASSWORD
-  - name: REDIS_DB
-    value: {{ index .Values "redis-db" | quote }}
 
   # ── tenant-migration ─────────────────────────────────────────────────────
   - name: TENANT_MIGRATION_ENABLED
@@ -270,8 +284,6 @@ env: |
         name: {{ index .Values "tenant-migration-client-secret-name" | quote }}
         key: client-secret
   {{- end }}
-  - name: SCHEMA_SEPARATION_MODE
-    value: {{ index .Values "schema-separation-mode" | quote }}
   - name: TENANT_MIGRATION_SCHEMA_TABLE
     value: {{ .Values.initContainers.dbMigration.schemaTable | quote }}
   - name: TENANT_MIGRATION_CONSUMER_GROUP
