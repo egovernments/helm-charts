@@ -1,5 +1,14 @@
 releases:
   - date: "2026-12-17"
+    ref: "PR-332"
+    title: "feat(calculator): add calculator chart to core"
+    author: "varunreddy-egov"
+    release_type: "minor"
+    charts:
+      - name: "calculator"
+        from: "0.0.0"
+        to: "3.1.0"
+  - date: "2026-12-17"
     ref: "PR-331"
     title: "feat(schema-registry): add the core schema-registry chart #1375"
     author: "prerna-egov"
