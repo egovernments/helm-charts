@@ -113,13 +113,10 @@ idgen-template-code: "EmployeeCode"
 
 vault-enabled: "true"
 pubsub-type: "kafka"
-redis-host: "valkey.backbone.svc.cluster.local"   # Valkey (replaces Redis)
-redis-port: "6379"
 
-tenant-migration-enabled: "false"
+# schema per tenant; false serves every tenant from public
+tenant-migration-enabled: "true"
 tenant-migration-consumer-group: "employee-onboarding"
-# OTLP collector endpoint (literal; egov-config has no otel key on this cluster)
-otel-otlp-endpoint: "http://open-telemetry-opentelemetry-collector.monitoring.svc.cluster.local:4318/v1/traces"
 
 # ── Onboarding tuning ──────────────────────────────────────────────────────────
 onboarding-max-file-bytes: "10485760"
@@ -197,6 +194,17 @@ env: |
       configMapKeyRef:
         name: egov-service-host
         key: notify
+  # tenant default locale and role names for the welcome message
+  - name: ACCOUNTS_HOST
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: account
+  - name: LOCALIZATION_HOST
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: localization
 
   # ── Vault / PII encryption ───────────────────────────────────────────────
   - name: VAULT_HOST
@@ -223,7 +231,6 @@ env: |
       secretKeyRef:
         name: hmac-secret
         key: hmac-secret
-        optional: true
 
   # ── Onboarding tuning ──────────────────────────────────────────────────────
   - name: EMPLOYEE_ONBOARDING_MAX_FILE_BYTES
@@ -270,15 +277,16 @@ env: |
   # ── Messaging / cache ──────────────────────────────────────────────────────
   - name: PUBSUB_TYPE
     value: {{ index .Values "pubsub-type" | quote }}
-  - name: KAFKA_BROKERS
+  - name: REDIS_HOST
     valueFrom:
       configMapKeyRef:
         name: egov-config
-        key: kafka-brokers
-  - name: REDIS_HOST
-    value: {{ index .Values "redis-host" | quote }}
+        key: redis-host
   - name: REDIS_PORT
-    value: {{ index .Values "redis-port" | quote }}
+    valueFrom:
+      configMapKeyRef:
+        name: egov-config
+        key: redis-port
 
   # ── Tenant migration ───────────────────────────────────────────────────────
   - name: TENANT_MIGRATION_ENABLED
@@ -287,9 +295,18 @@ env: |
     value: {{ .Values.initContainers.dbMigration.schemaTable | quote }}
   - name: TENANT_MIGRATION_CONSUMER_GROUP
     value: {{ index .Values "tenant-migration-consumer-group" | quote }}
+  # tenant-migration reads account's tenant list: periodic reconcile, delete check, migrate-on-miss
+  - name: DIGIT_TENANTMIGRATION_ACCOUNT_HOST
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: account
 
   # ── Observability (OpenTelemetry) ──────────────────────────────────────────
   - name: MANAGEMENT_TRACING_EXPORT_ENABLED
     value: {{ index .Values "tracing-export-enabled" | quote }}
   - name: MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT
-    value: {{ index .Values "otel-otlp-endpoint" | quote }}
+    valueFrom:
+      configMapKeyRef:
+        name: egov-config
+        key: otel-tracing-export-otlp-endpoint

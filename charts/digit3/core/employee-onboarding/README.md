@@ -30,10 +30,10 @@ Every parameter below is overridable. Values resolve from lowest to highest prio
 employee-onboarding:
   onboarding-workers: "8"
   onboarding-notify-enabled: "false"
-  tenant-migration-enabled: "true"
+  tenant-migration-enabled: "false"
 ```
 
-This service reads its datasource via `DB_HOST`/`DB_USER` (not `SPRING_DATASOURCE`), so `appType` is left blank and the common chart does not inject the Spring env block. Shared endpoints (Kafka, Vault, service hosts, flyway) come from the `egov-config` / `egov-service-host` ConfigMaps and the `db` / `vault-approle` / `hmac-secret` secrets managed by `cluster-configs`.
+`appType` is `java`, so the common chart injects the Spring datasource (`SPRING_DATASOURCE_*`), Hikari pool and Kafka (`SPRING_KAFKA_BOOTSTRAP_SERVERS`) env. Shared endpoints (Kafka, Redis, Vault, OpenTelemetry, service hosts, flyway) come from the `egov-config` / `egov-service-host` ConfigMaps and the `db` / `vault-approle` / `hmac-secret` secrets managed by `cluster-configs`.
 
 ## Parameters
 
@@ -44,7 +44,7 @@ This service reads its datasource via `DB_HOST`/`DB_USER` (not `SPRING_DATASOURC
 | `replicas` | Number of pods | `1` |
 | `image.repository` | Backend image name | `employee-onboarding` |
 | `httpPort` | Container + service port (`SERVER_PORT`) | `8080` (from common) |
-| `appType` | Blank so the common chart skips the Spring env block | `""` |
+| `appType` | Spring Boot service; the common chart adds the shared Java env | `java` |
 | `heap` | `JAVA_OPTS` (RAM percentage sizing) | `-XX:InitialRAMPercentage=50.0 -XX:MaxRAMPercentage=75.0` |
 | `healthChecks.enabled` | Enable liveness/readiness probes (no health route live yet) | `false` |
 | `resources` | Container requests/limits | requests `500m` / `768Mi`, limits `1` / `2Gi` |
@@ -62,10 +62,6 @@ This service reads its datasource via `DB_HOST`/`DB_USER` (not `SPRING_DATASOURC
 
 | Key | Env var | Description | Default |
 |---|---|---|---|
-| `db-host` | `DB_HOST` | Postgres host | `postgres.egov` |
-| `db-port` | `DB_PORT` | Postgres port | `5432` |
-| `db-name` | `DB_NAME` | Database name | `postgres` |
-| `db-ssl-mode` | `DB_SSL_MODE` | TLS mode | `disable` |
 | `dbSchema` | `FLYWAY_SCHEMAS` / `FLYWAY_DEFAULT_SCHEMA` | Migration schema | `public` |
 
 ### Downstream services and paths
@@ -112,12 +108,9 @@ This service reads its datasource via `DB_HOST`/`DB_USER` (not `SPRING_DATASOURC
 |---|---|---|
 | `vault-enabled` | `VAULT_ENABLED` | `true` |
 | `pubsub-type` | `PUBSUB_TYPE` | `kafka` |
-| `redis-host` | `REDIS_HOST` | `valkey.backbone.svc.cluster.local` (Valkey) |
-| `redis-port` | `REDIS_PORT` | `6379` |
-| `tenant-migration-enabled` | `TENANT_MIGRATION_ENABLED` | `false` |
+| `tenant-migration-enabled` | `TENANT_MIGRATION_ENABLED` (app and init container) | `true` (schema per tenant; `false` serves every tenant from `public`) |
 | `tenant-migration-consumer-group` | `TENANT_MIGRATION_CONSUMER_GROUP` | `employee-onboarding` |
 | `tracing-export-enabled` | `MANAGEMENT_TRACING_EXPORT_ENABLED` | `true` |
-| `otel-otlp-endpoint` | `MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT` | `http://open-telemetry-opentelemetry-collector.monitoring.svc.cluster.local:4318/v1/traces` |
 
 ## Sourced from the platform (not set in this chart)
 
@@ -125,16 +118,21 @@ These are injected from `cluster-configs` resources and must exist in the target
 
 | Env var | Source |
 |---|---|
-| `INDIVIDUAL_HOST` | `egov-service-host` / `individual-java` |
-| `EMPLOYEE_HOST` | `egov-service-host` / `employee-java` |
-| `BOUNDARY_HOST` | `egov-service-host` / `boundary-java` |
-| `IDGEN_HOST` | `egov-service-host` / `idgen-java` |
+| `INDIVIDUAL_HOST` | `egov-service-host` / `individual` |
+| `EMPLOYEE_HOST` | `egov-service-host` / `employee` |
+| `BOUNDARY_HOST` | `egov-service-host` / `boundary` |
+| `IDGEN_HOST` | `egov-service-host` / `idgen` |
 | `NOTIFY_HOST` | `egov-service-host` / `notify` |
+| `ACCOUNTS_HOST` | `egov-service-host` / `account` (tenant default locale for the welcome message) |
+| `LOCALIZATION_HOST` | `egov-service-host` / `localization` (role names for the welcome message) |
+| `DIGIT_TENANTMIGRATION_ACCOUNT_HOST` | `egov-service-host` / `account` (tenant-migration's reconcile, delete check and migrate-on-miss) |
 | `VAULT_HOST` | `egov-service-host` / `vault` |
-| `KAFKA_BROKERS` | `egov-config` / `kafka-brokers` |
-| `DB_USER` / `DB_PASSWORD` | secret `db` |
-| `VAULT_ROLE_ID` / `VAULT_SECRET_ID` | secret `vault-approle` (optional) |
-| `HMAC_SECRET` | secret `hmac-secret` (optional) |
+| `REDIS_HOST` / `REDIS_PORT` | `egov-config` / `redis-host`, `redis-port` (used only with `pubsub-type: "redis"`) |
+| `MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT` | `egov-config` / `otel-tracing-export-otlp-endpoint` |
+| `SPRING_DATASOURCE_*` | `egov-config` / `db-url` and secret `db` (from the common chart) |
+| `VAULT_ROLE_ID` / `VAULT_SECRET_ID` | secret `vault-approle` / `role-id`, `secret-id` (optional; needed with `vault-enabled: "true"`) |
+| `HMAC_SECRET` | secret `hmac-secret` / `hmac-secret` (required, with Vault on or off) |
+| `ACCOUNT_SERVICE_HOST` | `egov-service-host` / `account` (init container: tenant list for migrating existing tenant schemas) |
 | `DB_URL` / `FLYWAY_LOCATIONS` | `egov-config` (init container) |
 | `FLYWAY_USER` / `FLYWAY_PASSWORD` | secret `db` (init container) |
 
