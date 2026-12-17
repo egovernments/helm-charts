@@ -59,6 +59,7 @@ Shared infrastructure endpoints (database, Kafka, Redis, Keycloak, OpenTelemetry
 | Key | Env var | Description | Default |
 |---|---|---|---|
 | `idgen-path` | `IDGEN_PATH` | IdGen generate endpoint path | `idgen/v3/generate` |
+| `idgen-bulk-path` | `IDGEN_BULK_PATH` | IdGen bulk generate endpoint path | `idgen/v3/generate/bulk` |
 | `idgen-name` | `IDGEN_NAME` | IdGen format name used for employee codes | `EmployeeCode` |
 | `idgen-enabled` | `IDGEN_ENABLED` | Call IdGen for code generation | `true` |
 | `boundary-path` | `BOUNDARY_PATH` | Boundary relationship endpoint path | `boundary/v3/relationship` |
@@ -71,6 +72,14 @@ Shared infrastructure endpoints (database, Kafka, Redis, Keycloak, OpenTelemetry
 | Key | Env var | Description | Default |
 |---|---|---|---|
 | `keycloak-client-id` | `KEYCLOAK_EMPLOYEE_IAM_CLIENT_ID` | Employee IAM client id | `employee-iam-client` |
+| `keycloak-lookup-concurrency` | `KEYCLOAK_LOOKUP_CONCURRENCY` | Parallel user lookups per create batch; Keycloak has no lookup-by-many-ids | `8` |
+
+### Roles and search
+
+| Key | Env var | Description | Default |
+|---|---|---|---|
+| `denied-roles` | `EMPLOYEE_DENIED_ROLES` | Realm roles PATCH `roles` can't grant (comma-separated); a user who already holds one keeps it. An override replaces the list, so keep `SUPERUSER` in it | `SUPERUSER` |
+| `search-max-resolved-individuals` | `SEARCH_MAX_RESOLVED_INDIVIDUALS` | Most individuals a name/email filter may match; a broader filter is a 400 asking to refine it | `500` |
 
 ### PubSub topics
 
@@ -84,24 +93,17 @@ Shared infrastructure endpoints (database, Kafka, Redis, Keycloak, OpenTelemetry
 | `topic-create-jurisdiction` | `PUBSUB_TOPIC_CREATE_JURISDICTION` | `employee-create-jurisdiction` |
 | `topic-update-jurisdiction` | `PUBSUB_TOPIC_UPDATE_JURISDICTION` | `employee-update-jurisdiction` |
 
-### Redis
-
-| Key | Env var | Default |
-|---|---|---|
-| `redis-db` | `REDIS_DB` | `0` |
-
 ### Tenant / schema separation
 
 | Key | Env var | Description | Default |
 |---|---|---|---|
-| `tenant-migration-enabled` | `TENANT_MIGRATION_ENABLED` | Consume tenant-migration events | `true` |
+| `tenant-migration-enabled` | `TENANT_MIGRATION_ENABLED` | Schema per tenant; `false` serves every tenant from `public` | `true` |
 | `tenant-migration-delete-topic` | `TENANT_MIGRATION_DELETE_TOPIC` | Account's tenant-delete topic; the tenant's schema is dropped on delete | `account-delete-tenant` |
 | `tenant-migration-delete-mode` | `DIGIT_TENANTMIGRATION_DELETE_MODE` | On tenant delete: `RENAME` (keep as `deleted_<epoch>_<code>`, drop after the grace period), `RETAIN` or `DROP` | `RENAME` |
 | `tenant-migration-delete-grace-period` | `DIGIT_TENANTMIGRATION_DELETE_GRACEPERIOD` | How long a renamed schema is kept | `30d` |
 | `tenant-migration-reconcile-interval` | `DIGIT_TENANTMIGRATION_RECONCILE_INTERVAL` | Periodic re-check of every tenant | `15m` |
 | `tenant-migration-token-url`, `tenant-migration-client-id`, `tenant-migration-client-secret-name` | `ACCOUNT_TOKEN_URL`/`_CLIENT_ID`/`_CLIENT_SECRET` (init), `DIGIT_TENANTMIGRATION_ACCOUNT_TOKENURL`/`_CLIENTID`/`_CLIENTSECRET` (app) | Platform-realm client-credentials token for listing tenants; needed only with account's `platform-auth-enabled: "true"`. Secret key `client-secret`. Blank URL = no token | `""` |
 | - | `DIGIT_TENANTMIGRATION_ACCOUNT_HOST` | Account's base URL (`egov-service-host` / `account`) for tenant-migration's periodic reconcile, delete check and migrate-on-miss | from configmap |
-| `schema-separation-mode` | `SCHEMA_SEPARATION_MODE` | Per-tenant schema isolation | `true` |
 | `tenant-migration-consumer-group` | `TENANT_MIGRATION_CONSUMER_GROUP` | Migration consumer group | `employee-service` |
 
 ### Migrations (init container)
@@ -128,7 +130,7 @@ These are injected from `cluster-configs` resources and must exist in the target
 | `INDIVIDUAL_HOST` | `egov-service-host` / `individual` |
 | `KEYCLOAK_BASE_URL` | `egov-config` / `keycloak-base-url` |
 | `KEYCLOAK_ENABLED` | `egov-config` / `keycloak-enabled` |
-| `KEYCLOAK_EMPLOYEE_IAM_CLIENT_SECRET` | secret `employee-iam-secret` / `employee-iam-client-secret` |
+| `REALM_CLIENT_SECRET_KEY` | secret `realm-client-secret` / `realm-client-secret-key` (required; same value as account; derives each realm's `employee-iam-client` secret) |
 | `KAFKA_BROKERS` | `egov-config` / `kafka-brokers` |
 | `REDIS_HOST` | `egov-config` / `redis-host` |
 | `REDIS_PORT` | `egov-config` / `redis-port` |
