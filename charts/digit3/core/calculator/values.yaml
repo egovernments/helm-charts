@@ -1,0 +1,70 @@
+# ── Labels ────────────────────────────────────────────────────────────────────
+labels:
+  app: "calculator"
+  group: "core"
+
+# ── Ingress ───────────────────────────────────────────────────────────────────
+ingress:
+  enabled: true
+  gateway: true
+  context: "calculator"
+
+# ── Gateway-sync annotations ──────────────────────────────────────────────────
+# Declarative Kong routing, consumed by the kong chart's gateway-sync reconciler.
+# gateway/route-path is auto-added by the common Service template from ingress.context;
+# the main route is protected (full auth stack).
+service:
+  additionalAnnotations: |
+    gateway/route-auth: protected
+
+# ── Container ─────────────────────────────────────────────────────────────────
+image:
+  repository: "calculator"
+replicas: 1
+appType: "java"
+dbEnv: true
+heap: "-XX:InitialRAMPercentage=50.0 -XX:MaxRAMPercentage=75.0"
+
+healthChecks:
+  enabled: true
+  livenessProbePath: "/health"
+  readinessProbePath: "/health"
+
+# ── Init containers (flyway DB migration) ─────────────────────────────────────
+initContainers:
+  dbMigration:
+    schemaTable: "calculator_schema"
+    enabled: true
+    image:
+      repository: "calculator-db"
+
+resources: |
+  requests:
+    cpu: "100m"
+    memory: "768Mi"
+  limits:
+    cpu: "300m"
+    memory: "1500Mi"
+
+# ── App config (overridable per env) ──────────────────────────────────────────
+redis-host: "redis.backbone"
+redis-port: "6379"
+cors-allowed-origins: "https://{{ .Values.global.domain }}/license/citizen, https://{{ .Values.global.domain }}/license/employee, https://{{ .Values.global.domain }}/license/admin"
+
+# ── Container env ─────────────────────────────────────────────────────────────
+env: |
+  - name: JAVA_OPTS
+    value: {{ .Values.heap | quote }}
+  - name: SERVER_PORT
+    value: {{ .Values.httpPort | quote }}
+  - name: EGOV_BILLING_HOST
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: billing
+  - name: REDIS_HOST
+    value: {{ index .Values "redis-host" | quote }}
+  - name: REDIS_PORT
+    value: {{ index .Values "redis-port" | quote }}
+  - name: CORS_ALLOWED_ORIGINS
+    value: {{ tpl (index .Values "cors-allowed-origins") . | quote }}

@@ -40,6 +40,7 @@ first_party:
 - digit3/core/billing
 - digit3/core/boundary
 - digit3/core/boundary-management
+- digit3/core/calculator
 - digit3/core/cdc-audit
 - digit3/core/employee
 - digit3/core/employee-onboarding
