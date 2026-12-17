@@ -90,9 +90,9 @@ appType: "java"
 
 # MANAGEMENT_TRACING_EXPORT_ENABLED; override per env
 tracing-export-enabled: "false"
-# VAULT_ENABLED; "true" needs Vault and the egov/vault-approle secret. Must not be empty
+# VAULT_ENABLED; "true" (the service's default) needs Vault and the vault-approle secret. Must not be empty
 # (otp fails to start: otp.vault.enabled cannot bind).
-vault-enabled: "false"
+vault-enabled: "true"
 tracing-enabled: true
 
 # ── App config (overridable per env) ──────────────────────────────────────────
@@ -109,6 +109,7 @@ max-generate-per-dest-hour: "200"
 max-generate-per-ip-hour: "200"
 enable-rate-limit: "false"
 notify-async: "false"
+notify-request-timeout-seconds: "15"   # how long one call to notify may take
 tenant-migration-enabled: "true"
 tenant-migration-delete-topic: "account-delete-tenant"   # = account's topic-delete-tenant
 tenant-migration-delete-mode: "RENAME"          # RENAME (keep as deleted_<epoch>_<code>, drop after grace) | RETAIN | DROP
@@ -119,13 +120,7 @@ tenant-migration-reconcile-interval: "15m"      # periodic re-check of every ten
 tenant-migration-token-url: ""
 tenant-migration-client-id: ""
 tenant-migration-client-secret-name: ""
-schema-separation-mode: "true"
-schema-separation-topic: "account-migration"
-migration-locations: "classpath:db/migration"
-kafka-auto-create-topics: "true"
-kafka-partitions: "1"
-kafka-replication-factor: "1"
-kafka-consumer-group: "otp-service"
+tenant-migration-consumer-group: "otp-service"
 pubsub-enabled: "true"
 pubsub-type: "kafka"
 topic-generate-otp: "otp-generate-otp"
@@ -133,18 +128,10 @@ topic-resend-otp: "otp-resend-otp"
 topic-verify-otp: "otp-verify-otp"
 topic-invalidate-otp: "otp-invalidate-otp"
 redis-db: "0"
-redis-consumer-group: "otp-service"
-redis-consumer-id: "otp-service-1"
-redis-retention-days: "7"
-redis-max-stream-length: "1000000"
-redis-cleanup-interval: "86400"
-console-logs-enabled: "true"
 otel-enabled: "false"
 otel-service-name: "otp"
-otel-service-version: "1.0.0"
 otel-metrics-enabled: "true"
 otel-sampler-arg: "1.0"
-prometheus-port: "9090"
 
 healthChecks:
   enabled: false
@@ -192,23 +179,30 @@ env: |
     value: {{ index .Values "enable-rate-limit" | quote }}
 
   # ── Notification ──────────────────────────────────────────────────────
-  # key `notification` resolves to http://notification:8080/ (pre-java Deployment scaled 0/0; notification is the live service)
+  # notify serves /notify/v3/notifications; the older notification service does not
   - name: NOTIFY_BASE_URL
     valueFrom:
       configMapKeyRef:
-        key: notification
+        key: notify
         name: egov-service-host
+  # tenant whose notify templates are used; the same key account reads
+  - name: NOTIFY_PLATFORM_TENANT
+    valueFrom:
+      configMapKeyRef:
+        name: egov-config
+        key: platform-tenant
+  - name: NOTIFY_REQUEST_TIMEOUT_SECONDS
+    value: {{ index .Values "notify-request-timeout-seconds" | quote }}
   - name: NOTIFY_ASYNC
     value: {{ index .Values "notify-async" | quote }}
 
   # ── HMAC ──────────────────────────────────────────────────────────────
-  # present-but-empty is worse than absent: Spring prefers it over the default and HmacSHA256 rejects an empty key (generate 503s)
+  # required: otp builds its search hashes at startup and refuses to start without it
   - name: HMAC_SECRET
     valueFrom:
       secretKeyRef:
         name: hmac-secret
         key: hmac-secret
-        optional: true
 
   # ── Tenant / schema separation ────────────────────────────────────────
   - name: TENANT_MIGRATION_ENABLED
@@ -239,35 +233,11 @@ env: |
         name: {{ index .Values "tenant-migration-client-secret-name" | quote }}
         key: client-secret
   {{- end }}
-  - name: SCHEMA_SEPARATION_MODE
-    value: {{ index .Values "schema-separation-mode" | quote }}
-  - name: SCHEMA_SEPARATION_TOPIC
-    value: {{ index .Values "schema-separation-topic" | quote }}
-
-  # ── App-level migrations ──────────────────────────────────────────────
-  - name: MIGRATION_FLYWAY_LOCATIONS
-    value: {{ index .Values "migration-locations" | quote }}
-  - name: MIGRATION_SCRIPT_PATH
-    value: /opt/digit/migrate.sh
-  - name: MIGRATION_FLYWAY_BIN
-    value: /opt/flyway/flyway
-  - name: MIGRATION_SCHEMA_TABLE
+  # the same history table the init container migrates
+  - name: TENANT_MIGRATION_SCHEMA_TABLE
     value: {{ .Values.initContainers.dbMigration.schemaTable | quote }}
-
-  # ── Kafka ─────────────────────────────────────────────────────────────
-  - name: KAFKA_BROKERS
-    valueFrom:
-      configMapKeyRef:
-        key: kafka-brokers
-        name: egov-config
-  - name: KAFKA_AUTO_CREATE_TOPICS_ENABLE
-    value: {{ index .Values "kafka-auto-create-topics" | quote }}
-  - name: KAFKA_PARTITION_COUNT
-    value: {{ index .Values "kafka-partitions" | quote }}
-  - name: KAFKA_REPLICATION_FACTOR
-    value: {{ index .Values "kafka-replication-factor" | quote }}
-  - name: KAFKA_CONSUMER_GROUP
-    value: {{ index .Values "kafka-consumer-group" | quote }}
+  - name: TENANT_MIGRATION_CONSUMER_GROUP
+    value: {{ index .Values "tenant-migration-consumer-group" | quote }}
 
   # ── PubSub ────────────────────────────────────────────────────────────
   - name: PUBSUB_ENABLED
@@ -297,21 +267,6 @@ env: |
   - name: REDIS_PASSWORD
   - name: REDIS_DB
     value: {{ index .Values "redis-db" | quote }}
-  - name: REDIS_ADDRESS
-    valueFrom:
-      configMapKeyRef:
-        name: egov-config
-        key: redis-address
-  - name: REDIS_CONSUMER_GROUP
-    value: {{ index .Values "redis-consumer-group" | quote }}
-  - name: REDIS_CONSUMER_ID
-    value: {{ index .Values "redis-consumer-id" | quote }}
-  - name: REDIS_RETENTION_DAYS
-    value: {{ index .Values "redis-retention-days" | quote }}
-  - name: REDIS_MAX_STREAM_LENGTH
-    value: {{ index .Values "redis-max-stream-length" | quote }}
-  - name: REDIS_CLEANUP_INTERVAL
-    value: {{ index .Values "redis-cleanup-interval" | quote }}
 
   # ── Vault ─────────────────────────────────────────────────────────────
   - name: VAULT_HOST
@@ -340,12 +295,8 @@ env: |
     value: {{ index .Values "otel-enabled" | quote }}
   - name: OTEL_SERVICE_NAME
     value: {{ index .Values "otel-service-name" | quote }}
-  - name: OTEL_SERVICE_VERSION
-    value: {{ index .Values "otel-service-version" | quote }}
   - name: OTEL_METRICS_ENABLED
     value: {{ index .Values "otel-metrics-enabled" | quote }}
-  - name: PROMETHEUS_PORT
-    value: {{ index .Values "prometheus-port" | quote }}
   - name: OTEL_TRACES_SAMPLER_ARG
     value: {{ index .Values "otel-sampler-arg" | quote }}
   - name: OTEL_EXPORTER_OTLP_ENDPOINT
@@ -353,8 +304,6 @@ env: |
       configMapKeyRef:
         name: egov-config
         key: otel-exporter-otlp-endpoint
-  - name: CONSOLE_LOGS_ENABLED
-    value: {{ index .Values "console-logs-enabled" | quote }}
   - name: MANAGEMENT_TRACING_EXPORT_ENABLED
     value: {{ index .Values "tracing-export-enabled" | quote }}
   - name: MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT
