@@ -5,7 +5,7 @@ type: application
 version: 3.0.2
 # appVersion seeds the image tag (egovio/sandbox); promoted per env by Kargo.
 # PLACEHOLDER: set to the released image tag before merging.
-appVersion: "v0.7.1"
+appVersion: "v0.7.2"
 dependencies:
   - name: common
     version: 3.3.0
