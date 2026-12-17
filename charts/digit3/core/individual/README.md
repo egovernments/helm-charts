@@ -53,7 +53,15 @@ Shared infrastructure endpoints (database, Kafka, Redis, Vault, OpenTelemetry) a
 | `ingress.context` | - | Gateway route segment | `individuals` |
 | `context-path` | `SERVER_CONTEXT_PATH` | App servlet context path; blank derives `/<ingress.context>` so the app and gateway route stay in sync | `/individuals` |
 | `canonical-api-prefix` | `CANONICAL_API_PREFIX` | Canonical API path prefix | `canonical` |
-| `log-level` | `LOG_LEVEL` | Application log level | `DEBUG` |
+| `log-level` | `LOGGING_LEVEL_ORG_DIGIT` | Log level of the `org.digit` loggers | `INFO` |
+
+### Limits and cache
+
+| Key | Env var | Description | Default |
+|---|---|---|---|
+| `bulk-max-records` | `BULK_MAX_RECORDS` | Most records one bulk request may carry | `100` |
+| `search-max-page-size` | `SEARCH_MAX_PAGE_SIZE` | Largest page size a search may ask for | `100` |
+| `config-cache-ttl` | `CONFIG_CACHE_TTL` | How long a tenant's config stays cached in Redis | `10m` |
 
 ### External services (IdGen)
 
@@ -67,7 +75,8 @@ Shared infrastructure endpoints (database, Kafka, Redis, Vault, OpenTelemetry) a
 
 | Key | Env var | Description | Default |
 |---|---|---|---|
-| `vault-enabled` | `VAULT_ENABLED` | Enable Vault-backed PII encryption | `false` |
+| `vault-enabled` | `VAULT_ENABLED` | Enable Vault-backed PII encryption | `true` |
+| `events-encryption-enabled` | `EVENTS_ENCRYPTION_ENABLED` | Encrypt the personal data in published events too; the service refuses to start with this on and Vault off | `false` |
 
 ### PubSub topics
 
@@ -80,24 +89,17 @@ Shared infrastructure endpoints (database, Kafka, Redis, Vault, OpenTelemetry) a
 | `topic-delete-individual` | `PUBSUB_TOPIC_DELETE_INDIVIDUAL` | `individual-delete-individual` |
 | `topic-upsert-config` | `PUBSUB_TOPIC_UPSERT_CONFIG` | `individual-upsert-config` |
 
-### Redis
-
-| Key | Env var | Default |
-|---|---|---|
-| `redis-db` | `REDIS_DB` | `0` |
-
 ### Tenant / schema separation
 
 | Key | Env var | Description | Default |
 |---|---|---|---|
-| `tenant-migration-enabled` | `TENANT_MIGRATION_ENABLED` | Consume tenant-migration events | `true` |
+| `tenant-migration-enabled` | `TENANT_MIGRATION_ENABLED` | Schema per tenant; `false` serves every tenant from `public` | `true` |
 | `tenant-migration-delete-topic` | `TENANT_MIGRATION_DELETE_TOPIC` | Account's tenant-delete topic; the tenant's schema is dropped on delete | `account-delete-tenant` |
 | `tenant-migration-delete-mode` | `DIGIT_TENANTMIGRATION_DELETE_MODE` | On tenant delete: `RENAME` (keep as `deleted_<epoch>_<code>`, drop after the grace period), `RETAIN` or `DROP` | `RENAME` |
 | `tenant-migration-delete-grace-period` | `DIGIT_TENANTMIGRATION_DELETE_GRACEPERIOD` | How long a renamed schema is kept | `30d` |
 | `tenant-migration-reconcile-interval` | `DIGIT_TENANTMIGRATION_RECONCILE_INTERVAL` | Periodic re-check of every tenant | `15m` |
 | `tenant-migration-token-url`, `tenant-migration-client-id`, `tenant-migration-client-secret-name` | `ACCOUNT_TOKEN_URL`/`_CLIENT_ID`/`_CLIENT_SECRET` (init), `DIGIT_TENANTMIGRATION_ACCOUNT_TOKENURL`/`_CLIENTID`/`_CLIENTSECRET` (app) | Platform-realm client-credentials token for listing tenants; needed only with account's `platform-auth-enabled: "true"`. Secret key `client-secret`. Blank URL = no token | `""` |
 | - | `DIGIT_TENANTMIGRATION_ACCOUNT_HOST` | Account's base URL (`egov-service-host` / `account`) for tenant-migration's periodic reconcile, delete check and migrate-on-miss | from configmap |
-| `schema-separation-mode` | `SCHEMA_SEPARATION_MODE` | Per-tenant schema isolation | `true` |
 | `tenant-migration-consumer-group` | `TENANT_MIGRATION_CONSUMER_GROUP` | Migration consumer group | `individual-service` |
 
 ### Migrations (init container)
@@ -115,7 +117,7 @@ Shared infrastructure endpoints (database, Kafka, Redis, Vault, OpenTelemetry) a
 
 ## Sourced from the platform (not set in this chart)
 
-These are injected from `cluster-configs` resources and must exist in the target namespace. Vault and HMAC secrets are marked optional and tolerate absence when Vault is disabled.
+These are injected from `cluster-configs` resources and must exist in the target namespace. The Vault AppRole secret is optional (not needed with `vault-enabled: "false"`); the `hmac-secret` secret is required, with Vault on or off, because the service refuses to start without `HMAC_SECRET`.
 
 | Env var | Source |
 |---|---|
@@ -123,8 +125,7 @@ These are injected from `cluster-configs` resources and must exist in the target
 | `VAULT_HOST` | `egov-service-host` / `vault` |
 | `VAULT_ROLE_ID` | secret `vault-approle` / `role-id` (optional) |
 | `VAULT_SECRET_ID` | secret `vault-approle` / `secret-id` (optional) |
-| `HMAC_SECRET` | secret `hmac-secret` / `hmac-secret` (optional) |
-| `KAFKA_BROKERS` | `egov-config` / `kafka-brokers` |
+| `HMAC_SECRET` | secret `hmac-secret` / `hmac-secret` (required) |
 | `REDIS_HOST` | `egov-config` / `redis-host` |
 | `REDIS_PORT` | `egov-config` / `redis-port` |
 | `MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT` | `egov-config` / `otel-tracing-export-otlp-endpoint` |
