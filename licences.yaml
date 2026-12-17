@@ -53,6 +53,7 @@ first_party:
 - digit3/core/notification
 - digit3/core/notify
 - digit3/core/otp
+- digit3/core/pdf
 - digit3/core/pg-service
 - digit3/core/registry
 - digit3/core/schema-registry

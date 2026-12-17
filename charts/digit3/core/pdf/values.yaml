@@ -1,0 +1,230 @@
+# ── Labels ────────────────────────────────────────────────────────────────────
+labels:
+  app: "pdf"
+  group: "core"
+
+# ── Ingress ───────────────────────────────────────────────────────────────────
+ingress:
+  enabled: true
+  gateway: true
+  context: "pdf"
+
+# ── Gateway-sync annotations ──────────────────────────────────────────────────
+# gateway/route-path is auto-added by the common Service template from ingress.context;
+# every route is protected (full auth stack).
+service:
+  additionalAnnotations: |
+    gateway/route-auth: protected
+
+# ── Init containers (flyway DB migration) ─────────────────────────────────────
+initContainers:
+  dbMigration:
+    enabled: true
+    schemaTable: "pdf_schema"
+    # migrate every existing tenant's schema before the app starts
+    tenantMigrationOnInit: "true"
+    image:
+      repository: "pdf-db"
+    env: |
+      - name: "DB_URL"
+        valueFrom:
+          configMapKeyRef:
+            name: egov-config
+            key: db-url
+      - name: "SCHEMA_TABLE"
+        value: {{ .Values.initContainers.dbMigration.schemaTable | quote }}
+      - name: "FLYWAY_USER"
+        valueFrom:
+          secretKeyRef:
+            name: db
+            key: flyway-username
+      - name: "FLYWAY_PASSWORD"
+        valueFrom:
+          secretKeyRef:
+            name: db
+            key: flyway-password
+      - name: "FLYWAY_LOCATIONS"
+        valueFrom:
+          configMapKeyRef:
+            name: egov-config
+            key: flyway-locations
+      - name: FLYWAY_SCHEMAS
+        value: {{ .Values.dbSchema | default "public" | quote }}
+      - name: FLYWAY_DEFAULT_SCHEMA
+        value: {{ .Values.dbSchema | default "public" | quote }}
+      # existing-tenant reconcile runs only when both switches are true
+      - name: TENANT_MIGRATION_ON_INIT
+        value: {{ .Values.initContainers.dbMigration.tenantMigrationOnInit | quote }}
+      - name: TENANT_MIGRATION_ENABLED
+        value: {{ index .Values "tenant-migration-enabled" | quote }}
+      - name: ACCOUNT_SERVICE_HOST
+        valueFrom:
+          configMapKeyRef:
+            name: egov-service-host
+            key: account
+      {{- if index .Values "tenant-migration-token-url" }}
+      - name: ACCOUNT_TOKEN_URL
+        value: {{ index .Values "tenant-migration-token-url" | quote }}
+      - name: ACCOUNT_CLIENT_ID
+        value: {{ index .Values "tenant-migration-client-id" | quote }}
+      - name: ACCOUNT_CLIENT_SECRET
+        valueFrom:
+          secretKeyRef:
+            name: {{ index .Values "tenant-migration-client-secret-name" | quote }}
+            key: client-secret
+      {{- end }}
+
+# ── Container ─────────────────────────────────────────────────────────────────
+image:
+  repository: "pdf"
+replicas: 1
+appType: "java"
+
+# MANAGEMENT_TRACING_EXPORT_ENABLED
+tracing-export-enabled: "false"
+tracing-enabled: false
+# half the limit for the JVM; headless Chromium needs the rest
+heap: "-XX:InitialRAMPercentage=25.0 -XX:MaxRAMPercentage=50.0"
+
+healthChecks:
+  enabled: true
+  livenessProbePath: "/health"
+  readinessProbePath: "/health"
+
+resources: |
+  requests:
+    cpu: "250m"
+    memory: "768Mi"
+  limits:
+    cpu: "1"
+    memory: "1536Mi"
+
+# ── App config (overridable per env) ──────────────────────────────────────────
+context-path: ""  # blank -> /<ingress.context>
+dbSchema: "public"  # schema the init container migrates first; tenant schemas are separate
+# egov-service-host values end in "/" and the app appends the path as-is
+filestore-path: "filestore/v3/files"
+localization-path: "localization/v3/messages"
+# hosts templates may load images or fonts from (host or host:port, comma-separated)
+render-allowed-hosts: ""
+topic-create-template: "pdf-create-template"
+topic-update-template: "pdf-update-template"
+topic-delete-template: "pdf-delete-template"
+topic-generate-document: "pdf-generate-document"
+topic-render-request: "pdf-render-request"
+topic-render-complete: "pdf-render-complete"
+render-consumer-group: "pdf"
+# schema per tenant; false serves every tenant from public
+tenant-migration-enabled: "true"
+tenant-migration-delete-topic: "account-delete-tenant"   # = account's topic-delete-tenant
+tenant-migration-delete-mode: "RENAME"          # RENAME (keep as deleted_<epoch>_<code>, drop after grace) | RETAIN | DROP
+tenant-migration-delete-grace-period: "30d"     # how long a renamed schema is kept (RENAME)
+tenant-migration-reconcile-interval: "15m"      # periodic re-check of every tenant in the running app
+# platform token for listing tenants; blank sends none (secret key client-secret)
+tenant-migration-token-url: ""
+tenant-migration-client-id: ""
+tenant-migration-client-secret-name: ""
+tenant-migration-consumer-group: "pdf"
+
+# ── Container env ─────────────────────────────────────────────────────────────
+env: |
+  # ── Service ──────────────────────────────────────────────────────────────
+  - name: JAVA_OPTS
+    value: {{ index .Values "heap" | quote }}
+  - name: SERVER_PORT
+    value: {{ .Values.httpPort | quote }}
+  - name: SERVER_CONTEXT_PATH
+    value: {{ index .Values "context-path" | default (printf "/%s" .Values.ingress.context) | quote }}
+
+  # ── Downstream services (gateway headers, no user token) ─────────────────
+  - name: FILESTORE_HOST
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: filestore
+  - name: FILESTORE_PATH
+    value: {{ index .Values "filestore-path" | quote }}
+  - name: LOCALIZATION_HOST
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: localization
+  - name: LOCALIZATION_PATH
+    value: {{ index .Values "localization-path" | quote }}
+
+  # ── Rendering ────────────────────────────────────────────────────────────
+  - name: PDF_RENDER_ALLOWED_HOSTS
+    value: {{ index .Values "render-allowed-hosts" | quote }}
+
+  # ── Kafka (brokers come from common's SPRING_KAFKA_BOOTSTRAP_SERVERS) ────
+  - name: PDF_CREATE_TOPIC
+    value: {{ index .Values "topic-create-template" | quote }}
+  - name: PDF_UPDATE_TOPIC
+    value: {{ index .Values "topic-update-template" | quote }}
+  - name: PDF_DELETE_TOPIC
+    value: {{ index .Values "topic-delete-template" | quote }}
+  - name: PDF_GENERATED_TOPIC
+    value: {{ index .Values "topic-generate-document" | quote }}
+  - name: PDF_RENDER_REQUEST_TOPIC
+    value: {{ index .Values "topic-render-request" | quote }}
+  - name: PDF_RENDER_COMPLETE_TOPIC
+    value: {{ index .Values "topic-render-complete" | quote }}
+  - name: PDF_RENDER_CONSUMER_GROUP
+    value: {{ index .Values "render-consumer-group" | quote }}
+
+  # ── Redis (template cache; the service works without it) ─────────────────
+  - name: REDIS_HOST
+    valueFrom:
+      configMapKeyRef:
+        name: egov-config
+        key: redis-host
+  - name: REDIS_PORT
+    valueFrom:
+      configMapKeyRef:
+        name: egov-config
+        key: redis-port
+
+  # ── Tenant / schema separation ───────────────────────────────────────────
+  # TENANT_MIGRATION_SCHEMA_TABLE must equal initContainers.dbMigration.schemaTable
+  - name: TENANT_MIGRATION_ENABLED
+    value: {{ index .Values "tenant-migration-enabled" | quote }}
+  - name: TENANT_MIGRATION_SCHEMA_TABLE
+    value: {{ .Values.initContainers.dbMigration.schemaTable | quote }}
+  - name: TENANT_MIGRATION_CONSUMER_GROUP
+    value: {{ index .Values "tenant-migration-consumer-group" | quote }}
+  # account's tenant-delete event; tenant-migration drops that tenant's schema
+  - name: TENANT_MIGRATION_DELETE_TOPIC
+    value: {{ index .Values "tenant-migration-delete-topic" | quote }}
+  # tenant-migration reads account's tenant list: periodic reconcile, delete check, migrate-on-miss
+  - name: DIGIT_TENANTMIGRATION_ACCOUNT_HOST
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: account
+  - name: DIGIT_TENANTMIGRATION_DELETE_MODE
+    value: {{ index .Values "tenant-migration-delete-mode" | quote }}
+  - name: DIGIT_TENANTMIGRATION_DELETE_GRACEPERIOD
+    value: {{ index .Values "tenant-migration-delete-grace-period" | quote }}
+  - name: DIGIT_TENANTMIGRATION_RECONCILE_INTERVAL
+    value: {{ index .Values "tenant-migration-reconcile-interval" | quote }}
+  {{- if index .Values "tenant-migration-token-url" }}
+  - name: DIGIT_TENANTMIGRATION_ACCOUNT_TOKENURL
+    value: {{ index .Values "tenant-migration-token-url" | quote }}
+  - name: DIGIT_TENANTMIGRATION_ACCOUNT_CLIENTID
+    value: {{ index .Values "tenant-migration-client-id" | quote }}
+  - name: DIGIT_TENANTMIGRATION_ACCOUNT_CLIENTSECRET
+    valueFrom:
+      secretKeyRef:
+        name: {{ index .Values "tenant-migration-client-secret-name" | quote }}
+        key: client-secret
+  {{- end }}
+
+  # ── Observability (OpenTelemetry) ────────────────────────────────────────
+  # span switch is MANAGEMENT_TRACING_EXPORT_ENABLED, not MANAGEMENT_TRACING_ENABLED
+  - name: MANAGEMENT_TRACING_EXPORT_ENABLED
+    value: {{ index .Values "tracing-export-enabled" | quote }}
+  - name: MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT
+    valueFrom:
+      configMapKeyRef:
+        name: egov-config
+        key: otel-tracing-export-otlp-endpoint
