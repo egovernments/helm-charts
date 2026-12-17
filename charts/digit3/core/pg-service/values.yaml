@@ -102,6 +102,8 @@ replicas: "1"
 appType: "java"
 heap: "-XX:InitialRAMPercentage=50.0 -XX:MaxRAMPercentage=75.0"
 tracing-enabled: false
+# Vault PII encryption: flip per environment (the env block sets it)
+vault-enabled: "true"
 
 healthChecks:
   enabled: false
@@ -143,9 +145,6 @@ billing-payments-create-path: "billing/v3/payments"
 billing-payments-validate-path: "billing/v3/payments/validate"
 registry-data-search-path: "registry/v3/{schemaCode}/data/_search"
 registry-bank-account-schema: "bank-account"
-individual-create-path: "individuals/v3/individuals"
-individual-search-path: "individuals/v3/individuals"
-user-create-enabled: "false"
 tenant-migration-enabled: "true"
 tenant-migration-delete-topic: "account-delete-tenant"   # = account's topic-delete-tenant
 tenant-migration-delete-mode: "RENAME"          # RENAME (keep as deleted_<epoch>_<code>, drop after grace) | RETAIN | DROP
@@ -170,7 +169,7 @@ tracing-export-enabled: "false"
 metrics-export-enabled: "false"
 management-endpoints-exposure: "health,info"
 tracing-sampling-probability: "1.0"
-log-level: "DEBUG"
+log-level: "INFO"
 
 # ── Container env ─────────────────────────────────────────────────────────────
 # Configured through Spring properties (relaxed env binding); topic properties are messaging.broker.topic.*
@@ -247,17 +246,6 @@ env: |
     value: {{ index .Values "registry-data-search-path" | quote }}
   - name: REGISTRY_BANK_ACCOUNT_SCHEMA
     value: {{ index .Values "registry-bank-account-schema" | quote }}
-  - name: INDIVIDUAL_HOST
-    valueFrom:
-      configMapKeyRef:
-        name: egov-service-host
-        key: individual
-  - name: INDIVIDUAL_CREATE_PATH
-    value: {{ index .Values "individual-create-path" | quote }}
-  - name: INDIVIDUAL_SEARCH_PATH
-    value: {{ index .Values "individual-search-path" | quote }}
-  - name: PG_IS_USER_CREATE_ENABLED
-    value: {{ index .Values "user-create-enabled" | quote }}
 
   # ── Per-tenant schemas ────────────────────────────────────────────────
   # SCHEMA_TABLE must equal initContainers.dbMigration.schemaTable above; set once at initial deployment
@@ -423,6 +411,27 @@ env: |
     value: "false"
   {{- end }}
 
+  # ── Vault / PII encryption ────────────────────────────────────────────
+  - name: VAULT_HOST
+    valueFrom:
+      configMapKeyRef:
+        key: vault
+        name: egov-service-host
+  - name: VAULT_ROLE_ID
+    valueFrom:
+      secretKeyRef:
+        name: vault-approle
+        key: role-id
+        optional: true
+  - name: VAULT_SECRET_ID
+    valueFrom:
+      secretKeyRef:
+        name: vault-approle
+        key: secret-id
+        optional: true
+  - name: VAULT_ENABLED
+    value: {{ index .Values "vault-enabled" | quote }}
+
   # ── Observability (OpenTelemetry) ─────────────────────────────────────
   # span switch is MANAGEMENT_TRACING_EXPORT_ENABLED, not MANAGEMENT_TRACING_ENABLED
   - name: MANAGEMENT_TRACING_EXPORT_ENABLED
@@ -440,7 +449,7 @@ env: |
         key: otel-tracing-export-otlp-endpoint
 
   # ── Logging ───────────────────────────────────────────────────────────
-  - name: LOGGING_LEVEL_ORG_EGOV_PG
+  - name: LOGGING_LEVEL_ORG_DIGIT
     value: {{ index .Values "log-level" | quote }}
   - name: JAVA_ARGS
     value: {{ index .Values "java-args" | quote }}

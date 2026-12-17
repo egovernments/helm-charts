@@ -94,6 +94,8 @@ heap: "-XX:InitialRAMPercentage=50.0 -XX:MaxRAMPercentage=75.0"
 # MANAGEMENT_TRACING_EXPORT_ENABLED; override per env
 tracing-export-enabled: "false"
 tracing-enabled: false
+# Vault PII encryption: flip per environment (the env block sets it)
+vault-enabled: "true"
 
 healthChecks:
   enabled: false
@@ -249,6 +251,32 @@ env: |
     value: {{ .Values.initContainers.dbMigration.schemaTable | quote }}
   - name: TENANT_MIGRATION_CONSUMER_GROUP
     value: {{ index .Values "tenant-migration-consumer-group" | quote }}
+
+  # ── Vault / PII encryption ───────────────────────────────────────────────
+  - name: VAULT_HOST
+    valueFrom:
+      configMapKeyRef:
+        key: vault
+        name: egov-service-host
+  - name: VAULT_ROLE_ID
+    valueFrom:
+      secretKeyRef:
+        name: vault-approle
+        key: role-id
+        optional: true
+  - name: VAULT_SECRET_ID
+    valueFrom:
+      secretKeyRef:
+        name: vault-approle
+        key: secret-id
+        optional: true
+  - name: VAULT_ENABLED
+    value: {{ index .Values "vault-enabled" | quote }}
+  - name: HMAC_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: hmac-secret
+        key: hmac-secret
 
   # ── Observability (OpenTelemetry) ────────────────────────────────────────
   # span switch is *_EXPORT_ENABLED, not *_ENABLED
