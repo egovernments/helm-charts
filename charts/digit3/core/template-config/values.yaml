@@ -18,16 +18,12 @@ service:
     gateway/route-auth: protected
 
 # ── Init containers (flyway DB migration) ─────────────────────────────────────
-# DB migration runs in an init container; app-boot Flyway is off (SPRING_FLYWAY_ENABLED=false below).
-# History table template_config_schema matches migrate.sh's -table setting.
+# DB migration runs in an init container; app-boot Flyway is off (common chart)
 initContainers:
   dbMigration:
     enabled: true
     schemaTable: "template_config_schema"
-    # TENANT_MIGRATION_ON_INIT: before the app starts, migrate every existing tenant's schema
-    # On: every pod roll migrates every existing tenant before the app starts (no-op when current).
-    # Account must be reachable (tenants are listed from it; the pod retries until it is). With account's
-    # platform-auth-enabled "true", also set ACCOUNT_TOKEN_URL / ACCOUNT_CLIENT_ID / ACCOUNT_CLIENT_SECRET.
+    # migrate every existing tenant's schema before the app starts
     tenantMigrationOnInit: "true"
     image:
       repository: "template-config-db"
@@ -60,9 +56,7 @@ initContainers:
           value: public
         - name: FLYWAY_DEFAULT_SCHEMA
           value: public
-        # ── Existing tenants (tenant-migration reconcile) ──
-        # migrate.sh runs it only when TENANT_MIGRATION_ON_INIT and the app's tenant switch are both true;
-        # it can't see the app's default, so the switch is passed explicitly.
+        # existing-tenant reconcile runs only when both switches are true
         - name: TENANT_MIGRATION_ON_INIT
           value: {{ .Values.initContainers.dbMigration.tenantMigrationOnInit | quote }}
         - name: TENANT_MIGRATION_ENABLED
@@ -94,23 +88,20 @@ tracing-enabled: false
 
 # ── App config (overridable per env) ──────────────────────────────────────────
 context-path: ""  # blank -> /<ingress.context>
-flyway-enabled: "false"
 events-enabled: "false"
 topic-create: "template-config-create-template-config"
 topic-update: "template-config-update-template-config"
 topic-delete: "template-config-delete-template-config"
 pubsub-type: "kafka"
-tenant-migration-enabled: "true"
+tenant-migration-enabled: "true"  # schema per tenant; false serves every tenant from public
 tenant-migration-delete-topic: "account-delete-tenant"   # = account's topic-delete-tenant
 tenant-migration-delete-mode: "RENAME"          # RENAME (keep as deleted_<epoch>_<code>, drop after grace) | RETAIN | DROP
 tenant-migration-delete-grace-period: "30d"     # how long a renamed schema is kept (RENAME)
 tenant-migration-reconcile-interval: "15m"      # periodic re-check of every tenant in the running app
-# Platform token for listing tenants; needed only when account's platform-auth-enabled is "true".
-# Leave token-url blank to send no token. The secret is read from tenant-migration-client-secret-name / key client-secret.
+# platform token for listing tenants; blank sends none (secret key client-secret)
 tenant-migration-token-url: ""
 tenant-migration-client-id: ""
 tenant-migration-client-secret-name: ""
-schema-separation-mode: "true"
 tenant-migration-consumer-group: "template-config"
 tracing-export-enabled: "false"
 metrics-export-enabled: "false"
@@ -141,11 +132,6 @@ env: |
   - name: SERVER_SERVLET_CONTEXT_PATH
     value: {{ index .Values "context-path" | default (printf "/%s" .Values.ingress.context) | quote }}
 
-  # ── Datasource ────────────────────────────────────────────────────────
-  # Migration is handled by the init container above - app-boot Flyway is off
-  - name: SPRING_FLYWAY_ENABLED
-    value: {{ index .Values "flyway-enabled" | quote }}
-
   # ── Lifecycle events ──────────────────────────────────────────────────
   # fire-and-forget; same posture as the Go chart: disabled
   - name: TEMPLATE_CONFIG_EVENTS_ENABLED
@@ -161,11 +147,6 @@ env: |
   # account publishes account-migration to kafka, so tenant-migration below requires this backend
   - name: TRACER_PUBSUB_TYPE
     value: {{ index .Values "pubsub-type" | quote }}
-  - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
-    valueFrom:
-      configMapKeyRef:
-        key: kafka-brokers
-        name: egov-config
 
   # ── Tenant / schema separation ────────────────────────────────────────
   # SCHEMA_TABLE must equal initContainers.dbMigration.schemaTable above; set once at initial deployment
@@ -197,8 +178,6 @@ env: |
         name: {{ index .Values "tenant-migration-client-secret-name" | quote }}
         key: client-secret
   {{- end }}
-  - name: SCHEMA_SEPARATION_MODE
-    value: {{ index .Values "schema-separation-mode" | quote }}
   - name: TENANT_MIGRATION_SCHEMA_TABLE
     value: {{ .Values.initContainers.dbMigration.schemaTable | quote }}
   - name: TENANT_MIGRATION_CONSUMER_GROUP
