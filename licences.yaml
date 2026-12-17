@@ -59,12 +59,15 @@ first_party:
 - digit3/core/workflow
 - digit3/crest/crest
 - digit3/crest/crest-ui
+- digit3/hcm/beneficiary-idgen
 - digit3/hcm/excel-ingestion
 - digit3/hcm/facility
+- digit3/hcm/household
 - digit3/hcm/persister
 - digit3/hcm/product
 - digit3/hcm/project
 - digit3/hcm/project-factory
+- digit3/hcm/referralmanagement
 - digit3/hcm/service-request
 - digit3/hcm/stock
 - digit3/hcm/workbench-ui
