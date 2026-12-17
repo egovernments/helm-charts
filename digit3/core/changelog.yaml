@@ -1,5 +1,14 @@
 releases:
   - date: "2026-12-17"
+    ref: "PR-311"
+    title: "fix(individual): sync chart env vars with the individual service #1419"
+    author: "prerna-egov"
+    release_type: "patch"
+    charts:
+      - name: "individual"
+        from: "3.1.7"
+        to: "3.1.8"
+  - date: "2026-12-17"
     ref: "PR-297"
     title: "feat(filestore): Azure Blob Storage settings (s3-source azure) #1341"
     author: "prerna-egov"
