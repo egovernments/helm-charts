@@ -1,0 +1,12 @@
+apiVersion: v2
+name: schema-registry
+description: DIGIT 3.0 schema registry (versioned JSON Schemas and UI configs per module and entity)
+type: application
+# chart version (semver); the release workflow seeds/bumps and syncs this on merge
+version: 3.0.0
+# appVersion is the default image tag: used as-is in prod mode; overridable via image.tag in dev mode
+appVersion: "master-c6fddfb"
+dependencies:
+  - name: common
+    version: 3.1.2
+    repository: https://helm.digit.org/digit3/common
