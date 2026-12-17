@@ -112,6 +112,8 @@ employee-onboarding:
 | `tenant-migration-consumer-group` | `TENANT_MIGRATION_CONSUMER_GROUP` | `employee-onboarding` |
 | `tracing-export-enabled` | `MANAGEMENT_TRACING_EXPORT_ENABLED` | `true` |
 
+Turning `tenant-migration-enabled` on in an environment that already has data: upload jobs stored in `public` are no longer read, so the status and results of past uploads are not found. New uploads go to each tenant's schema, which the init container creates on start. To keep serving from `public`, set `tenant-migration-enabled: "false"` in the environment file.
+
 ## Sourced from the platform (not set in this chart)
 
 These are injected from `cluster-configs` resources and must exist in the target namespace.
