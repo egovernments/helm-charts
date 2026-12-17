@@ -1,0 +1,228 @@
+# ── Labels ────────────────────────────────────────────────────────────────────
+labels:
+  app: "vc"
+  group: "core"
+
+# ── Ingress ───────────────────────────────────────────────────────────────────
+ingress:
+  enabled: true
+  gateway: true
+  context: "vc"
+
+# ── Gateway-sync annotations ──────────────────────────────────────────────────
+# gateway/route-path is auto-added by the common Service template from ingress.context;
+# every route is protected except the status lists, which verifiers fetch without a token.
+service:
+  additionalAnnotations: |
+    gateway/route-auth: protected
+    gateway/open-paths: "~/vc/status-lists/[^/]+/[^/]+$ (GET)"
+
+# ── Init containers (flyway DB migration) ─────────────────────────────────────
+initContainers:
+  dbMigration:
+    enabled: true
+    schemaTable: "vc_schema"
+    # migrate every existing tenant's schema before the app starts
+    tenantMigrationOnInit: "true"
+    image:
+      repository: "vc-db"
+    env: |
+      - name: "DB_URL"
+        valueFrom:
+          configMapKeyRef:
+            name: egov-config
+            key: db-url
+      - name: "SCHEMA_TABLE"
+        value: {{ .Values.initContainers.dbMigration.schemaTable | quote }}
+      - name: "FLYWAY_USER"
+        valueFrom:
+          secretKeyRef:
+            name: db
+            key: flyway-username
+      - name: "FLYWAY_PASSWORD"
+        valueFrom:
+          secretKeyRef:
+            name: db
+            key: flyway-password
+      - name: "FLYWAY_LOCATIONS"
+        valueFrom:
+          configMapKeyRef:
+            name: egov-config
+            key: flyway-locations
+      - name: FLYWAY_SCHEMAS
+        value: {{ .Values.dbSchema | default "public" | quote }}
+      - name: FLYWAY_DEFAULT_SCHEMA
+        value: {{ .Values.dbSchema | default "public" | quote }}
+      # existing-tenant reconcile runs only when both switches are true
+      - name: TENANT_MIGRATION_ON_INIT
+        value: {{ .Values.initContainers.dbMigration.tenantMigrationOnInit | quote }}
+      - name: TENANT_MIGRATION_ENABLED
+        value: {{ index .Values "tenant-migration-enabled" | quote }}
+      - name: ACCOUNT_SERVICE_HOST
+        valueFrom:
+          configMapKeyRef:
+            name: egov-service-host
+            key: account
+      {{- if index .Values "tenant-migration-token-url" }}
+      - name: ACCOUNT_TOKEN_URL
+        value: {{ index .Values "tenant-migration-token-url" | quote }}
+      - name: ACCOUNT_CLIENT_ID
+        value: {{ index .Values "tenant-migration-client-id" | quote }}
+      - name: ACCOUNT_CLIENT_SECRET
+        valueFrom:
+          secretKeyRef:
+            name: {{ index .Values "tenant-migration-client-secret-name" | quote }}
+            key: client-secret
+      {{- end }}
+
+# ── Container ─────────────────────────────────────────────────────────────────
+image:
+  repository: "vc"
+replicas: 1
+appType: "java"
+
+# MANAGEMENT_TRACING_EXPORT_ENABLED
+tracing-export-enabled: "false"
+tracing-enabled: false
+heap: "-XX:InitialRAMPercentage=50.0 -XX:MaxRAMPercentage=75.0"
+
+healthChecks:
+  enabled: true
+  livenessProbePath: "/health"
+  readinessProbePath: "/health"
+
+resources: |
+  requests:
+    cpu: "150m"
+    memory: "512Mi"
+  limits:
+    cpu: "1"
+    memory: "1Gi"
+
+# ── App config (overridable per env) ──────────────────────────────────────────
+dbSchema: "public"  # schema the init container migrates first; tenant schemas are separate
+# public base signed into every status-list URL; blank -> https://<global.domain>; fixed once issuing
+status-list-base-url: ""
+# the app appends /localization/v3/messages, so no trailing "/"
+localization-host: "http://localization:8080"
+# walt.id provider: issuer-api URL and Vault transit URL including the mount
+waltid-issuer-url: "http://walt:7002"
+vault-transit-server: "http://vault:8200/v1/transit"
+# AppRole the walt.id issuer uses for transit (keys role-id, secret-id); missing -> provider not registered
+vault-approle-secret: "vault-approle"
+topic-credential-create: "vc-credential-create"
+topic-credential-update: "vc-credential-update"
+topic-issue-request: "digit.credential.issue.request"
+issue-consumer-group: "vc"
+# schema per tenant; false serves every tenant from public
+tenant-migration-enabled: "true"
+tenant-migration-delete-topic: "account-delete-tenant"   # = account's topic-delete-tenant
+tenant-migration-delete-mode: "RENAME"          # RENAME (keep as deleted_<epoch>_<code>, drop after grace) | RETAIN | DROP
+tenant-migration-delete-grace-period: "30d"     # how long a renamed schema is kept (RENAME)
+tenant-migration-reconcile-interval: "15m"      # periodic re-check of every tenant in the running app
+# platform token for listing tenants; blank sends none (secret key client-secret)
+tenant-migration-token-url: ""
+tenant-migration-client-id: ""
+tenant-migration-client-secret-name: ""
+tenant-migration-consumer-group: "vc"
+
+# ── Container env ─────────────────────────────────────────────────────────────
+env: |
+  # ── Service ──────────────────────────────────────────────────────────────
+  - name: JAVA_OPTS
+    value: {{ index .Values "heap" | quote }}
+  - name: SERVER_PORT
+    value: {{ .Values.httpPort | quote }}
+
+  # ── Status lists ─────────────────────────────────────────────────────────
+  - name: VC_STATUS_LIST_BASE_URL
+    value: {{ index .Values "status-list-base-url" | default (ternary (printf "https://%s" (.Values.global.domain | default "")) "" (not (empty .Values.global.domain))) | quote }}
+
+  # ── Localization (labels only, best effort) ──────────────────────────────
+  - name: LOCALIZATION_HOST
+    value: {{ index .Values "localization-host" | quote }}
+
+  # ── walt.id credential provider ──────────────────────────────────────────
+  - name: WALTID_ISSUER_URL
+    value: {{ index .Values "waltid-issuer-url" | quote }}
+  - name: VAULT_TRANSIT_SERVER
+    value: {{ index .Values "vault-transit-server" | quote }}
+  - name: VAULT_AUTH_ROLE_ID
+    valueFrom:
+      secretKeyRef:
+        name: {{ index .Values "vault-approle-secret" | quote }}
+        key: role-id
+        optional: true
+  - name: VAULT_AUTH_SECRET_ID
+    valueFrom:
+      secretKeyRef:
+        name: {{ index .Values "vault-approle-secret" | quote }}
+        key: secret-id
+        optional: true
+
+  # ── Kafka (brokers come from common's SPRING_KAFKA_BOOTSTRAP_SERVERS) ────
+  - name: VC_CREDENTIAL_CREATE_TOPIC
+    value: {{ index .Values "topic-credential-create" | quote }}
+  - name: VC_CREDENTIAL_UPDATE_TOPIC
+    value: {{ index .Values "topic-credential-update" | quote }}
+  - name: VC_ISSUE_REQUEST_TOPIC
+    value: {{ index .Values "topic-issue-request" | quote }}
+  - name: VC_ISSUE_CONSUMER_GROUP
+    value: {{ index .Values "issue-consumer-group" | quote }}
+
+  # ── Redis (no cache; on the classpath through tracer, so its health check needs a real host) ──
+  - name: SPRING_DATA_REDIS_HOST
+    valueFrom:
+      configMapKeyRef:
+        name: egov-config
+        key: redis-host
+  - name: SPRING_DATA_REDIS_PORT
+    valueFrom:
+      configMapKeyRef:
+        name: egov-config
+        key: redis-port
+
+  # ── Tenant / schema separation ───────────────────────────────────────────
+  # TENANT_MIGRATION_SCHEMA_TABLE must equal initContainers.dbMigration.schemaTable
+  - name: TENANT_MIGRATION_ENABLED
+    value: {{ index .Values "tenant-migration-enabled" | quote }}
+  - name: TENANT_MIGRATION_SCHEMA_TABLE
+    value: {{ .Values.initContainers.dbMigration.schemaTable | quote }}
+  - name: TENANT_MIGRATION_CONSUMER_GROUP
+    value: {{ index .Values "tenant-migration-consumer-group" | quote }}
+  # account's tenant-delete event; tenant-migration drops that tenant's schema
+  - name: TENANT_MIGRATION_DELETE_TOPIC
+    value: {{ index .Values "tenant-migration-delete-topic" | quote }}
+  # tenant-migration reads account's tenant list: periodic reconcile, delete check, migrate-on-miss
+  - name: DIGIT_TENANTMIGRATION_ACCOUNT_HOST
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: account
+  - name: DIGIT_TENANTMIGRATION_DELETE_MODE
+    value: {{ index .Values "tenant-migration-delete-mode" | quote }}
+  - name: DIGIT_TENANTMIGRATION_DELETE_GRACEPERIOD
+    value: {{ index .Values "tenant-migration-delete-grace-period" | quote }}
+  - name: DIGIT_TENANTMIGRATION_RECONCILE_INTERVAL
+    value: {{ index .Values "tenant-migration-reconcile-interval" | quote }}
+  {{- if index .Values "tenant-migration-token-url" }}
+  - name: DIGIT_TENANTMIGRATION_ACCOUNT_TOKENURL
+    value: {{ index .Values "tenant-migration-token-url" | quote }}
+  - name: DIGIT_TENANTMIGRATION_ACCOUNT_CLIENTID
+    value: {{ index .Values "tenant-migration-client-id" | quote }}
+  - name: DIGIT_TENANTMIGRATION_ACCOUNT_CLIENTSECRET
+    valueFrom:
+      secretKeyRef:
+        name: {{ index .Values "tenant-migration-client-secret-name" | quote }}
+        key: client-secret
+  {{- end }}
+
+  # ── Observability (OpenTelemetry) ────────────────────────────────────────
+  # span switch is MANAGEMENT_TRACING_EXPORT_ENABLED, not MANAGEMENT_TRACING_ENABLED
+  - name: MANAGEMENT_TRACING_EXPORT_ENABLED
+    value: {{ index .Values "tracing-export-enabled" | quote }}
+  - name: MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT
+    valueFrom:
+      configMapKeyRef:
+        name: egov-config
+        key: otel-tracing-export-otlp-endpoint
