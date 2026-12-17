@@ -1,5 +1,14 @@
 releases:
   - date: "2026-12-17"
+    ref: "PR-297"
+    title: "feat(filestore): Azure Blob Storage settings (s3-source azure) #1341"
+    author: "prerna-egov"
+    release_type: "minor"
+    charts:
+      - name: "filestore"
+        from: "3.1.6"
+        to: "3.2.0"
+  - date: "2026-12-17"
     ref: "PR-301"
     title: "fix(billing, pg-service): add Vault wiring and drop unused env vars #1419"
     author: "prerna-egov"

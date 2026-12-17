@@ -1,6 +1,6 @@
 # filestore
 
-File upload, storage and retrieval for DIGIT 3.0. Stores objects in an S3-compatible backend (AWS S3 or in-cluster SeaweedFS, the `digit3/backbone/seaweedfs` chart) and records metadata in PostgreSQL.
+File upload, storage and retrieval for DIGIT 3.0. Stores objects in an S3-compatible backend (AWS S3 or in-cluster SeaweedFS, the `digit3/backbone/seaweedfs` chart) or in Azure Blob Storage, and records metadata in PostgreSQL.
 
 | | |
 |---|---|
@@ -59,6 +59,8 @@ Shared infrastructure endpoints (database, Kafka, Redis, OpenTelemetry) are **no
 
 ### Storage (S3: AWS S3 or SeaweedFS)
 
+`s3-source` chooses the backend: `s3` (this section) or `azure` ([Azure Blob Storage](#azure-blob-storage) below). With `azure`, none of the `s3-*` / `minio-*` keys and no `minio` secret are used.
+
 Access credentials come from the `minio` secret (`accesskey` / `secretkey`) as `S3_ACCESS_KEY` / `S3_SECRET_KEY`. The name is kept from MinIO; the SeaweedFS chart reads the same Secret (`auth.existingSecret: minio`).
 
 | Key | Env var | Description | Default |
@@ -67,7 +69,8 @@ Access credentials come from the `minio` secret (`accesskey` / `secretkey`) as `
 | `s3-read-bucket` | `S3_READ_BUCKET` | Read bucket; falls back to `s3-bucket` when unset | `(s3-bucket)` |
 | `s3-region` | `S3_REGION` | Bucket region | `us-east-1` |
 | `s3-endpoint` | `S3_ENDPOINT` | Object-store endpoint: the in-cluster SeaweedFS by default (any cloud); see Clouds below | `seaweedfs.backbone:8333` |
-| `s3-source` | `S3_SOURCE` | Storage driver | `s3` |
+| `s3-source` | `S3_SOURCE` | Storage backend: `s3` or `azure` (case-insensitive) | `s3` |
+| `file-url-expiry-seconds` | `FILE_URL_EXPIRY_SECONDS` | How long download and upload URLs stay valid, in seconds, on S3 and Azure. At most `604800` (7 days) on S3 | `3600` |
 | `s3-use-ssl` | `S3_USE_SSL` | TLS to the S3 endpoint (`true` for AWS S3 / GCS) | `false` |
 | `minio-use-ssl` | `MINIO_USE_SSL` | TLS to an in-cluster S3 endpoint (name kept from MinIO) | `false` |
 
@@ -80,7 +83,51 @@ filestore speaks the S3 API, so the store is chosen by the endpoint alone:
 | Any cloud / on-prem (default) | `seaweedfs.backbone:8333` (digit3/backbone/seaweedfs) | `us-east-1` | `false` | the SeaweedFS identity |
 | AWS | `s3.<region>.amazonaws.com` | `<region>` | `true` | IAM access key |
 | GCP | `storage.googleapis.com` (GCS XML API) | `auto` | `true` | GCS HMAC key (not tested yet) |
-| Azure | Blob Storage has no S3 API: keep SeaweedFS | | | |
+| Azure | Blob Storage has no S3 API: keep SeaweedFS, or set `s3-source: "azure"` (see [Azure Blob Storage](#azure-blob-storage)) | | | |
+
+### Azure Blob Storage
+
+Set `s3-source: "azure"`. Needs a filestore image that includes [digitnxt/digit3#1341](https://github.com/digitnxt/digit3/issues/1341);
+an older image reads `azure` as local disk.
+
+| Key | Env var | Description | Default |
+|---|---|---|---|
+| `azure-storage-account-name` | `AZURE_STORAGE_ACCOUNT_NAME` | Storage account. Required with `azure` (rendering fails without it) | `""` |
+| `azure-storage-container` | `AZURE_STORAGE_CONTAINER` | Write container. Required with `azure` | `""` |
+| `azure-storage-read-container` | `AZURE_STORAGE_READ_CONTAINER` | Read container; blank = the write container | `""` |
+| `azure-storage-endpoint` | `AZURE_STORAGE_ENDPOINT` | Blob endpoint, for sovereign clouds or private endpoints; blank = `https://<account>.blob.core.windows.net` | `""` |
+| `azure-storage-secret-name` | `AZURE_STORAGE_ACCOUNT_KEY` | Secret holding the account key under the key `account-key` | `filestore-azure` |
+
+Before installing:
+
+1. **Create the container yourself, private** (no public access). filestore never creates containers, and it serves
+   files through time-limited SAS URLs.
+2. **Create the key Secret** in filestore's namespace. Don't put the key in a values file:
+   ```bash
+   kubectl -n <namespace> create secret generic filestore-azure \
+     --from-literal=account-key="$AZURE_STORAGE_ACCOUNT_KEY"
+   ```
+   Or, if you manage secrets through `cluster-configs`, add a `filestore-azure` entry with an `account-key` value there.
+3. **Prefer a storage account used only by filestore.** The account key opens every container in the account.
+   To rotate it, switch the Secret to the second key, restart filestore, then regenerate the first.
+
+```yaml
+# environments/<env>.yaml
+filestore:
+  s3-source: "azure"
+  azure-storage-account-name: "acmeprodfiles"
+  azure-storage-container: "filestore"
+```
+
+Notes:
+
+- Browser uploads to the URL from `POST /v3/files/upload-url` must send the header `x-ms-blob-type: BlockBlob`, and the
+  storage account needs a CORS rule for the UI's origin.
+- Files from DIGIT 2.9 (`filesource = AzureBlobStorage`, file name `<container>/<path>`) are readable when `<container>`
+  is the write or read container.
+- Switching an existing install from S3 to Azure doesn't move its files: files on the old store stop being served.
+- The service doesn't contact Azure at startup, so a wrong key or a missing container shows up on the first upload or
+  download. More: [filestore deploy guide](https://github.com/digitnxt/digit3/blob/master/docs/deploy/configure/filestore.md#azure-blob-storage).
 
 ### Tenant / schema separation
 
@@ -158,7 +205,8 @@ These are injected from `cluster-configs` resources and must exist in the target
 | `REDIS_ADDRESS` | `egov-config` / `redis-address` |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | `egov-config` / `otel-exporter-otlp-endpoint` |
 | `MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT` | `egov-config` / `otel-tracing-export-otlp-endpoint` |
-| `S3_ACCESS_KEY` / `S3_SECRET_KEY` | secret `minio` |
+| `S3_ACCESS_KEY` / `S3_SECRET_KEY` | secret `minio` (only with `s3-source: "s3"`) |
+| `AZURE_STORAGE_ACCOUNT_KEY` | secret `filestore-azure` / `account-key` (only with `s3-source: "azure"`; you create it) |
 | `DB_URL` / `FLYWAY_LOCATIONS` | `egov-config` (init container) |
 | `FLYWAY_USER` / `FLYWAY_PASSWORD` | secret `db` (init container) |
 
