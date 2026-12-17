@@ -28,11 +28,11 @@ Every parameter below is overridable. Values resolve from lowest to highest prio
 ```yaml
 # environments/<env>.yaml  -- overrides win over the chart defaults
 workflow:
-  log-level: "debug"
+  log-level: "DEBUG"
   wf-inbox-assigned-only: "true"
 ```
 
-Shared infrastructure endpoints (database, Kafka, Redis, OpenTelemetry) are **not** set here - they come from the `egov-config` ConfigMap and secrets managed by the `cluster-configs` chart. App-specific settings (topics, consumer groups, limits) live in this chart and are overridable per environment.
+Shared infrastructure endpoints (database, Kafka, OpenTelemetry) are **not** set here - they come from the `egov-config` ConfigMap and secrets managed by the `cluster-configs` chart. App-specific settings (topics, consumer groups) live in this chart and are overridable per environment.
 
 ## Parameters
 
@@ -56,57 +56,43 @@ Shared infrastructure endpoints (database, Kafka, Redis, OpenTelemetry) are **no
 
 | Key | Env var | Description | Default |
 |---|---|---|---|
-| `log-level` | `LOG_LEVEL` | App log level | `info` |
+| `log-level` | `LOGGING_LEVEL_ORG_DIGIT` | Log level of the service's own `org.digit` loggers | `INFO` |
 | `wf-inbox-assigned-only` | `WF_INBOX_ASSIGNEDONLY` | Restrict inbox to assigned items | `false` |
-
-### Workflow limits
-
-These override keys set defaults consumed by the application; they are not wired to a dedicated env var in this chart.
-
-| Key | Description | Default |
-|---|---|---|
-| `workflow-default-limit` | Default search page size | `100` |
-| `workflow-max-limit` | Maximum search page size | `1000` |
 
 ### Datasource / migrations
 
-Migration runs in an init container; `MIGRATION_SCRIPT_PATH` and `MIGRATION_FLYWAY_BIN` are fixed in the image.
+The public schema is migrated by the init container; tenant schemas by the app's tenant-migration library.
 
 | Key | Env var | Description | Default |
 |---|---|---|---|
-| `migration-locations` | `MIGRATION_FLYWAY_LOCATIONS` | App-level migration scripts | `classpath:db/migration` |
-| `initContainers.dbMigration.schemaTable` | `SCHEMA_TABLE` / `MIGRATION_SCHEMA_TABLE` | Flyway history table | `workflow_schema` |
-| `initContainers.dbMigration.tenantMigrationOnInit` | `TENANT_MIGRATION_ON_INIT` (init) | Migrate every existing tenant's schema before the app starts (on every pod roll); the init container also gets `SCHEMA_SEPARATION_MODE` and `ACCOUNT_SERVICE_HOST` (`egov-service-host` key `account`) | `true` |
+| `migration-locations` | `MIGRATION_FLYWAY_LOCATIONS` | Tenant-schema migration scripts (tenant-migration `flyway-locations`) | `classpath:db/migration` |
+| `initContainers.dbMigration.schemaTable` | `SCHEMA_TABLE` (init) / `MIGRATION_SCHEMA_TABLE` (app) | Flyway history table | `workflow_schema` |
+| `initContainers.dbMigration.tenantMigrationOnInit` | `TENANT_MIGRATION_ON_INIT` (init) | Migrate every existing tenant's schema before the app starts (on every pod roll); the init container also gets `TENANT_MIGRATION_ENABLED` and `ACCOUNT_SERVICE_HOST` (`egov-service-host` key `account`) | `true` |
 
 ### Tenant / schema separation
 
 | Key | Env var | Description | Default |
 |---|---|---|---|
-| `tenant-migration-enabled` | `TENANT_MIGRATION_ENABLED` | Consume tenant-migration events | `true` |
+| `tenant-migration-enabled` | `TENANT_MIGRATION_ENABLED` (app and init) | Schema per tenant; `false` serves every tenant from `public` | `true` |
 | `tenant-migration-delete-topic` | `TENANT_MIGRATION_DELETE_TOPIC` | Account's tenant-delete topic; the tenant's schema is dropped on delete | `account-delete-tenant` |
 | `tenant-migration-delete-mode` | `DIGIT_TENANTMIGRATION_DELETE_MODE` | On tenant delete: `RENAME` (keep as `deleted_<epoch>_<code>`, drop after the grace period), `RETAIN` or `DROP` | `RENAME` |
 | `tenant-migration-delete-grace-period` | `DIGIT_TENANTMIGRATION_DELETE_GRACEPERIOD` | How long a renamed schema is kept | `30d` |
 | `tenant-migration-reconcile-interval` | `DIGIT_TENANTMIGRATION_RECONCILE_INTERVAL` | Periodic re-check of every tenant | `15m` |
 | `tenant-migration-token-url`, `tenant-migration-client-id`, `tenant-migration-client-secret-name` | `ACCOUNT_TOKEN_URL`/`_CLIENT_ID`/`_CLIENT_SECRET` (init), `DIGIT_TENANTMIGRATION_ACCOUNT_TOKENURL`/`_CLIENTID`/`_CLIENTSECRET` (app) | Platform-realm client-credentials token for listing tenants; needed only with account's `platform-auth-enabled: "true"`. Secret key `client-secret`. Blank URL = no token | `""` |
 | - | `DIGIT_TENANTMIGRATION_ACCOUNT_HOST` | Account's base URL (`egov-service-host` / `account`) for tenant-migration's periodic reconcile, delete check and migrate-on-miss | from configmap |
-| `schema-separation-mode` | `SCHEMA_SEPARATION_MODE` | Per-tenant schema isolation | `true` |
-| `schema-separation-topic` | `SCHEMA_SEPARATION_TOPIC` | Migration topic | `account-migration` |
+| `schema-separation-topic` | `SCHEMA_SEPARATION_TOPIC` | Account's tenant-create topic (tenant-migration `topic`) | `account-migration` |
 
 ### Kafka
 
 | Key | Env var | Description | Default |
 |---|---|---|---|
-| `kafka-auto-create-topics` | `KAFKA_AUTO_CREATE_TOPICS_ENABLE` | Auto-create topics | `true` |
-| `kafka-partitions` | `KAFKA_PARTITION_COUNT` | Default partitions | `1` |
-| `kafka-replication-factor` | `KAFKA_REPLICATION_FACTOR` | Default replication | `1` |
-| `kafka-consumer-group` | `KAFKA_CONSUMER_GROUP` | Consumer group | `workflow-service` |
+| `kafka-consumer-group` | `KAFKA_CONSUMER_GROUP` | tenant-migration consumer group | `workflow-service` |
 
 ### PubSub topics
 
 | Key | Env var | Default |
 |---|---|---|
 | `pubsub-enabled` | `PUBSUB_ENABLED` | `true` |
-| `pubsub-type` | `PUBSUB_TYPE` | `kafka` |
 | `topic-create-process` | `PUBSUB_TOPIC_CREATE_PROCESS` | `workflow-create-process` |
 | `topic-update-process` | `PUBSUB_TOPIC_UPDATE_PROCESS` | `workflow-update-process` |
 | `topic-delete-process` | `PUBSUB_TOPIC_DELETE_PROCESS` | `workflow-delete-process` |
@@ -121,28 +107,11 @@ Migration runs in an init container; `MIGRATION_SCRIPT_PATH` and `MIGRATION_FLYW
 | `topic-delete-escalation-config` | `PUBSUB_TOPIC_DELETE_ESCALATION_CONFIG` | `workflow-delete-escalation-config` |
 | `topic-transition` | `PUBSUB_TOPIC_TRANSITION` | `workflow-transition` |
 
-### Redis
-
-| Key | Env var | Default |
-|---|---|---|
-| `redis-db` | `REDIS_DB` | `0` |
-| `redis-consumer-group` | `REDIS_CONSUMER_GROUP` | `workflow-service` |
-| `redis-consumer-id` | `REDIS_CONSUMER_ID` | `workflow-service-1` |
-| `redis-retention-days` | `REDIS_RETENTION_DAYS` | `7` |
-| `redis-max-stream-length` | `REDIS_MAX_STREAM_LENGTH` | `1000000` |
-| `redis-cleanup-interval` | `REDIS_CLEANUP_INTERVAL` | `86400` |
-
 ### Observability
 
 | Key | Env var | Default |
 |---|---|---|
-| `otel-traces-exporter` | `OTEL_TRACES_EXPORTER` | `none` |
-| `otel-enabled` | `OTEL_ENABLED` | `false` |
 | `otel-service-name` | `OTEL_SERVICE_NAME` | `workflow` |
-| `otel-service-version` | `OTEL_SERVICE_VERSION` | `1.0.0` |
-| `otel-metrics-enabled` | `OTEL_METRICS_ENABLED` | `true` |
-| `otel-sampler-arg` | `OTEL_TRACES_SAMPLER_ARG` | `1.0` |
-| `prometheus-port` | `PROMETHEUS_PORT` | `9090` |
 | `tracing-export-enabled` | `MANAGEMENT_TRACING_EXPORT_ENABLED` | `false` |
 
 ## Sourced from the platform (not set in this chart)
@@ -151,10 +120,7 @@ These are injected from `cluster-configs` resources and must exist in the target
 
 | Env var | Source |
 |---|---|
-| `SPRING_KAFKA_BOOTSTRAP_SERVERS` | `egov-config` / `kafka-brokers` |
-| `KAFKA_BROKERS` | `egov-config` / `kafka-brokers` |
-| `REDIS_ADDRESS` | `egov-config` / `redis-address` |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | `egov-config` / `otel-exporter-otlp-endpoint` |
+| `SPRING_KAFKA_BOOTSTRAP_SERVERS` | `egov-config` / `kafka-brokers` (common chart) |
 | `MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT` | `egov-config` / `otel-tracing-export-otlp-endpoint` |
 | `DB_URL` / `FLYWAY_LOCATIONS` | `egov-config` (init container) |
 | `FLYWAY_USER` / `FLYWAY_PASSWORD` | secret `db` (init container) |
