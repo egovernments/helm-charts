@@ -33,7 +33,7 @@ notify:
   smscountry-sender-id: ""
 ```
 
-Shared infrastructure endpoints (database, Kafka, Redis, OpenTelemetry) and the email/SMS provider credentials are **not** set here - they come from the `egov-config` ConfigMap and secrets managed by the `cluster-configs` chart. App-specific settings (consumer groups, provider names/URLs) live in this chart and are overridable per environment.
+Shared infrastructure endpoints (database, Kafka, Keycloak, OpenTelemetry) and the email/SMS provider credentials are **not** set here - they come from the `egov-config` ConfigMap and secrets managed by the `cluster-configs` chart. App-specific settings (consumer groups, provider names/URLs) live in this chart and are overridable per environment.
 
 ## Parameters
 
@@ -60,7 +60,8 @@ Shared infrastructure endpoints (database, Kafka, Redis, OpenTelemetry) and the 
 | Key | Env var | Description | Default |
 |---|---|---|---|
 | `log-level` | `LOGGING_LEVEL_ORG_DIGIT_NOTIFY` | App log level | `INFO` |
-| `flyway-enabled` | `SPRING_FLYWAY_ENABLED` | Run Flyway from the app (migrations run in the init container) | `false` |
+
+`SPRING_FLYWAY_ENABLED` (`false`: the init container migrates), `MANAGEMENT_ENDPOINTS_WEB_BASE_PATH` (`/`), `APP_TIMEZONE` and `SPRING_KAFKA_BOOTSTRAP_SERVERS` come from the common chart.
 
 ### Providers (email / SMS)
 
@@ -76,7 +77,6 @@ Provider credentials are platform-sourced (see below). Jars are baked into the i
 
 | Key | Env var | Description | Default |
 |---|---|---|---|
-| `management-base-path` | `MANAGEMENT_ENDPOINTS_WEB_BASE_PATH` | Actuator base path (under the servlet context path, where probes look) | `/` |
 | `management-exposure-include` | `MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE` | Exposed actuator endpoints | `health,info` |
 | `metrics-export-enabled` | `MANAGEMENT_DEFAULTS_METRICS_EXPORT_ENABLED` | Export metrics | `false` |
 
@@ -84,7 +84,7 @@ Provider credentials are platform-sourced (see below). Jars are baked into the i
 
 | Key | Env var | Description | Default |
 |---|---|---|---|
-| `tenant-migration-enabled` | `TENANT_MIGRATION_ENABLED` | Consume tenant-migration events | `true` |
+| `tenant-migration-enabled` | `TENANT_MIGRATION_ENABLED` | Schema per tenant (consume tenant-migration events); `false` serves every tenant from `public` | `true` |
 | `tenant-migration-delete-topic` | `TENANT_MIGRATION_DELETE_TOPIC` | Account's tenant-delete topic; the tenant's schema is dropped on delete | `account-delete-tenant` |
 | `tenant-migration-delete-mode` | `DIGIT_TENANTMIGRATION_DELETE_MODE` | On tenant delete: `RENAME` (keep as `deleted_<epoch>_<code>`, drop after the grace period), `RETAIN` or `DROP` | `RENAME` |
 | `tenant-migration-delete-grace-period` | `DIGIT_TENANTMIGRATION_DELETE_GRACEPERIOD` | How long a renamed schema is kept | `30d` |
@@ -97,7 +97,7 @@ Provider credentials are platform-sourced (see below). Jars are baked into the i
 
 | Key | Env var | Description | Default |
 |---|---|---|---|
-| `pubsub-type` | `PUBSUB_TYPE` | PubSub backend | `kafka` |
+| `pubsub-type` | `PUBSUB_TYPE` | PubSub backend (brokers from the common chart's `SPRING_KAFKA_BOOTSTRAP_SERVERS`) | `kafka` |
 | `kafka-consumer-group` | `KAFKA_CONSUMER_GROUP` | Consumer group | `notify-service` |
 
 ### Notification topics
@@ -105,12 +105,6 @@ Provider credentials are platform-sourced (see below). Jars are baked into the i
 | Key | Env var | Default |
 |---|---|---|
 | `topic-send-enabled` | `NOTIFY_TOPIC_SEND_ENABLED` | `true` |
-
-### Redis
-
-| Key | Env var | Default |
-|---|---|---|
-| `redis-db` | `REDIS_DB` | `0` |
 
 ### Observability
 
@@ -124,9 +118,10 @@ These are injected from `cluster-configs` resources and must exist in the target
 
 | Env var | Source |
 |---|---|
-| `KAFKA_BROKERS` | `egov-config` / `kafka-brokers` |
-| `REDIS_HOST` / `REDIS_PORT` | `egov-config` / `redis-host`, `redis-port` |
-| `APP_TIMEZONE` | `egov-config` / `timezone` |
+| `SPRING_KAFKA_BOOTSTRAP_SERVERS` | `egov-config` / `kafka-brokers` (common chart) |
+| `APP_TIMEZONE` | `egov-config` / `timezone` (common chart) |
+| `KEYCLOAK_BASE_URL` | `egov-config` / `keycloak-base-url` (JWKS for the platform-operator check) |
+| `KEYCLOAK_PUBLIC_BASE_URL` | `https://<global.domain>/keycloak` (expected token issuer) |
 | `GMAIL_FROM_ADDRESS` / `GMAIL_APP_PASSWORD` | secret `egov-notification-mail` / `mailsenderusername`, `mailsenderpassword` |
 | `SMSCOUNTRY_USERNAME` / `SMSCOUNTRY_PASSWORD` | secret `egov-notification-sms` / `username`, `password` |
 | `MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT` | `egov-config` / `otel-tracing-export-otlp-endpoint` |
