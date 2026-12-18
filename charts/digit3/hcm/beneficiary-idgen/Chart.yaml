@@ -2,7 +2,7 @@ apiVersion: v2
 name: beneficiary-idgen
 description: Allocate pools of beneficiary IDs for offline use in DIGIT 3 HCM.
 type: application
-version: 3.0.0
+version: 3.0.1
 appVersion: "master-33154b2"
 dependencies:
   - name: common

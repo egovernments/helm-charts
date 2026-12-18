@@ -2,7 +2,7 @@ apiVersion: v2
 name: service-request
 description: Store checklist definitions and responses for DIGIT 3 HCM.
 type: application
-version: 3.0.0
+version: 3.0.1
 appVersion: "develop-356d103"
 dependencies:
   - name: common

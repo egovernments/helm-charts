@@ -2,7 +2,7 @@ apiVersion: v2
 name: referralmanagement
 description: Manage referrals and side effects for DIGIT 3 HCM.
 type: application
-version: 3.0.0
+version: 3.0.1
 appVersion: "master-33154b2"
 dependencies:
   - name: common
