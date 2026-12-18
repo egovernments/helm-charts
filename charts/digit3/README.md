@@ -6,7 +6,7 @@ This directory is a **project**. Its layout is:
 charts/
   digit3/                 <- PROJECT
     common/               <- shared library chart for this project
-    <module>/             <- MODULE  (core, health, urban, frontend, backbone, ...)
+    <module>/             <- MODULE  (core, hcm, urban, frontend, backbone, ...)
       <service>/          <- SERVICE CHART
         Chart.yaml
         values.yaml

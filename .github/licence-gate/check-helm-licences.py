@@ -51,7 +51,7 @@ PACKAGES = {"core", "optional", "deprecated", "extra"}
 #   core      the Core and backbone modules - common, cluster-configs, core/*, backbone/* - plus external charts
 #             with package core. Licence category is gated for package core entries only (backbone's
 #             optional/deprecated/extra charts are reported as notes).
-#   products  every other module (cms, studio, health, ...) and non-core external charts. Strict: every problem,
+#   products  every other module (cms, studio, hcm, ...) and non-core external charts. Strict: every problem,
 #             including a Category X licence, fails this job, so it shows what each product still has to fix.
 CORE_PREFIXES = ("digit3/common", "digit3/cluster-configs", "digit3/core/", "digit3/backbone/")
 SCOPES = ("all", "core", "products")

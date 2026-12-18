@@ -2,10 +2,10 @@
 # Enable it in the environment file:
 #
 #   products:
-#     health:
+#     crest:
 #       helmfile: products/_example/helmfile.yaml.gotmpl
 #       values:
-#         health-service-request: {chart-version: 3.0.1}
+#         crest: {chart-version: 3.0.0}
 #
 # .Values = the product's `values` block + `global` (domain, ..., namespace, product).
 # Rules (products/README.md):
@@ -15,8 +15,8 @@
 #     DIGIT_SECRETS (cluster-configs creates them)
 #   - labels: wave orders the releases in Argo CD mode (default 10); product = the product name
 repositories:
-  - name: digit3-health
-    url: https://helm.digit.org/digit3/health
+  - name: digit3-crest
+    url: https://helm.digit.org/digit3/crest
 
 helmDefaults:
   createNamespace: true
@@ -27,12 +27,12 @@ helmDefaults:
 {{- $v := .Values }}
 {{- $ns := $v.global.namespace }}
 releases:
-{{- range $name := list "health-service-request" "beneficiary-idgen" }}
+{{- range $name := list "crest" "crest-ui" }}
 {{- if hasKey $v $name }}
 {{- $b := index $v $name }}
   - name: {{ $name }}
     namespace: {{ $ns }}
-    chart: digit3-health/{{ $name }}
+    chart: digit3-crest/{{ $name }}
     version: {{ required (printf "%s.chart-version is missing" $name) ($b | get "chart-version" "") | quote }}
     # off when the release or the whole product is switched off (global.enabled: false)
     installed: {{ and ($b | get "enabled" true) ($v.global | get "enabled" true) }}

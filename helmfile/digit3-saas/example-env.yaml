@@ -33,7 +33,7 @@ deployment:
     studio:
       version: 3.0.0
       namespace: studio              # default egov; cluster-configs prepares any other namespace
-    health:
+    crest:
       version: 3.0.0
       enabled: false                 # false = uninstall the product
 

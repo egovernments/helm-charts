@@ -14,15 +14,15 @@ In `one-click/<environment>.yaml`:
 
 ```yaml
 products:
-  health:                                   # product name
+  crest:                                    # product name
     # where its helmfile is (pick one):
-    helmfile: products/health/helmfile.yaml.gotmpl            # in this folder of helm-charts (default path)
+    helmfile: products/crest/helmfile.yaml.gotmpl            # in this folder of helm-charts (default path)
     # helmfile: git::https://github.com/<org>/<repo>.git@deploy/helmfile.yaml.gotmpl?ref=v1.4.0   # the team's own repo
-    namespace: health                       # optional, default egov
+    namespace: crest                        # optional, default egov
     shared-secrets: [redis]                 # optional, more platform Secrets copied to that namespace
     enabled: true                           # optional; false = uninstall the product
     values:                                 # what the product helmfile gets as .Values
-      health-service-request: {chart-version: 3.0.1, replicas: 2}
+      crest: {chart-version: 3.0.0, replicas: 2}
 ```
 
 Commit it. Only the **Products** job runs; the platform isn't touched. You can also run it by hand: **Actions → Run workflow → products**.
