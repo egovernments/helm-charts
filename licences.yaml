@@ -206,6 +206,15 @@ third_party:
     licence_ref: 3.6.0
     licence_url: https://github.com/apache/kafka/blob/3.6.0/LICENSE
     licence_sha256: cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
+  digit3/backbone/kafka-ui:
+    component: kafka-ui (kafbat/kafka-ui)
+    package: extra
+    tag_source: appVersion
+    tag: v1.5.1
+    licence: Apache-2.0
+    licence_ref: v1.5.1
+    licence_url: https://github.com/kafbat/kafka-ui/blob/v1.5.1/LICENSE
+    licence_sha256: b9cd6bf08732f2ab665a821be8b99e77ec00b5d43bf00c349891b2cfd9a9332d
   digit3/backbone/kibana:
     component: Kibana
     package: extra
