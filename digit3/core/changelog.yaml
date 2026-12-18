@@ -1,4 +1,13 @@
 releases:
+  - date: "2026-12-18"
+    ref: "PR-336"
+    title: "fix(calculator): set flyway schemas and tenant migration env on the init container"
+    author: "varunreddy-egov"
+    release_type: "patch"
+    charts:
+      - name: "calculator"
+        from: "3.1.0"
+        to: "3.1.1"
   - date: "2026-12-17"
     ref: "PR-322"
     title: "fix(notify): sync chart env vars with the notify service #1419"
