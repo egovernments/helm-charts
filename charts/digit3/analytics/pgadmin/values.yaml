@@ -91,6 +91,25 @@ extraVolumeMounts: |
 securityContext:
   fsGroup: 5050
 
+# Creates a non-admin ("User" role) pgAdmin login from the secret keys read-email /
+# read-password, in the pod's own (PVC-persisted) config store - no external config DB.
+# Self-gating: no-op when read-email is unset. Bounded retry so it waits for the schema
+# the server creates on first boot, and always exits 0 (never fails the pod).
+lifecycle:
+  postStart:
+    exec:
+      command:
+        - /bin/sh
+        - -c
+        - |
+          [ -n "$PGADMIN_READ_EMAIL" ] || exit 0
+          for i in $(seq 1 40); do
+            python3 /pgadmin4/setup.py add-user "$PGADMIN_READ_EMAIL" "$PGADMIN_READ_PASSWORD" --role User >/dev/null 2>&1 && exit 0
+            python3 /pgadmin4/setup.py update-user "$PGADMIN_READ_EMAIL" --password "$PGADMIN_READ_PASSWORD" --role User >/dev/null 2>&1 && exit 0
+            sleep 5
+          done
+          exit 0
+
 # Additional Container Envs
 env: |
   - name: PGADMIN_DEFAULT_EMAIL
@@ -118,11 +137,33 @@ env: |
     value: "true"
   - name: SCRIPT_NAME
     value: /{{ .Values.ingress.context }}
+  # Read-only pgAdmin login, created by the postStart hook from these secret keys
+  # (optional: absent keys => the hook is a no-op). Symmetric with the admin above.
+  - name: PGADMIN_READ_EMAIL
+    valueFrom:
+      secretKeyRef:
+        name: {{ .Values.secret.name }}
+        key: read-email
+        optional: true
+  - name: PGADMIN_READ_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: {{ .Values.secret.name }}
+        key: read-password
+        optional: true
+
+# ── Read-only login ───────────────────────────────────────────────────────────
+# When enabled, the <env>_READ server is marked Shared so the read login (created by
+# the postStart hook from secret keys read-email/read-password) can see it. The WRITE
+# (superuser) server stays private to the admin.
+readUser:
+  enabled: false
 
 # ── Credentials secret ────────────────────────────────────────────────────────
 # One Secret holds every pgAdmin credential (created out-of-band via DIGIT_SECRETS/SOPS).
 # Expected keys:
 #   admin-email, admin-password          default admin login (Administrator)
+#   read-email, read-password            read-only login (role User; optional)
 #   config-db-uri                        full DSN for pgAdmin's config store, e.g.
 #                                        postgresql://pgadmin:<pw>@postgresql-18-rw.backbone-3-0:5432/pgadmin
 #   user-<key>-password                  login password for each provisioning.users[].key
