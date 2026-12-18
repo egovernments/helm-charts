@@ -1,8 +1,9 @@
 # Common Labels
 labels:
   app: "kafka-ui"
-  group: "kafka-ui"
-namespace: backbone-3-0
+  group: "analytics"
+
+namespace: analytics
 
 # Ingress Configs
 ingress:
@@ -24,13 +25,15 @@ image:
   tag: "v1.5.1"
 
 replicas: "1"
+
 httpPort: "8080"
 
 # Kafka cluster this UI connects to. bootstrapServers is the in-cluster
-# PLAINTEXT client listener of the backbone-3-0 Kafka (no SASL/TLS).
+# PLAINTEXT client listener of the backbone Kafka (no SASL/TLS); override
+# per-env to point at a different kafka-kraft.
 kafka:
-  clusterName: "backbone-3-0"
-  bootstrapServers: "kafka-kraft.backbone-3-0:9092"
+  clusterName: "backbone"
+  bootstrapServers: "kafka-kraft.backbone:9092"
 
 # Allow adding/editing clusters from the UI (persisted in-memory only).
 dynamicConfig: "true"
