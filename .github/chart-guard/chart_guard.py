@@ -33,6 +33,32 @@ SECRET_VALUE_RES = [
     re.compile(r"AccountKey=[A-Za-z0-9+/=]{40,}"),
 ]
 CHART_DIR = re.compile(r"^charts/digit3/([^/]+)/([^/]+)/(.+)$")
+DOC = "https://github.com/egovernments/DIGIT-DevOps/blob/unified-dev/docs/pr-guardrails/README.md"
+
+
+def secret_names(o):
+    """Names of Secrets a values tree reads (secretKeyRef / secretRef / secretName / imagePullSecrets),
+    including inside multi-line strings that hold YAML (extraEnv blocks)."""
+    out = set()
+    if isinstance(o, str) and "\n" in o and ("secretKeyRef" in o or "secretRef" in o or "secretName" in o):
+        try:
+            o = yaml.safe_load(o)
+        except yaml.YAMLError:
+            return out
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if k in ("secretKeyRef", "secretRef") and isinstance(v, dict) and isinstance(v.get("name"), str):
+                out.add(v["name"])
+            elif k in ("secretName", "existingSecret") and isinstance(v, str):
+                out.add(v)
+            elif k == "imagePullSecrets" and isinstance(v, list):
+                out |= {x.get("name") for x in v if isinstance(x, dict) and isinstance(x.get("name"), str)}
+            else:
+                out |= secret_names(v)
+    elif isinstance(o, list):
+        for x in o:
+            out |= secret_names(x)
+    return out
 
 
 def mem_bytes(v):
@@ -125,6 +151,7 @@ class ChartGuard:
         self.base = repo.git("merge-base", base, head).strip()
         self.r = Result()
         self._sib = {}
+        self._ident = None
 
     def protected(self, module, chart):
         return module in self.p["protected_modules"] or \
@@ -137,8 +164,9 @@ class ChartGuard:
 
     def run(self):
         changes = [l.split("\t", 1) for l in self.repo.git("diff", "--name-status", "--no-renames", f"{self.base}...{self.head}").splitlines()]
-        if len(changes) > self.p["limits"]["max_files"]:
-            self.r.add("devops", "size", "-", f"{len(changes)} files changed (self-service limit {self.p['limits']['max_files']}).")
+        edited = [c for c in changes if not c[0].startswith("D")]  # removals do not make a PR harder to review
+        if len(edited) > self.p["limits"]["max_files"]:
+            self.r.add("devops", "size", "-", f"{len(edited)} files changed (self-service limit {self.p['limits']['max_files']}).")
         by_chart = {}
         for st, path in changes:
             self._secrets(path)
@@ -192,10 +220,16 @@ class ChartGuard:
         if self.protected(module, chart):
             self.r.add("devops", "protected", base_dir, f"`{label}` is platform / backbone / analytics / security / open-source.")
             return
+        if all(st == "D" for st, _, _ in files) and self.repo.raw(self.head, f"{base_dir}/Chart.yaml") is None:
+            self.r.add("devops", "delete", base_dir, f"Removes chart `{label}`. DevOps checks that no environment still deploys it.")
+            return
         if any(st == "D" for st, _, _ in files):
             self.r.add("devops", "delete", base_dir, f"Deletes files from `{label}`.")
-        rels = {rel for _, rel, _ in files}
+        self._duplicate(module, chart, base_dir)
+        rels = {rel for st, rel, _ in files if st != "D"}
         for st, rel, path in files:
+            if st == "D":
+                continue  # a deleted file has nothing to parse; the delete item above covers it
             if rel == "README.md":
                 self.r.add("auto", "docs", path, "README")
             elif rel == "Chart.yaml":
@@ -219,6 +253,40 @@ class ChartGuard:
                 self.r.add("devops", "new-chart", base_dir, "A new chart needs Chart.yaml and values.yaml.")
             elif not any(f.level != "auto" and f.file.startswith(base_dir) for f in self.r.findings):
                 self.r.add("auto", "new-chart", base_dir, f"New chart `{label}` follows the standard DIGIT service chart layout.")
+
+    # ---- duplicates: one service, two charts in different modules
+    def _identities(self):
+        """{chart dir: (folder name, Chart.yaml name, image repository)} on the PR head."""
+        if self._ident is None:
+            self._ident = {}
+            for f in self.repo.ls(self.head, "charts/digit3"):
+                parts = f.split("/")
+                if len(parts) == 5 and parts[4] == "Chart.yaml":
+                    d = "/".join(parts[:4])
+                    c, _ = self.repo.load(self.head, f)
+                    v, _ = self.repo.load(self.head, d + "/values.yaml")
+                    img = ((v or {}).get("image") or {}) if isinstance(v, dict) else {}
+                    img = img.get("repository") if isinstance(img, dict) else None
+                    self._ident[d] = (parts[3], (c or {}).get("name") if isinstance(c, dict) else None, img)
+        return self._ident
+
+    def _duplicate(self, module, chart, base_dir):
+        ident = self._identities()
+        mine = ident.get(base_dir)
+        if not mine:
+            return
+        names = {x for x in mine[:2] if x}
+        hits = []
+        for d, (folder, name, img) in sorted(ident.items()):
+            if d == base_dir or d.split("/")[2] == module:
+                continue
+            if names & {folder, name} or (mine[2] and img and str(mine[2]).split("/")[-1] == str(img).split("/")[-1]):
+                hits.append(d.split("/", 2)[2])
+        if hits:
+            self.r.add("devops", "duplicate", base_dir,
+                       f"`{module}/{chart}` is the same service as {', '.join(f'`{h}`' for h in hits)} (same name or image). "
+                       f"Two charts of one service drift apart and get deployed twice: DevOps reviews changes to either. "
+                       f"Prefer one chart that both products use.")
 
     def _chart_yaml(self, path, is_new, label):
         a, _ = self.repo.load(self.base, path)
@@ -281,6 +349,15 @@ class ChartGuard:
         self._annotations(path, b)
         self._resources(path, a if not is_new else None, b)
         siblings, pairs = self._siblings(module, chart)
+        sib_secrets = set()  # Secrets other charts in the module already read (shared ones such as `db`)
+        for f in self.repo.ls(self.base, f"charts/digit3/{module}"):
+            if f.endswith("/values.yaml") and f.count("/") == 4 and f.split("/")[3] != chart:
+                sib_secrets |= secret_names(self.repo.load(self.base, f)[0] or {})
+        for name in sorted(secret_names(b) - secret_names(a) - sib_secrets - {chart}):
+            self.r.add("devops", "secret-ref", path,
+                       f"Reads Secret `{name}` by default. Secret names and namespaces differ per environment: every "
+                       f"environment must create `{name}` in this service's namespace, or override the name in its env "
+                       f"file. DevOps checks that before every environment inherits it.")
         for op, p, ov, nv in ydiff(None if is_new else a, b):
             key = ".".join(p)
             if key in ("service.additionalAnnotations", "image.repository") or key.startswith(("resources", "memory_", "cpu_")) or key in ("replicas", "heap"):
@@ -351,20 +428,61 @@ class ChartGuard:
 
 ICON = {"auto": "✅", "devops": "👀", "fail": "⛔"}
 HEAD = {"auto": "Self-service: this PR can merge automatically", "devops": "Needs DevOps review", "fail": "Blocked: fix the errors below"}
+FIX = {
+    "yaml": "Fix the YAML syntax at the line shown, then push again.",
+    "secret": "Remove the value, rotate it if it was ever pushed; charts never carry credentials.",
+    "resources": "Keep each request at or below its limit, and use Kubernetes quantities (`512Mi`, `200m`).",
+    "tag": "Pin an immutable appVersion such as `master-1a2b3c4`.",
+    "template": "Use a single `{{- template \"common.<kind>\" . -}}` line, or ask DevOps for a custom template.",
+    "secret-ref": "Keep the Secret name a value env files can override, and tell DevOps which environments create it.",
+    "duplicate": "Reuse the existing chart, or explain in the PR why the service needs a second one.",
+    "new-pattern": "Copy the structure another chart in the same module uses, or ask DevOps to add the new pattern.",
+    "size": "Split the PR into smaller ones.",
+}
+NEXT = {
+    ("auto", "enforce"): "**What happens next:** nothing for you to do. The bot approves and merges once the other checks pass.",
+    ("auto", "report"): "**What happens next:** every change is self-service. While helm-charts is in report mode, a DevOps owner still merges it.",
+    ("devops", "enforce"): "**What happens next:** a DevOps code owner reviews the 👀 items. Nothing to fix unless they ask.",
+    ("devops", "report"): "**What happens next:** a DevOps code owner reviews the 👀 items. Nothing to fix unless they ask.",
+    ("fail", "enforce"): "**What happens next:** fix the ⛔ items and push again; this check stays red until then.",
+    ("fail", "report"): "**What happens next:** fix the ⛔ items and push again. Report mode: nothing is blocked yet, but DevOps will ask for the fix.",
+}
+
+
+def _table(findings):
+    out = ["| | Rule | File | Detail |", "|---|---|---|---|"]
+    for f in findings[:60]:
+        out.append(f"| {ICON[f.level]} | {f.rule} | `{f.file.replace('charts/digit3/', '')}` | {f.msg.replace('|', '/')} |")
+    if len(findings) > 60:
+        out.append(f"| | | | …{len(findings) - 60} more |")
+    return out
 
 
 def report_md(res, mode):
     v = res.verdict
-    out = ["<!-- chart-guard -->", f"### {ICON[v]} chart-guard: {HEAD[v]}", ""]
-    if v == "auto":
-        out.append("Merges automatically once required checks pass." if mode == "enforce" else "_Report-only mode: a DevOps owner still merges._")
-    elif v == "fail":
-        out.append("Fix the ⛔ items and push again. DevOps can override with the `chart-guard/override` label.")
-    out += ["", f"mode `{mode}` · charts: " + ", ".join(f"`{c}`" for c in sorted(res.charts)), "",
-            "| | Rule | File | Detail |", "|---|---|---|---|"]
-    for f in sorted(res.findings, key=lambda f: -ORDER[f.level])[:60]:
-        out.append(f"| {ICON[f.level]} | {f.rule} | `{f.file}` | {f.msg.replace('|', '/')} |")
-    out += ["", "How this works: `docs/pr-guardrails/README.md` on DIGIT-DevOps `unified-dev`."]
+    # Lines 1-4 are a fixed layout: the workflow rewrites line 2 and 4 for fork PRs.
+    out = ["<!-- chart-guard -->", f"### {ICON[v]} chart-guard: {HEAD[v]}", "",
+           NEXT[(v, mode if mode == "enforce" else "report")], ""]
+    charts = sorted(res.charts)
+    out += [f"mode `{mode}` · charts " + (", ".join(f"`{c}`" for c in charts[:8]) + (" …" if len(charts) > 8 else "") if charts else "none"), ""]
+    hard = [f for f in res.findings if f.level == "fail"]
+    review = [f for f in res.findings if f.level == "devops"]
+    ok = [f for f in res.findings if f.level == "auto"]
+    if hard:
+        out += [f"#### ⛔ Must fix ({len(hard)})", ""] + _table(hard) + [""]
+    if review:
+        out += [f"#### 👀 Needs a DevOps decision ({len(review)})", ""] + _table(review) + [""]
+    todo = [r for r in dict.fromkeys(f.rule for f in hard + review) if r in FIX]
+    if todo:
+        out += ["**What you can do**", ""] + [f"- `{r}`: {FIX[r]}" for r in todo] + [""]
+    if ok:
+        body = ["", *_table(ok), ""]
+        if hard or review:
+            out += [f"<details><summary>✅ Self-service changes ({len(ok)})</summary>", *body, "</details>", ""]
+        else:
+            out += [f"#### ✅ Self-service changes ({len(ok)})", *body]
+    out += ["---", f"<sub>The bot re-checks on every push. Rules, recipes and how to fix: [PR guardrails guide]({DOC}). "
+            "Verdict looks wrong? Ask DevOps: a DevOps owner can add `chart-guard/override` to a blocked PR.</sub>"]
     return "\n".join(out)
 
 

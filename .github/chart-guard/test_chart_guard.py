@@ -142,3 +142,45 @@ def test_workflow_change_needs_devops(judge):
 def test_private_key_fails(judge):
     v = VALUES.format(name="account") + 'tls-key: "-----BEGIN RSA PRIVATE KEY-----"\n'
     assert judge({f"{C}/account/values.yaml": v}).verdict == "fail"
+
+
+def rules_at(res, level):
+    return {f.rule for f in res.findings if f.level == level}
+
+
+def test_deleting_a_whole_chart_needs_devops_and_never_fails(judge):
+    files = {p: None for p in chart("billing")}
+    res = judge(files)
+    assert res.verdict == "devops", res.findings
+    assert not any("does not parse" in f.msg for f in res.findings)
+
+
+def test_deleting_one_template_does_not_fail(judge):
+    res = judge({f"{C}/account/templates/ingress.yaml": None})
+    assert res.verdict == "devops" and "fail" not in {f.level for f in res.findings}, res.findings
+
+
+def test_same_chart_name_in_another_module_needs_devops(judge):
+    lpms = {p.replace("/core/", "/lpms/"): t for p, t in chart("account").items()}
+    res = judge(lpms)
+    assert "duplicate" in rules_at(res, "devops"), res.findings
+
+
+def test_same_image_under_another_name_needs_devops(judge):
+    lpms = {p.replace("/core/", "/lpms/").replace("/account/", "/lpms-account/"): t
+            for p, t in chart("account").items()}
+    lpms = {p: (t.replace("name: account", "name: lpms-account") if p.endswith("Chart.yaml") else t) for p, t in lpms.items()}
+    res = judge(lpms)
+    assert "duplicate" in rules_at(res, "devops"), res.findings
+
+
+def test_unique_chart_in_another_module_is_not_a_duplicate(judge):
+    lpms = {p.replace("/core/", "/lpms/"): t for p, t in chart("permits").items()}
+    res = judge(lpms)
+    assert "duplicate" not in rules_at(res, "devops"), res.findings
+
+
+def test_new_secret_reference_in_chart_defaults_needs_devops(judge):
+    v = VALUES.format(name="account") + "extraEnv:\n  java:\n  - name: VAULT_ROLE_ID\n    valueFrom:\n      secretKeyRef: {name: vault-approle, key: role-id}\n"
+    res = judge({f"{C}/account/values.yaml": v})
+    assert "secret-ref" in rules_at(res, "devops"), res.findings

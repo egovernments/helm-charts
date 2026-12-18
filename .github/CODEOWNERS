@@ -1,3 +1,6 @@
 # Code owners for egovernments/helm-charts.
 # master merges are restricted to these owners via branch protection push restrictions.
 * @shivam-eGov @SriPadma8997-egov @nikhilmulinti
+
+# chart-guard code, policy and workflows: DevOps only. Kept last so no later rule can widen it.
+/.github/ @shivam-eGov @SriPadma8997-egov @nikhilmulinti
