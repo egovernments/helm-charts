@@ -21,6 +21,7 @@ data:
           "Group": "{{ .Values.environment }}",
           "Port": {{ .Values.dbPort }},
           "Username": "{{ index .Values "db-read-username" }}",
+          "Shared": {{ .Values.readUser.enabled }},
         {{- if .Values.dbReadUrl }}
           "Host": "{{ .Values.dbReadUrl }}",
         {{- else }}
