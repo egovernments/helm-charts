@@ -1,0 +1,15 @@
+# hcm 3.0.0 - chart versions (helm.digit.org/digit3/hcm). A published release is never
+# changed: add a new file (3.0.1, 3.1.0, ...) instead.
+charts:
+  beneficiary-idgen: 3.0.1
+  excel-ingestion: 3.0.1
+  facility: 3.0.2
+  household: 3.0.1
+  persister: 3.0.1
+  product: 3.0.2
+  project: 3.1.1
+  project-factory: 3.0.2
+  referralmanagement: 3.0.1
+  service-request: 3.0.1
+  stock: 3.1.1
+  workbench-ui: 3.0.1

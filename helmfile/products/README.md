@@ -6,7 +6,7 @@ at a version, and gives its own values.
 
 ```
 helmfile/products/
-  <product>/                     backbone, core, cms, studio, crest, analytics, lpms
+  <product>/                     backbone, core, cms, studio, crest, hcm, analytics, lpms
     v3/
       helmfile.yaml.gotmpl       how the product is deployed in major 3 (releases, order, namespaces)
       releases/
@@ -22,7 +22,7 @@ helmfile/products/
 |---|---|---|
 | backbone | `digit3/cluster-configs` + `digit3/backbone` (cert-manager, ingress-nginx, kafka-kraft, elasticsearch, kibana, pgadmin; valkey, seaweedfs, openbao from 3.1.0, redis, minio, vault before) | egov, backbone, openbao (vault before 3.1.0) |
 | core | `digit3/core` (Keycloak, Kong, DIGIT core services) | egov |
-| cms, studio, crest | `digit3/<product>` | egov, or `namespace` from the environment |
+| cms, studio, crest, hcm | `digit3/<product>` | egov, or `namespace` from the environment |
 | analytics | `digit3/analytics` (ClickHouse operator, ClickHouse, Superset) | analytics, clickhouse-operator |
 | lpms | `digit3/lpms` (walt, metabase, schema-registry, calculator, ui-access-control, pdf-v3, vc, license-certificate, license UIs, telemetry-dashboard) | lpms |
 
@@ -58,7 +58,7 @@ oldest `v<major>/` in the same PR; the check fails with more than 3.
 Release files are written by hand for now: a chart release does not create one (to do, see
 `../digit3-saas/README.md`, "Not covered yet").
 
-A new chart in a minor release: add it to the release file. cms, studio, crest and core
+A new chart in a minor release: add it to the release file. cms, studio, crest, hcm and core
 deploy any chart of their module; backbone and analytics only the charts their helmfile knows
 (add it there first).
 
