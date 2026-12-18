@@ -1,8 +1,8 @@
 # Common Labels
 labels:
   app: "kafka-ui"
-  group: "kafka-ui"
-namespace: backbone-3-0
+  group: "analytics"
+namespace: analytics
 
 # Ingress Configs
 ingress:
