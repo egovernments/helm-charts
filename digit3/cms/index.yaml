@@ -3,7 +3,21 @@ entries:
   configurator:
     - apiVersion: v2
       appVersion: v2.20
-      created: "2026-11-17T08:45:33.842523075Z"
+      created: "2026-12-18T08:15:45.033403644Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.4.0
+      description: Configurator SPA (nginx) for CMS tenant onboarding and management
+      digest: c413046be891e6fcda39d5f3d9166f8bff7380a4a8944505ad5d25493e1f4ead
+      name: configurator
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/cms/configurator/configurator-3.0.2.tgz
+      version: 3.0.2
+    - apiVersion: v2
+      appVersion: v2.20
+      created: "2026-12-18T08:15:45.032606907Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -17,7 +31,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: v2.20
-      created: "2026-11-17T08:45:33.841529015Z"
+      created: "2026-12-18T08:15:45.031543578Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -32,7 +46,21 @@ entries:
   digit-config-service:
     - apiVersion: v2
       appVersion: v2.20
-      created: "2026-11-17T08:45:33.844205907Z"
+      created: "2026-12-18T08:15:45.035901136Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.4.0
+      description: Schema-validated, tenant-scoped configuration store for notification template bindings, provider details and channel toggles
+      digest: 6ad0235ab568991b6ea49d56fd763c821aeb70acfddd624e1054defe8f89fdde
+      name: digit-config-service
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/cms/digit-config-service/digit-config-service-3.0.2.tgz
+      version: 3.0.2
+    - apiVersion: v2
+      appVersion: v2.20
+      created: "2026-12-18T08:15:45.035062306Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -46,7 +74,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: v2.20
-      created: "2026-11-17T08:45:33.84338033Z"
+      created: "2026-12-18T08:15:45.034257487Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -61,7 +89,21 @@ entries:
   digit-ui:
     - apiVersion: v2
       appVersion: v2.20
-      created: "2026-11-17T08:45:33.846001478Z"
+      created: "2026-12-18T08:15:45.03925618Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.4.0
+      description: DIGIT citizen and employee web UI (nginx) for the Citizen Complaint Resolution System
+      digest: e79ea70bdcd095bb34f08eeb583340cc49515750d00a754f5a86fc00a71b37de
+      name: digit-ui
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/cms/digit-ui/digit-ui-3.0.2.tgz
+      version: 3.0.2
+    - apiVersion: v2
+      appVersion: v2.20
+      created: "2026-12-18T08:15:45.03835037Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -75,7 +117,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: v2.20
-      created: "2026-11-17T08:45:33.845117053Z"
+      created: "2026-12-18T08:15:45.036802549Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -90,7 +132,21 @@ entries:
   digit-user-preferences-service:
     - apiVersion: v2
       appVersion: v2.20
-      created: "2026-11-17T08:45:33.847983739Z"
+      created: "2026-12-18T08:15:45.04155804Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.4.0
+      description: User preferences service storing notification consent and language settings
+      digest: 1c0f95d7368f48df368b2da258244242106adafbe18da59a70fb74f856a242bd
+      name: digit-user-preferences-service
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/cms/digit-user-preferences-service/digit-user-preferences-service-3.0.2.tgz
+      version: 3.0.2
+    - apiVersion: v2
+      appVersion: v2.20
+      created: "2026-12-18T08:15:45.04077283Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -104,7 +160,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: v2.20
-      created: "2026-11-17T08:45:33.846908568Z"
+      created: "2026-12-18T08:15:45.040002572Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -119,7 +175,21 @@ entries:
   identity-bff:
     - apiVersion: v2
       appVersion: v2.20
-      created: "2026-11-17T08:45:33.852946297Z"
+      created: "2026-12-18T08:15:45.045281322Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.4.0
+      description: Identity BFF - browser sign-in through Keycloak, tenant choice and the user-scoped DIGIT token
+      digest: 182f153bdd9770e88e1c2e239b2941c928b382d82846cd1f653e1dccdf30a77a
+      name: identity-bff
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/cms/identity-bff/identity-bff-3.0.2.tgz
+      version: 3.0.2
+    - apiVersion: v2
+      appVersion: v2.20
+      created: "2026-12-18T08:15:45.044092131Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -133,7 +203,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: v2.20
-      created: "2026-11-17T08:45:33.85062683Z"
+      created: "2026-12-18T08:15:45.042593262Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -148,7 +218,7 @@ entries:
   identity-bootstrap:
     - apiVersion: v2
       appVersion: 1.0.0
-      created: "2026-11-17T08:45:33.853426476Z"
+      created: "2026-12-18T08:15:45.045567659Z"
       description: Idempotent one-time setup for the CMS identity stack - Secrets, Keycloak's database and the BFF / PGR provisioner employees
       digest: ed6cdffe4aa71a8cd6c36f2e75575df78683fe6422453b2babfcbeaec4d730be
       name: identity-bootstrap
@@ -159,7 +229,21 @@ entries:
   novu-bridge:
     - apiVersion: v2
       appVersion: v2.20
-      created: "2026-11-17T08:45:33.855352623Z"
+      created: "2026-12-18T08:15:45.048345809Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.4.0
+      description: Bridges CMS domain events from Kafka to Novu for SMS, email and WhatsApp notifications
+      digest: 1ee3be07e5f57fee39cde5834188d525fe46a60cf15966bd941aaeb8f08b5c90
+      name: novu-bridge
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/cms/novu-bridge/novu-bridge-3.0.2.tgz
+      version: 3.0.2
+    - apiVersion: v2
+      appVersion: v2.20
+      created: "2026-12-18T08:15:45.047388723Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -173,7 +257,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: v2.20
-      created: "2026-11-17T08:45:33.854411342Z"
+      created: "2026-12-18T08:15:45.04648096Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -188,7 +272,21 @@ entries:
   pgr-services:
     - apiVersion: v2
       appVersion: v2.20
-      created: "2026-11-17T08:45:33.857414163Z"
+      created: "2026-12-18T08:15:45.052036013Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.4.0
+      description: Public Grievance Redressal (PGR) complaint service for the Citizen Complaint Resolution System
+      digest: 72b5cc1344b1f9fd6b2452fe3f2a00fc3cfde2ad9afc3bd445fb95276f0bad66
+      name: pgr-services
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/cms/pgr-services/pgr-services-3.0.2.tgz
+      version: 3.0.2
+    - apiVersion: v2
+      appVersion: v2.20
+      created: "2026-12-18T08:15:45.050948132Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -202,7 +300,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: v2.20
-      created: "2026-11-17T08:45:33.856387594Z"
+      created: "2026-12-18T08:15:45.049668429Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -217,7 +315,21 @@ entries:
   xstate-chatbot:
     - apiVersion: v2
       appVersion: v2.20
-      created: "2026-11-17T08:45:33.859158557Z"
+      created: "2026-12-18T08:15:45.054590349Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.4.0
+      description: WhatsApp chatbot (XState) for filing and tracking citizen complaints
+      digest: 54d330042943f594da14c336d97e68c0641da0ac039af95a672008c2a87fbe3a
+      name: xstate-chatbot
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/cms/xstate-chatbot/xstate-chatbot-3.0.2.tgz
+      version: 3.0.2
+    - apiVersion: v2
+      appVersion: v2.20
+      created: "2026-12-18T08:15:45.053709516Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -231,7 +343,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: v2.20
-      created: "2026-11-17T08:45:33.858303806Z"
+      created: "2026-12-18T08:15:45.052875974Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -243,4 +355,4 @@ entries:
       urls:
         - https://helm.digit.org/digit3/cms/xstate-chatbot/xstate-chatbot-3.0.0.tgz
       version: 3.0.0
-generated: "2026-11-17T08:45:33.840063248Z"
+generated: "2026-12-18T08:15:45.030166386Z"
