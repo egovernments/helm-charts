@@ -69,8 +69,12 @@ extraVolumes: |
     configMap:
       name: {{ .Chart.Name }}-config
   - name: storage
+  {{- if .Values.persistence.enabled }}
     persistentVolumeClaim:
       claimName: {{ .Chart.Name }}-data
+  {{- else }}
+    emptyDir: {}
+  {{- end }}
 
 extraVolumeMounts: |
   - mountPath: /pgadmin4/servers.json
