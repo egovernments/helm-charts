@@ -8,7 +8,7 @@ keywords:
   - redis
   - cache
 # Chart version follows this repo's digit3 convention; set by the release workflow.
-version: 3.0.0
+version: 3.0.1
 # appVersion = the valkey/valkey image tag (digit3/common builds the image from it).
 appVersion: "8.1.11"
 home: https://valkey.io
