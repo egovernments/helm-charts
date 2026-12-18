@@ -1,4 +1,16 @@
 releases:
+  - date: "2026-12-18"
+    ref: "PR-342"
+    title: "chore(crest): re-pin common 3.4.0"
+    author: "shivam-eGov"
+    release_type: "patch"
+    charts:
+      - name: "crest"
+        from: "3.0.2"
+        to: "3.0.3"
+      - name: "crest-ui"
+        from: "3.0.1"
+        to: "3.0.2"
   - date: "2026-11-17"
     ref: "PR-130"
     title: "chore(crest): bump common dependency 3.1.1 -> 3.1.2"
