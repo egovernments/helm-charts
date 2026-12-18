@@ -1,5 +1,14 @@
 releases:
   - date: "2026-12-18"
+    ref: "PR-355"
+    title: "fix(pgadmin): emptyDir for storage when persistence disabled"
+    author: "shivam-eGov"
+    release_type: "patch"
+    charts:
+      - name: "pgadmin"
+        from: "3.0.2"
+        to: "3.0.3"
+  - date: "2026-12-18"
     ref: "PR-340"
     title: "feat(backbone): common 3.4.0 re-pin + pgAdmin 9.20.0 upgrade & multi-user provisioning"
     author: "shivam-eGov"
