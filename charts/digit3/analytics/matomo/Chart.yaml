@@ -50,4 +50,4 @@ name: matomo
 sources:
   - https://github.com/bitnami/charts/tree/main/bitnami/matomo
 # digit3 3.x convention (seed); not the upstream chart version (see annotations).
-version: 3.1.0
+version: 3.0.0
