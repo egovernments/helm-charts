@@ -1,5 +1,14 @@
 releases:
   - date: "2026-12-18"
+    ref: "PR-348"
+    title: "fix(calculator): pass the billing host as CALCULATOR_BILLING_HOST #1409"
+    author: "varunreddy-egov"
+    release_type: "patch"
+    charts:
+      - name: "calculator"
+        from: "3.1.2"
+        to: "3.1.3"
+  - date: "2026-12-18"
     ref: "PR-339"
     title: "chore(core): re-pin common 3.4.0 and default namespace to core"
     author: "shivam-eGov"
