@@ -1,0 +1,49 @@
+# Common Labels
+labels:
+  app: "kafka-ui"
+  group: "kafka-ui"
+namespace: backbone-3-0
+
+# Ingress Configs
+ingress:
+  enabled: true
+  context: "kafka-ui"
+  # additionalAnnotations: |
+  #   {{- if index .Values "whitelist-ips" }}
+  #   nginx.ingress.kubernetes.io/whitelist-source-range: {{ index .Values "whitelist-ips" | quote }}
+  #   {{- end }}
+  #   nginx.ingress.kubernetes.io/auth-signin:  https://$host/oauth2/start?rd=$escaped_request_uri
+  #   nginx.ingress.kubernetes.io/auth-url:     https://$host/oauth2/auth
+
+# Init Containers Configs
+initContainers: {}
+
+# Container Configs
+image:
+  repository: "ghcr.io/kafbat/kafka-ui"
+  tag: "v1.5.1"
+
+replicas: "1"
+httpPort: "8080"
+
+# Kafka cluster this UI connects to. bootstrapServers is the in-cluster
+# PLAINTEXT client listener of the backbone-3-0 Kafka (no SASL/TLS).
+kafka:
+  clusterName: "backbone-3-0"
+  bootstrapServers: "kafka-kraft.backbone-3-0:9092"
+
+# Allow adding/editing clusters from the UI (persisted in-memory only).
+dynamicConfig: "true"
+
+# Additional Container Envs
+env: |
+  - name: KAFKA_CLUSTERS_0_NAME
+    value: {{ .Values.kafka.clusterName | quote }}
+  - name: KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS
+    value: {{ .Values.kafka.bootstrapServers | quote }}
+  - name: DYNAMIC_CONFIG_ENABLED
+    value: {{ .Values.dynamicConfig | quote }}
+  - name: SERVER_PORT
+    value: {{ .Values.httpPort | quote }}
+  - name: SERVER_SERVLET_CONTEXT_PATH
+    value: /{{ .Values.ingress.context }}
