@@ -3,11 +3,7 @@ apiVersion: "v1"
 kind: PersistentVolumeClaim
 metadata:
   name: {{ .Chart.Name }}-data
-{{- if .Values.global.namespace }}
-  namespace: {{ .Values.global.namespace }}
-{{- else }}
-  namespace: {{ .Values.namespace }}
-{{- end }}
+  namespace: {{ include "common.namespace" . }}
   labels:
     app: {{ .Values.labels.app }}
     group: {{ .Values.labels.group }}

@@ -1,0 +1,94 @@
+{{- if and .Values.provisioning.enabled .Values.configDatabase.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Chart.Name }}-provision
+  namespace: {{ include "common.namespace" . }}
+  labels:
+    app: {{ .Values.labels.app | quote }}
+    group: {{ .Values.labels.group | quote }}
+data:
+  spec.json: |
+    {{ dict "users" .Values.provisioning.users "servers" .Values.provisioning.servers | toJson }}
+  provision.py: |
+    import json, os, re, subprocess, sys, time
+
+    SETUP = "/pgadmin4/setup.py"
+    SPEC = "/provision/spec.json"
+
+    def run(args, check=True):
+        p = subprocess.run([sys.executable, SETUP] + args, capture_output=True, text=True)
+        if p.stdout.strip():
+            print(p.stdout.strip())
+        if p.returncode != 0 and p.stderr.strip():
+            print(p.stderr.strip(), file=sys.stderr)
+        if check and p.returncode != 0:
+            raise RuntimeError(" ".join(args) + " -> rc=" + str(p.returncode))
+        return p
+
+    def env_key(key):
+        return "USER_" + re.sub(r"[^A-Za-z0-9]", "_", key).upper() + "_PASSWORD"
+
+    def wait_ready(admin_email, timeout=300):
+        # dump-servers for the admin succeeds once the pod has created the schema + admin user.
+        deadline = time.time() + timeout
+        while True:
+            p = run(["dump-servers", "/tmp/_probe.json", "--user", admin_email], check=False)
+            if p.returncode == 0:
+                return
+            if time.time() > deadline:
+                raise RuntimeError("pgAdmin config DB/schema not ready after %ds" % timeout)
+            print("waiting for pgAdmin config DB/schema...")
+            time.sleep(10)
+
+    def upsert_user(email, password, role):
+        p = run(["add-user", email, password, "--role", role], check=False)
+        if p.returncode != 0:
+            run(["update-user", email, "--password", password, "--role", role])
+
+    def load_servers(email, servers):
+        if not servers:
+            return
+        out = {"Servers": {}}
+        for i, s in enumerate(servers, start=1):
+            out["Servers"][str(i)] = {
+                "Name": s.get("name", s["key"]),
+                "Group": s.get("group", "Servers"),
+                "Host": s["host"],
+                "Port": int(s.get("port", 5432)),
+                "MaintenanceDB": s.get("maintenanceDb", "postgres"),
+                "Username": s["username"],
+                "SSLMode": s.get("sslmode", "prefer"),
+            }
+        path = "/tmp/servers-" + re.sub(r"[^A-Za-z0-9]", "_", email) + ".json"
+        with open(path, "w") as f:
+            json.dump(out, f)
+        run(["load-servers", path, "--user", email, "--replace"])
+
+    def main():
+        spec = json.load(open(SPEC))
+        users = spec.get("users") or []
+        servers = spec.get("servers") or {}
+        admin_email = os.environ.get("ADMIN_EMAIL", "")
+        if admin_email:
+            wait_ready(admin_email)
+        for u in users:
+            key, email = u["key"], u["email"]
+            role = u.get("role", "User")
+            pw = os.environ.get(env_key(key))
+            if not pw:
+                print("skip " + email + ": missing env " + env_key(key), file=sys.stderr)
+                continue
+            upsert_user(email, pw, role)
+            srv = []
+            for sk in (u.get("servers") or []):
+                if sk in servers:
+                    d = dict(servers[sk]); d["key"] = sk
+                    srv.append(d)
+                else:
+                    print("warn: server key " + sk + " not defined", file=sys.stderr)
+            load_servers(email, srv)
+        print("pgAdmin provisioning complete")
+
+    main()
+{{- end }}

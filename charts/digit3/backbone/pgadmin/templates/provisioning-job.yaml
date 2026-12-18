@@ -1,0 +1,67 @@
+{{- if and .Values.provisioning.enabled .Values.configDatabase.enabled }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Chart.Name }}-provision
+  namespace: {{ include "common.namespace" . }}
+  labels:
+    app: {{ .Values.labels.app | quote }}
+    group: {{ .Values.labels.group | quote }}
+  annotations:
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-weight": "5"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+    "argocd.argoproj.io/hook": PostSync
+    "argocd.argoproj.io/hook-delete-policy": BeforeHookCreation
+spec:
+  backoffLimit: 6
+  ttlSecondsAfterFinished: 600
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.labels.app | quote }}
+        group: {{ .Values.labels.group | quote }}
+    spec:
+      restartPolicy: Never
+      securityContext:
+        fsGroup: 5050
+      containers:
+        - name: provision
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          command: ["python3", "/provision/provision.py"]
+          env:
+            - name: PGADMIN_CONFIG_CONFIG_DATABASE_URI
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secret.name }}
+                  key: config-db-uri
+            - name: ADMIN_EMAIL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secret.name }}
+                  key: admin-email
+            - name: ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secret.name }}
+                  key: admin-password
+            {{- range .Values.provisioning.users }}
+            - name: USER_{{ regexReplaceAll "[^A-Za-z0-9]" (.key | upper) "_" }}_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $.Values.secret.name }}
+                  key: user-{{ .key }}-password
+            {{- end }}
+          volumeMounts:
+            - name: provision
+              mountPath: /provision
+              readOnly: true
+          {{- with .Values.provisioning.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      volumes:
+        - name: provision
+          configMap:
+            name: {{ .Chart.Name }}-provision
+{{- end }}
