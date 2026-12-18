@@ -22,8 +22,8 @@ initContainers: {}
 
 # Container Configs
 image:
-  repository: "pgadmin"
-  tag: "v4.7.7"
+  repository: "dpage/pgadmin4"
+  tag: "9.20.0"
 
 replicas: "1"
 httpPort: "8080"
@@ -92,13 +92,20 @@ env: |
   - name: PGADMIN_DEFAULT_EMAIL
     valueFrom:
       secretKeyRef:
-        name: pgadmin
+        name: {{ .Values.secret.name }}
         key: admin-email
   - name: PGADMIN_DEFAULT_PASSWORD
     valueFrom:
       secretKeyRef:
-        name: pgadmin
+        name: {{ .Values.secret.name }}
         key: admin-password
+  {{- if .Values.configDatabase.enabled }}
+  - name: PGADMIN_CONFIG_CONFIG_DATABASE_URI
+    valueFrom:
+      secretKeyRef:
+        name: {{ .Values.secret.name }}
+        key: config-db-uri
+  {{- end }}
   - name: CONFIG_DATABASE_CONNECTION_POOL_SIZE
     value: "5"
   - name: PGADMIN_LISTEN_PORT
@@ -107,3 +114,47 @@ env: |
     value: "true"
   - name: SCRIPT_NAME
     value: /{{ .Values.ingress.context }}
+
+# ── Credentials secret ────────────────────────────────────────────────────────
+# One Secret holds every pgAdmin credential (created out-of-band via DIGIT_SECRETS/SOPS).
+# Expected keys:
+#   admin-email, admin-password          default admin login (Administrator)
+#   config-db-uri                        full DSN for pgAdmin's config store, e.g.
+#                                        postgresql://pgadmin:<pw>@postgresql-18-rw.backbone-3-0:5432/pgadmin
+#   user-<key>-password                  login password for each provisioning.users[].key
+secret:
+  name: pgadmin
+
+# ── External config database ──────────────────────────────────────────────────
+# When enabled, pgAdmin stores users/servers/preferences in Postgres (DSN in secret
+# key config-db-uri) instead of the on-PVC SQLite file, so the provisioning Job and
+# the pod share one config store. Off by default = SQLite, single admin (unchanged).
+# Enable it (with the config-db-uri secret key) to use the multi-user provisioning below.
+configDatabase:
+  enabled: false
+
+# ── Multi-user provisioning (applied by the provisioning Job) ──────────────────
+# The Job upserts these pgAdmin logins and registers each user's servers. Passwords
+# come from the secret (key user-<key>-password); the default admin is handled by
+# PGADMIN_DEFAULT_EMAIL/PASSWORD above. Requires configDatabase.enabled.
+provisioning:
+  enabled: false
+  # pgAdmin login users besides the default admin. role: User (default) | Administrator.
+  users: []
+  #  - key: viewer                  # secret key: user-viewer-password
+  #    email: viewer@digit.org
+  #    role: User
+  #    servers: [core-read]         # server keys (below) to register for this user
+  # Server registrations. username = the Postgres role pgAdmin connects as (the
+  # "db-role"); configurable per server, like postgresql-18 managed roles.
+  servers: {}
+  #  core-read:
+  #    name: "DIGIT Core (read)"
+  #    group: "Servers"
+  #    host: postgresql-18-rw.backbone-3-0
+  #    port: 5432
+  #    maintenanceDb: coredb
+  #    username: coreread
+  #    sslmode: prefer
+  # provisioning Job image defaults to the pgAdmin image above; override if needed.
+  resources: {}
