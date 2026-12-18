@@ -35,8 +35,66 @@ initContainers:
   dbMigration:
     schemaTable: "calculator_schema"
     enabled: true
+    # migrate every existing tenant's schema before the app starts (no-op when current).
+    # Account must be reachable (tenants are listed from it; the pod retries until it is). With account's
+    # platform-auth-enabled "true", also set tenant-migration-token-url / -client-id / -client-secret-name.
+    tenantMigrationOnInit: "true"
     image:
       repository: "calculator-db"
+    # calculator-db ships the shared tenant-aware migrate.sh, which passes -schemas/-defaultSchema
+    # with no defaults: FLYWAY_SCHEMAS and FLYWAY_DEFAULT_SCHEMA must be set or flyway fails on schema "".
+    env: |
+      - name: "DB_URL"
+        valueFrom:
+          configMapKeyRef:
+            name: egov-config
+            key: db-url
+      - name: "SCHEMA_TABLE"
+        value: {{ .Values.initContainers.dbMigration.schemaTable | quote }}
+      - name: "FLYWAY_USER"
+        valueFrom:
+          secretKeyRef:
+            name: db
+            key: flyway-username
+      - name: "FLYWAY_PASSWORD"
+        valueFrom:
+          secretKeyRef:
+            name: db
+            key: flyway-password
+      - name: JAVA_ENABLE_DEBUG
+        value: "TRUE"
+      - name: "FLYWAY_LOCATIONS"
+        valueFrom:
+          configMapKeyRef:
+            name: egov-config
+            key: flyway-locations
+      - name: FLYWAY_SCHEMAS
+        value: public
+      - name: FLYWAY_DEFAULT_SCHEMA
+        value: public
+      # ── Existing tenants (tenant-migration reconcile) ──
+      # migrate.sh runs it only when TENANT_MIGRATION_ON_INIT and the app's tenant switch are both true;
+      # it can't see the app's default, so the switch is passed explicitly.
+      - name: TENANT_MIGRATION_ON_INIT
+        value: {{ .Values.initContainers.dbMigration.tenantMigrationOnInit | quote }}
+      - name: TENANT_MIGRATION_ENABLED
+        value: {{ index .Values "tenant-migration-enabled" | quote }}
+      - name: ACCOUNT_SERVICE_HOST
+        valueFrom:
+          configMapKeyRef:
+            name: egov-service-host
+            key: account
+      {{- if index .Values "tenant-migration-token-url" }}
+      - name: ACCOUNT_TOKEN_URL
+        value: {{ index .Values "tenant-migration-token-url" | quote }}
+      - name: ACCOUNT_CLIENT_ID
+        value: {{ index .Values "tenant-migration-client-id" | quote }}
+      - name: ACCOUNT_CLIENT_SECRET
+        valueFrom:
+          secretKeyRef:
+            name: {{ index .Values "tenant-migration-client-secret-name" | quote }}
+            key: client-secret
+      {{- end }}
 
 resources: |
   requests:
@@ -50,6 +108,12 @@ resources: |
 redis-host: "redis.backbone"
 redis-port: "6379"
 cors-allowed-origins: "https://{{ .Values.global.domain }}/license/citizen, https://{{ .Values.global.domain }}/license/employee, https://{{ .Values.global.domain }}/license/admin"
+# schema per tenant; false serves every tenant from public. One switch for the app and the init container.
+tenant-migration-enabled: "true"
+# platform token for the init container's tenant list; blank sends none (secret key client-secret)
+tenant-migration-token-url: ""
+tenant-migration-client-id: ""
+tenant-migration-client-secret-name: ""
 
 # ── Container env ─────────────────────────────────────────────────────────────
 env: |
@@ -68,3 +132,6 @@ env: |
     value: {{ index .Values "redis-port" | quote }}
   - name: CORS_ALLOWED_ORIGINS
     value: {{ tpl (index .Values "cors-allowed-origins") . | quote }}
+  # same switch the init container gets, so the two can't disagree
+  - name: TENANT_MIGRATION_ENABLED
+    value: {{ index .Values "tenant-migration-enabled" | quote }}
