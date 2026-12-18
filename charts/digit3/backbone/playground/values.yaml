@@ -3,7 +3,7 @@ namespace: playground
 # Common Labels
 labels:
   app: "playground"
-  group: "analytics"
+  group: "playground"
 
 # Container Configs
 image:
