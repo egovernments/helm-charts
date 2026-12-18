@@ -13,9 +13,8 @@ type: application
 # This is the chart version. This version number should be incremented each time you make changes
 # to the chart and its templates, including the app version.
 version: 3.0.0
-# This is the version number of the application being deployed. This version number should be
-# incremented each time you make changes to the application.
-appVersion: "1.3"
+# Dev-only scratch utility: no production image, so no appVersion. The image is a deploy-time
+# override (global.mode: dev + image.tag), per release-sop.md section 1.
 dependencies:
   - name: common
     version: 3.1.2
