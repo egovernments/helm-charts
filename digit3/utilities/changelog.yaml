@@ -1,4 +1,13 @@
 releases:
+  - date: "2026-12-18"
+    ref: "PR-347"
+    title: "chore(utilities): re-pin common 3.4.0"
+    author: "shivam-eGov"
+    release_type: "patch"
+    charts:
+      - name: "inbox"
+        from: "3.0.1"
+        to: "3.0.2"
   - date: "2026-11-30"
     ref: "PR-201"
     title: "fix(utilities/inbox): default tracing-enabled to false"
