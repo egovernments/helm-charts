@@ -62,16 +62,16 @@ initContainers:
             name: db
             key: flyway-password
       - name: JAVA_ENABLE_DEBUG
-        value: "TRUE"
+        value: {{ index .Values "java-enable-debug" | quote }}
       - name: "FLYWAY_LOCATIONS"
         valueFrom:
           configMapKeyRef:
             name: egov-config
             key: flyway-locations
       - name: FLYWAY_SCHEMAS
-        value: public
+        value: {{ .Values.dbSchema | default "public" | quote }}
       - name: FLYWAY_DEFAULT_SCHEMA
-        value: public
+        value: {{ .Values.dbSchema | default "public" | quote }}
       # ── Existing tenants (tenant-migration reconcile) ──
       # migrate.sh runs it only when TENANT_MIGRATION_ON_INIT and the app's tenant switch are both true;
       # it can't see the app's default, so the switch is passed explicitly.
@@ -108,6 +108,8 @@ resources: |
 redis-host: "redis.backbone"
 redis-port: "6379"
 cors-allowed-origins: "https://{{ .Values.global.domain }}/license/citizen, https://{{ .Values.global.domain }}/license/employee, https://{{ .Values.global.domain }}/license/admin"
+dbSchema: "public"  # schema the init container migrates first; tenant schemas are separate
+java-enable-debug: "TRUE"  # init container's JAVA_ENABLE_DEBUG
 # schema per tenant; false serves every tenant from public. One switch for the app and the init container.
 tenant-migration-enabled: "true"
 # platform token for the init container's tenant list; blank sends none (secret key client-secret)
