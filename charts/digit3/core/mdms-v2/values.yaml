@@ -3,6 +3,8 @@ labels:
   app: "mdms-v2"
   group: "core"
 
+namespace: core
+
 # ── Ingress ───────────────────────────────────────────────────────────────────
 ingress:
   enabled: true

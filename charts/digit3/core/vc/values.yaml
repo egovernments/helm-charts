@@ -3,6 +3,8 @@ labels:
   app: "vc"
   group: "core"
 
+namespace: core
+
 # ── Ingress ───────────────────────────────────────────────────────────────────
 ingress:
   enabled: true

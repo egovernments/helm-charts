@@ -3,6 +3,8 @@ labels:
   app: "digit-pg-service"
   group: "core"
 
+namespace: core
+
 # ── Service config ──────────────────────────────────────────────────────────────
 # Seeded system user UUID for payment reconciliation. Install-specific; override per env.
 reconciliationSystemUserUuid: "b405e4d0-99ec-41b1-92e7-2ebda0321e0d"

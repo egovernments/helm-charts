@@ -11,5 +11,5 @@ annotations:
   digit.org/upstream-image: waltid/issuer-api
 dependencies:
   - name: common
-    version: 3.1.3
+    version: 3.4.0
     repository: https://helm.digit.org/digit3/common

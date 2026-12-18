@@ -3,6 +3,8 @@ labels:
   app: "template-config"
   group: "core"
 
+namespace: core
+
 # ── Ingress ───────────────────────────────────────────────────────────────────
 ingress:
   enabled: true

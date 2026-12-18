@@ -3,6 +3,8 @@ labels:
   app: "digit-filestore"
   group: "core"
 
+namespace: core
+
 # ── Init containers (flyway DB migration) ─────────────────────────────────────
 initContainers:
   dbMigration:

@@ -3,6 +3,8 @@ labels:
   app: "workflow"
   group: "rainmaker"
 
+namespace: core
+
 # ── Ingress ───────────────────────────────────────────────────────────────────
 ingress:
   enabled: true

@@ -15,7 +15,7 @@
 
 # renders proxy Service "kong-proxy"; to adopt legacy "kong-kong" also set common ingress.gatewayServiceName
 fullnameOverride: "kong"
-namespace: "egov"
+namespace: core
 
 global:
   containerRegistry: egovio

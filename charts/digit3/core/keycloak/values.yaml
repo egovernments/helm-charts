@@ -5,7 +5,7 @@ labels:
 
 # ── Namespace ─────────────────────────────────────────────────────────────────
 # global.namespace (the env file) takes precedence.
-namespace: digit3-core
+namespace: core
 
 # ── Ingress ───────────────────────────────────────────────────────────────────
 ingress:
