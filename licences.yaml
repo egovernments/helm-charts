@@ -392,6 +392,14 @@ third_party:
     licence_url: https://github.com/kubernetes/git-sync/blob/v4.4.0/LICENSE
     licence_sha256: b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1
     note: The chart itself is DIGIT's; this entry covers the third-party image it can add.
+  digit3/core/walt:
+    component: walt.id issuer-api (verifiable credential signing for the core vc service)
+    tag_source: appVersion
+    tag: 0.23.0
+    licence: Apache-2.0
+    licence_ref: v0.23.0
+    licence_url: https://github.com/walt-id/waltid-identity/blob/v0.23.0/LICENSE
+    licence_sha256: c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
   digit3/core/keycloak:
     component: Keycloak (egovio/keycloak build)
     tag_source: appVersion
