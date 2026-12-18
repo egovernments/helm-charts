@@ -3,7 +3,7 @@ entries:
   clickhouse:
     - apiVersion: v2
       appVersion: 25.7.8.71
-      created: "2026-12-18T10:13:09.099879143Z"
+      created: "2026-12-18T13:37:17.696614037Z"
       description: A ClickHouse cluster and its Keeper, run by the ClickHouse operator (digit3/analytics/clickhouse-operator)
       digest: 9c855ba8ca72110b1f6ec22ab20438fbc7bc310dae85b7000b5af758e3ecb693
       home: https://clickhouse.com
@@ -22,7 +22,7 @@ entries:
   clickhouse-operator:
     - apiVersion: v2
       appVersion: v0.0.8
-      created: "2026-12-18T10:13:09.103868348Z"
+      created: "2026-12-18T13:37:17.701927854Z"
       dependencies:
         - alias: clickhouse-operator
           name: clickhouse-operator-helm
@@ -43,10 +43,39 @@ entries:
       urls:
         - https://helm.digit.org/digit3/analytics/clickhouse-operator/clickhouse-operator-3.0.0.tgz
       version: 3.0.0
+  jupyterhub:
+    - annotations:
+        digit.org/source: egovernments/DIGIT-DevOps master deploy-as-code/helm/charts/backbone-services/jupyterhub (DIGIT-modified)
+        digit.org/upstream-app-version: 4.1.4
+        digit.org/upstream-chart: jupyterhub/zero-to-jupyterhub-k8s
+        digit.org/upstream-chart-version: unpublished (built from source by chartpress)
+      apiVersion: v2
+      appVersion: 4.1.4
+      created: "2026-12-18T13:37:17.704604335Z"
+      description: Multi-user Jupyter installation
+      digest: d30a62b6d94826214d0f49dccda764e638c802f772fb056ecb0e75cd5f2ccfe8
+      home: https://z2jh.jupyter.org
+      icon: https://hub.jupyter.org/helm-chart/images/hublogo.svg
+      keywords:
+        - jupyter
+        - jupyterhub
+        - z2jh
+      kubeVersion: '>=1.23.0-0'
+      maintainers:
+        - email: erik@sundellopensource.se
+          name: Erik Sundell
+        - name: Simon Li
+          url: https://github.com/manics/
+      name: jupyterhub
+      sources:
+        - https://github.com/jupyterhub/zero-to-jupyterhub-k8s
+      urls:
+        - https://helm.digit.org/digit3/analytics/jupyterhub/jupyterhub-3.0.0.tgz
+      version: 3.0.0
   kafka-ui:
     - apiVersion: v2
       appVersion: v1.5.1
-      created: "2026-12-18T10:13:09.105320032Z"
+      created: "2026-12-18T13:37:17.70652841Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -60,7 +89,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: v1.5.1
-      created: "2026-12-18T10:13:09.104638153Z"
+      created: "2026-12-18T13:37:17.705538306Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -72,10 +101,112 @@ entries:
       urls:
         - https://helm.digit.org/digit3/analytics/kafka-ui/kafka-ui-3.0.0.tgz
       version: 3.0.0
+  kibana:
+    - annotations:
+        digit.org/source: egovernments/DIGIT-DevOps master deploy-as-code/helm/charts/backbone-services/kibana (DIGIT-modified)
+        digit.org/upstream-app-version: 8.5.1
+        digit.org/upstream-chart: elastic/kibana
+        digit.org/upstream-chart-version: 8.5.1
+      apiVersion: v1
+      appVersion: 8.5.1
+      created: "2026-12-18T13:37:17.70809407Z"
+      description: Official Elastic helm chart for Kibana
+      digest: 2d61c18335f1c38d4e10141f90baaf7359ff7d2ea881edf0e1305ebe530a1294
+      home: https://github.com/elastic/helm-charts
+      icon: https://helm.elastic.co/icons/kibana.png
+      maintainers:
+        - email: helm-charts@elastic.co
+          name: Elastic
+      name: kibana
+      sources:
+        - https://github.com/elastic/kibana
+      urls:
+        - https://helm.digit.org/digit3/analytics/kibana/kibana-3.0.0.tgz
+      version: 3.0.0
+  matomo:
+    - annotations:
+        category: Analytics
+        digit.org/upstream-app-version: 5.3.2
+        digit.org/upstream-chart: bitnami/matomo
+        digit.org/upstream-chart-version: 11.0.0
+        images: |
+          - name: apache-exporter
+            image: docker.io/egovio/apache-exporter:1.0.10-debian-12-r55
+          - name: matomo
+            image: docker.io/egovio/matomo:5.3.2-debian-12-r12
+          - name: os-shell
+            image: docker.io/egovio/os-shell:12-debian-12-r50
+          - name: mariadb
+            image: docker.io/egovio/mariadb:12.0.2-debian-12-r0
+        licenses: Apache-2.0
+        tanzuCategory: application
+      apiVersion: v2
+      appVersion: 5.3.2
+      created: "2026-12-18T13:37:17.716655033Z"
+      dependencies:
+        - condition: mariadb.enabled
+          name: mariadb
+          repository: file://upstream/mariadb
+          version: 22.0.0
+        - name: common
+          repository: file://upstream/common
+          tags:
+            - bitnami-common
+          version: 2.41.0
+      description: Matomo, formerly known as Piwik, is a real time web analytics program. It provides detailed reports on website visitors.
+      digest: 804f563689ef71b2796ed11e81be4be4b9b552ff757ed8bf2afe16cbe393cf5e
+      home: https://bitnami.com
+      icon: https://dyltqmyl993wv.cloudfront.net/assets/stacks/matomo/img/matomo-stack-220x234.png
+      keywords:
+        - matomo
+        - analytics
+        - http
+        - web
+        - application
+        - php
+      maintainers:
+        - name: Broadcom, Inc. All Rights Reserved.
+          url: https://github.com/bitnami/charts
+      name: matomo
+      sources:
+        - https://github.com/bitnami/charts/tree/main/bitnami/matomo
+      urls:
+        - https://helm.digit.org/digit3/analytics/matomo/matomo-3.0.0.tgz
+      version: 3.0.0
+  pgadmin:
+    - apiVersion: v2
+      appVersion: 9.20.0
+      created: "2026-12-18T13:37:17.717814736Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.4.0
+      description: A Helm chart for Kubernetes
+      digest: 09d3801e57ec773ce64720d87e91e8870269217ecfa65349493134ca066ddae3
+      name: pgadmin
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/analytics/pgadmin/pgadmin-3.0.0.tgz
+      version: 3.0.0
+  playground:
+    - apiVersion: v2
+      appVersion: "1.3"
+      created: "2026-12-18T13:37:17.7186181Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.1.2
+      description: A Helm chart for Kubernetes
+      digest: 5db00b1d8c13e1134a0370fabfcbe55e988cfc07d0f4e18447edaaacf0a296c5
+      name: playground
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/analytics/playground/playground-3.0.0.tgz
+      version: 3.0.0
   superset:
     - apiVersion: v2
       appVersion: care-20261120
-      created: "2026-12-18T10:13:09.108645531Z"
+      created: "2026-12-18T13:37:17.723854391Z"
       description: Apache Superset (web, Celery worker and beat, init job) with ClickHouse and Postgres drivers and optional GitHub OAuth
       digest: 662cd3e77a67a26dd9bc39db635ad70b84772e14d775a2912ee273ff1b9c8c6b
       home: https://superset.apache.org
@@ -94,7 +225,7 @@ entries:
       version: 3.0.3
     - apiVersion: v2
       appVersion: care-20261120
-      created: "2026-12-18T10:13:09.107718554Z"
+      created: "2026-12-18T13:37:17.722526891Z"
       description: Apache Superset (web, Celery worker and beat, init job) with ClickHouse and Postgres drivers and optional GitHub OAuth
       digest: 35ea6934e3762820c6dce6ff010c2e768f8bf5cca8ffaab3616749baf06fbfd3
       home: https://superset.apache.org
@@ -113,7 +244,7 @@ entries:
       version: 3.0.2
     - apiVersion: v2
       appVersion: care-20261120
-      created: "2026-12-18T10:13:09.10692814Z"
+      created: "2026-12-18T13:37:17.721058908Z"
       description: Apache Superset (web, Celery worker and beat, init job) with ClickHouse and Postgres drivers and optional GitHub OAuth
       digest: 69c001c659e7417e64e90660c2d0fcdb29c350d417258f9689d2fb06b5e9dada
       home: https://superset.apache.org
@@ -132,7 +263,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: care-20261120
-      created: "2026-12-18T10:13:09.106143313Z"
+      created: "2026-12-18T13:37:17.719893203Z"
       description: Apache Superset (web, Celery worker and beat, init job) with ClickHouse and Postgres drivers and optional GitHub OAuth
       digest: 89fc419cd504e94b7a0eb62053ad0d0250e1cd9bf219e8157aabf172e6ff85e7
       home: https://superset.apache.org
@@ -149,4 +280,4 @@ entries:
       urls:
         - https://helm.digit.org/digit3/analytics/superset/superset-3.0.0.tgz
       version: 3.0.0
-generated: "2026-12-18T10:13:09.099367554Z"
+generated: "2026-12-18T13:37:17.695645086Z"
