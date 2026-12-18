@@ -7,6 +7,17 @@
 {{- end }}
 {{- end }}
 
+{{/*
+  common.namespace - the namespace a service's resources deploy into.
+  Precedence: per-service override (service.namespace) > env-shared global.namespace > chart default (namespace).
+  service.namespace lets one service target a namespace other than the env's global.namespace
+  (e.g. an app whose ArgoCD project differs from the shared one) without touching the shared global.
+*/}}
+{{- define "common.namespace" -}}
+{{- $svc := .Values.service | default dict -}}
+{{- $svc.namespace | default .Values.global.namespace | default .Values.namespace -}}
+{{- end }}
+
 {{- define "common.labels" -}}
 app: {{ template "common.name" . }}
 {{- if .Values.labels.group }}

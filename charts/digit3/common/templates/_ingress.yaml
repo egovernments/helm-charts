@@ -5,7 +5,10 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: {{ template "common.name" . }}
-{{- if .Values.global.namespace }}
+{{- $svcNs := "" }}{{- if .Values.service }}{{- $svcNs = (.Values.service.namespace | default "") }}{{- end }}
+{{- if $svcNs }}
+  namespace: {{ $svcNs }}
+{{- else if .Values.global.namespace }}
   namespace: {{ .Values.global.namespace }}
 {{- else if .Values.ingress.namespace }}
   namespace: {{ .Values.ingress.namespace }}
