@@ -3,7 +3,7 @@ entries:
   clickhouse:
     - apiVersion: v2
       appVersion: 25.7.8.71
-      created: "2026-12-18T13:37:17.696614037Z"
+      created: "2026-12-18T17:50:01.898291179Z"
       description: A ClickHouse cluster and its Keeper, run by the ClickHouse operator (digit3/analytics/clickhouse-operator)
       digest: 9c855ba8ca72110b1f6ec22ab20438fbc7bc310dae85b7000b5af758e3ecb693
       home: https://clickhouse.com
@@ -22,7 +22,7 @@ entries:
   clickhouse-operator:
     - apiVersion: v2
       appVersion: v0.0.8
-      created: "2026-12-18T13:37:17.701927854Z"
+      created: "2026-12-18T17:50:01.901266641Z"
       dependencies:
         - alias: clickhouse-operator
           name: clickhouse-operator-helm
@@ -51,7 +51,7 @@ entries:
         digit.org/upstream-chart-version: unpublished (built from source by chartpress)
       apiVersion: v2
       appVersion: 4.1.4
-      created: "2026-12-18T13:37:17.704604335Z"
+      created: "2026-12-18T17:50:01.903103814Z"
       description: Multi-user Jupyter installation
       digest: d30a62b6d94826214d0f49dccda764e638c802f772fb056ecb0e75cd5f2ccfe8
       home: https://z2jh.jupyter.org
@@ -75,7 +75,7 @@ entries:
   kafka-ui:
     - apiVersion: v2
       appVersion: v1.5.1
-      created: "2026-12-18T13:37:17.70652841Z"
+      created: "2026-12-18T17:50:01.904761519Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -89,7 +89,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: v1.5.1
-      created: "2026-12-18T13:37:17.705538306Z"
+      created: "2026-12-18T17:50:01.904193782Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -109,7 +109,7 @@ entries:
         digit.org/upstream-chart-version: 8.5.1
       apiVersion: v1
       appVersion: 8.5.1
-      created: "2026-12-18T13:37:17.70809407Z"
+      created: "2026-12-18T17:50:01.905236739Z"
       description: Official Elastic helm chart for Kibana
       digest: 2d61c18335f1c38d4e10141f90baaf7359ff7d2ea881edf0e1305ebe530a1294
       home: https://github.com/elastic/helm-charts
@@ -142,7 +142,7 @@ entries:
         tanzuCategory: application
       apiVersion: v2
       appVersion: 5.3.2
-      created: "2026-12-18T13:37:17.716655033Z"
+      created: "2026-12-18T17:50:01.910293837Z"
       dependencies:
         - condition: mariadb.enabled
           name: mariadb
@@ -176,7 +176,21 @@ entries:
   pgadmin:
     - apiVersion: v2
       appVersion: 9.20.0
-      created: "2026-12-18T13:37:17.717814736Z"
+      created: "2026-12-18T17:50:01.911697953Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.4.0
+      description: A Helm chart for Kubernetes
+      digest: f5bf4f1aa77a840d43925722a5f9904f30f6af2fcfb9dfa71c58490fb3e09f91
+      name: pgadmin
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/analytics/pgadmin/pgadmin-3.0.1.tgz
+      version: 3.0.1
+    - apiVersion: v2
+      appVersion: 9.20.0
+      created: "2026-12-18T17:50:01.91098548Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -191,7 +205,7 @@ entries:
   playground:
     - apiVersion: v2
       appVersion: "1.3"
-      created: "2026-12-18T13:37:17.7186181Z"
+      created: "2026-12-18T17:50:01.912175907Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -206,7 +220,7 @@ entries:
   superset:
     - apiVersion: v2
       appVersion: care-20261120
-      created: "2026-12-18T13:37:17.723854391Z"
+      created: "2026-12-18T17:50:01.914912212Z"
       description: Apache Superset (web, Celery worker and beat, init job) with ClickHouse and Postgres drivers and optional GitHub OAuth
       digest: 662cd3e77a67a26dd9bc39db635ad70b84772e14d775a2912ee273ff1b9c8c6b
       home: https://superset.apache.org
@@ -225,7 +239,7 @@ entries:
       version: 3.0.3
     - apiVersion: v2
       appVersion: care-20261120
-      created: "2026-12-18T13:37:17.722526891Z"
+      created: "2026-12-18T17:50:01.914170534Z"
       description: Apache Superset (web, Celery worker and beat, init job) with ClickHouse and Postgres drivers and optional GitHub OAuth
       digest: 35ea6934e3762820c6dce6ff010c2e768f8bf5cca8ffaab3616749baf06fbfd3
       home: https://superset.apache.org
@@ -244,7 +258,7 @@ entries:
       version: 3.0.2
     - apiVersion: v2
       appVersion: care-20261120
-      created: "2026-12-18T13:37:17.721058908Z"
+      created: "2026-12-18T17:50:01.913499723Z"
       description: Apache Superset (web, Celery worker and beat, init job) with ClickHouse and Postgres drivers and optional GitHub OAuth
       digest: 69c001c659e7417e64e90660c2d0fcdb29c350d417258f9689d2fb06b5e9dada
       home: https://superset.apache.org
@@ -263,7 +277,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: care-20261120
-      created: "2026-12-18T13:37:17.719893203Z"
+      created: "2026-12-18T17:50:01.912826298Z"
       description: Apache Superset (web, Celery worker and beat, init job) with ClickHouse and Postgres drivers and optional GitHub OAuth
       digest: 89fc419cd504e94b7a0eb62053ad0d0250e1cd9bf219e8157aabf172e6ff85e7
       home: https://superset.apache.org
@@ -280,4 +294,4 @@ entries:
       urls:
         - https://helm.digit.org/digit3/analytics/superset/superset-3.0.0.tgz
       version: 3.0.0
-generated: "2026-12-18T13:37:17.695645086Z"
+generated: "2026-12-18T17:50:01.897736712Z"
