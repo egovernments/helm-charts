@@ -14,7 +14,7 @@ mapped to its licence, so a chart change cannot quietly bring a GPL/AGPL/BUSL/SS
 | Job | Charts | On master |
 |---|---|---|
 | `Helm licence check (core)` | `digit3/common`, `digit3/cluster-configs`, `digit3/core/*`, `digit3/backbone/*`, external charts with `package: core` | **required** status check (blocks merge) |
-| `Helm licence check (products)` | every other module (cms, studio, health, hcm, crest, analytics, security, utilities, ...), other external charts | runs on every PR, not required |
+| `Helm licence check (products)` | every other module (cms, studio, hcm, crest, analytics, security, utilities, ...), other external charts | runs on every PR, not required |
 
 In the products job every problem counts, including a Category X licence of an `extra` chart, so it shows what each
 product still has to fix before it can join the Apache-2.0 release. `optional` and `deprecated` stay notes.

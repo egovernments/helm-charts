@@ -33,7 +33,6 @@ on:
           - common
           - cluster-configs
           - core
-          - health
           - urban
           - frontend
           - backbone

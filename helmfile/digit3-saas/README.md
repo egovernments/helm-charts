@@ -21,7 +21,7 @@ deployment:
     backbone: {version: 3.0.0}
     core:     {version: 3.0.0}
     studio:   {version: 3.0.0, namespace: studio}
-    health:   {version: 3.0.0, enabled: false}     # uninstalled
+    crest:    {version: 3.0.0, enabled: false}     # uninstalled
 ```
 
 The master helmfile turns `studio: {version: 3.0.0}` into
