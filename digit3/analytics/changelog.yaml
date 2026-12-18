@@ -1,5 +1,14 @@
 releases:
   - date: "2026-12-18"
+    ref: "PR-353"
+    title: "fix(kafka-ui): backbone Kafka default + analytics namespace/group"
+    author: "shivam-eGov"
+    release_type: "patch"
+    charts:
+      - name: "kafka-ui"
+        from: "3.0.0"
+        to: "3.0.1"
+  - date: "2026-12-18"
     ref: "PR-350"
     title: "feat(analytics): add kafka-ui chart (kafbat v1.5.1)"
     author: "shivam-eGov"
