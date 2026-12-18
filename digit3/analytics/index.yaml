@@ -3,7 +3,7 @@ entries:
   clickhouse:
     - apiVersion: v2
       appVersion: 25.7.8.71
-      created: "2026-11-25T09:18:13.255114684Z"
+      created: "2026-12-18T09:50:23.475755889Z"
       description: A ClickHouse cluster and its Keeper, run by the ClickHouse operator (digit3/analytics/clickhouse-operator)
       digest: 9c855ba8ca72110b1f6ec22ab20438fbc7bc310dae85b7000b5af758e3ecb693
       home: https://clickhouse.com
@@ -22,7 +22,7 @@ entries:
   clickhouse-operator:
     - apiVersion: v2
       appVersion: v0.0.8
-      created: "2026-11-25T09:18:13.259831555Z"
+      created: "2026-12-18T09:50:23.480329898Z"
       dependencies:
         - alias: clickhouse-operator
           name: clickhouse-operator-helm
@@ -43,10 +43,25 @@ entries:
       urls:
         - https://helm.digit.org/digit3/analytics/clickhouse-operator/clickhouse-operator-3.0.0.tgz
       version: 3.0.0
+  kafka-ui:
+    - apiVersion: v2
+      appVersion: v1.5.1
+      created: "2026-12-18T09:50:23.481147589Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.4.0
+      description: A Helm chart for Kubernetes
+      digest: 81b009cd2c54126fa7921f79755458749494a9dc8596bfd9ffa9a572328ebca7
+      name: kafka-ui
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/analytics/kafka-ui/kafka-ui-3.0.0.tgz
+      version: 3.0.0
   superset:
     - apiVersion: v2
       appVersion: care-20261120
-      created: "2026-11-25T09:18:13.265064556Z"
+      created: "2026-12-18T09:50:23.484676389Z"
       description: Apache Superset (web, Celery worker and beat, init job) with ClickHouse and Postgres drivers and optional GitHub OAuth
       digest: 662cd3e77a67a26dd9bc39db635ad70b84772e14d775a2912ee273ff1b9c8c6b
       home: https://superset.apache.org
@@ -65,7 +80,7 @@ entries:
       version: 3.0.3
     - apiVersion: v2
       appVersion: care-20261120
-      created: "2026-11-25T09:18:13.26320491Z"
+      created: "2026-12-18T09:50:23.483797373Z"
       description: Apache Superset (web, Celery worker and beat, init job) with ClickHouse and Postgres drivers and optional GitHub OAuth
       digest: 35ea6934e3762820c6dce6ff010c2e768f8bf5cca8ffaab3616749baf06fbfd3
       home: https://superset.apache.org
@@ -84,7 +99,7 @@ entries:
       version: 3.0.2
     - apiVersion: v2
       appVersion: care-20261120
-      created: "2026-11-25T09:18:13.262081377Z"
+      created: "2026-12-18T09:50:23.482902601Z"
       description: Apache Superset (web, Celery worker and beat, init job) with ClickHouse and Postgres drivers and optional GitHub OAuth
       digest: 69c001c659e7417e64e90660c2d0fcdb29c350d417258f9689d2fb06b5e9dada
       home: https://superset.apache.org
@@ -103,7 +118,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: care-20261120
-      created: "2026-11-25T09:18:13.260948947Z"
+      created: "2026-12-18T09:50:23.482036646Z"
       description: Apache Superset (web, Celery worker and beat, init job) with ClickHouse and Postgres drivers and optional GitHub OAuth
       digest: 89fc419cd504e94b7a0eb62053ad0d0250e1cd9bf219e8157aabf172e6ff85e7
       home: https://superset.apache.org
@@ -120,4 +135,4 @@ entries:
       urls:
         - https://helm.digit.org/digit3/analytics/superset/superset-3.0.0.tgz
       version: 3.0.0
-generated: "2026-11-25T09:18:13.254380686Z"
+generated: "2026-12-18T09:50:23.475209451Z"
