@@ -3,6 +3,8 @@ labels:
   app: "digit-localization"
   group: "core"
 
+namespace: core
+
 # ── Ingress ───────────────────────────────────────────────────────────────────
 ingress:
   enabled: true

@@ -3,6 +3,8 @@ labels:
   app: "pdf"
   group: "core"
 
+namespace: core
+
 # ── Ingress ───────────────────────────────────────────────────────────────────
 ingress:
   enabled: true

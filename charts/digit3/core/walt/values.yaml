@@ -2,6 +2,8 @@ labels:
   app: "walt"
   group: "core"
 
+namespace: core
+
 ingress:
   enabled: true
   gateway: true

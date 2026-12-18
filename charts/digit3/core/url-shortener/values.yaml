@@ -3,6 +3,8 @@ labels:
   app: "url-shortener"
   group: "core"
 
+namespace: core
+
 # ── Ingress ───────────────────────────────────────────────────────────────────
 ingress:
   enabled: true

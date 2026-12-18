@@ -18,5 +18,5 @@ version: 3.1.6
 appVersion: "master-625411a"
 dependencies:
   - name: common
-    version: 3.1.2
+    version: 3.4.0
     repository: https://helm.digit.org/digit3/common

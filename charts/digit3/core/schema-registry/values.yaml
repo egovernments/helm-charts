@@ -3,6 +3,8 @@ labels:
   app: "schema-registry"
   group: "core"
 
+namespace: core
+
 # ── Ingress ───────────────────────────────────────────────────────────────────
 ingress:
   enabled: true

@@ -3,6 +3,8 @@ labels:
   app: "cdc-audit"
   group: "core"
 
+namespace: core
+
 # ── Ingress ───────────────────────────────────────────────────────────────────
 # Standalone utility: no public route. Auditors call the verify API in-cluster via
 # the Service (http://cdc-audit.<namespace>:8080/api/v1/verify/...).
