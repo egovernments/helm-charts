@@ -3,7 +3,21 @@ entries:
   digit-studio:
     - apiVersion: v2
       appVersion: studio-develop-dev-f9b92fd-2097
-      created: "2026-12-14T10:04:16.764803493Z"
+      created: "2026-12-18T08:18:46.236129616Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.4.0
+      description: DIGIT Studio web UI (nginx static frontend) for DIGIT 3.0
+      digest: bbc84652ecd0fcbeebf1977f87454dafb5a1d4f6582f5d0eac541dba161c40be
+      name: digit-studio
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/studio/digit-studio/digit-studio-3.0.3.tgz
+      version: 3.0.3
+    - apiVersion: v2
+      appVersion: studio-develop-dev-f9b92fd-2097
+      created: "2026-12-18T08:18:46.235266211Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -17,7 +31,7 @@ entries:
       version: 3.0.2
     - apiVersion: v2
       appVersion: studio-develop-dev-f9b92fd-2097
-      created: "2026-12-14T10:04:16.763965944Z"
+      created: "2026-12-18T08:18:46.234447587Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -31,7 +45,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: studio-develop-dev-f9b92fd-2097
-      created: "2026-12-14T10:04:16.761530873Z"
+      created: "2026-12-18T08:18:46.233540609Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -46,7 +60,21 @@ entries:
   public-service:
     - apiVersion: v2
       appVersion: studio-digit3-migration-45a5551
-      created: "2026-12-14T10:04:16.770279706Z"
+      created: "2026-12-18T08:18:46.244079608Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.4.0
+      description: Public (citizen-facing) service application API for DIGIT Studio - workflow, billing and notification orchestration (v3 APIs)
+      digest: 5264ed573f14eead367f619a34aee100e3131126476709362b53025c88a151bd
+      name: public-service
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/studio/public-service/public-service-3.0.4.tgz
+      version: 3.0.4
+    - apiVersion: v2
+      appVersion: studio-digit3-migration-45a5551
+      created: "2026-12-18T08:18:46.242634516Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -60,7 +88,7 @@ entries:
       version: 3.0.3
     - apiVersion: v2
       appVersion: studio-digit3-migration-45a5551
-      created: "2026-12-14T10:04:16.768427672Z"
+      created: "2026-12-18T08:18:46.241262195Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -74,7 +102,7 @@ entries:
       version: 3.0.2
     - apiVersion: v2
       appVersion: studio-digit3-migration-45a5551
-      created: "2026-12-14T10:04:16.767237493Z"
+      created: "2026-12-18T08:18:46.239805715Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -88,7 +116,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: studio-digit3-migration-45a5551
-      created: "2026-12-14T10:04:16.766023748Z"
+      created: "2026-12-18T08:18:46.237818886Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -103,7 +131,21 @@ entries:
   public-service-init:
     - apiVersion: v2
       appVersion: studio-digit3-migration-884d1d0
-      created: "2026-12-14T10:04:16.773988111Z"
+      created: "2026-12-18T08:18:46.249862877Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.4.0
+      description: Service-definition initializer for DIGIT Studio public-service (v1 APIs) - seeds and reconciles service/business-service configuration
+      digest: 6126accbe3fd788be56c1da619d4219440cc160cd078d5dc985f47080d2dbf3a
+      name: public-service-init
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/studio/public-service-init/public-service-init-3.0.3.tgz
+      version: 3.0.3
+    - apiVersion: v2
+      appVersion: studio-digit3-migration-884d1d0
+      created: "2026-12-18T08:18:46.248619133Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -117,7 +159,7 @@ entries:
       version: 3.0.2
     - apiVersion: v2
       appVersion: studio-digit3-migration-884d1d0
-      created: "2026-12-14T10:04:16.772913686Z"
+      created: "2026-12-18T08:18:46.247417546Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -131,7 +173,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: studio-digit3-migration-884d1d0
-      created: "2026-12-14T10:04:16.771796797Z"
+      created: "2026-12-18T08:18:46.245771459Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -146,7 +188,21 @@ entries:
   studio-analytics:
     - apiVersion: v2
       appVersion: v1.0.0-d773b83
-      created: "2026-12-14T10:04:16.774768224Z"
+      created: "2026-12-18T08:18:46.251700368Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.4.0
+      description: Reporting schema for DIGIT Studio - builds each tenant's analytics views for BI tools and serves the field review API
+      digest: c900dd5ecf0e46793066c9050d6b7ea0bdb683e5642cf69d1793b8f9ad4e9630
+      name: studio-analytics
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/studio/studio-analytics/studio-analytics-3.0.1.tgz
+      version: 3.0.1
+    - apiVersion: v2
+      appVersion: v1.0.0-d773b83
+      created: "2026-12-18T08:18:46.250757538Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -161,7 +217,21 @@ entries:
   studio-calculator-service:
     - apiVersion: v2
       appVersion: java-migration-5bd1009
-      created: "2026-12-14T10:04:16.776127217Z"
+      created: "2026-12-18T08:18:46.255033176Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.4.0
+      description: Pluggable calculation/plugin service for DIGIT Studio public services
+      digest: d352eefee909a55c8da4a1c36f3f8c2b1f900077477d01a06698c2fb08f02ce7
+      name: studio-calculator-service
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/studio/studio-calculator-service/studio-calculator-service-3.0.2.tgz
+      version: 3.0.2
+    - apiVersion: v2
+      appVersion: java-migration-5bd1009
+      created: "2026-12-18T08:18:46.254133059Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -175,7 +245,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: java-migration-5bd1009
-      created: "2026-12-14T10:04:16.775433684Z"
+      created: "2026-12-18T08:18:46.252503015Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -190,7 +260,21 @@ entries:
   studio-hrms:
     - apiVersion: v2
       appVersion: develop-df51598
-      created: "2026-12-14T10:04:16.779735055Z"
+      created: "2026-12-18T08:18:46.258126528Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.4.0
+      description: HRMS (employee management) for DIGIT Studio
+      digest: d8d3fcb69db5e65d0fb5acd7f069573dbc244cb1be6853aed931f6601f03f769
+      name: studio-hrms
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/studio/studio-hrms/studio-hrms-3.0.2.tgz
+      version: 3.0.2
+    - apiVersion: v2
+      appVersion: develop-df51598
+      created: "2026-12-18T08:18:46.257076922Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -204,7 +288,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: develop-df51598
-      created: "2026-12-14T10:04:16.77860122Z"
+      created: "2026-12-18T08:18:46.256069837Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -219,7 +303,21 @@ entries:
   studio-individual:
     - apiVersion: v2
       appVersion: studio-dynamic-dashboard-backend-f283291
-      created: "2026-12-14T10:04:16.781630524Z"
+      created: "2026-12-18T08:18:46.262313694Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.4.0
+      description: Individual (person) registry for DIGIT Studio
+      digest: 59201d4d2b6aeae100f2b01ab03619e429129f16c106ae98fb6ef6b57d9a7b60
+      name: studio-individual
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/studio/studio-individual/studio-individual-3.0.2.tgz
+      version: 3.0.2
+    - apiVersion: v2
+      appVersion: studio-dynamic-dashboard-backend-f283291
+      created: "2026-12-18T08:18:46.261124729Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -233,7 +331,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: studio-dynamic-dashboard-backend-f283291
-      created: "2026-12-14T10:04:16.78067644Z"
+      created: "2026-12-18T08:18:46.259278272Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -248,7 +346,21 @@ entries:
   studio-pdf:
     - apiVersion: v2
       appVersion: studio-dynamic-dashboard-backend-353d7fd
-      created: "2026-12-14T10:04:16.783863251Z"
+      created: "2026-12-18T08:18:46.265563108Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.4.0
+      description: PDF generation service for DIGIT Studio (Node.js)
+      digest: 673739f63a0d625d8f62ecee8564d7af6424aad14e92f495782121763ad82b97
+      name: studio-pdf
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/studio/studio-pdf/studio-pdf-3.0.3.tgz
+      version: 3.0.3
+    - apiVersion: v2
+      appVersion: studio-dynamic-dashboard-backend-353d7fd
+      created: "2026-12-18T08:18:46.264710119Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -262,7 +374,7 @@ entries:
       version: 3.0.2
     - apiVersion: v2
       appVersion: studio-dynamic-dashboard-backend-353d7fd
-      created: "2026-12-14T10:04:16.783114365Z"
+      created: "2026-12-18T08:18:46.263913892Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -276,7 +388,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: studio-dynamic-dashboard-backend-353d7fd
-      created: "2026-12-14T10:04:16.782365499Z"
+      created: "2026-12-18T08:18:46.263107629Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -291,7 +403,21 @@ entries:
   studio-pdf-helper-service:
     - apiVersion: v2
       appVersion: java-migration-5bd1009
-      created: "2026-12-14T10:04:16.787340795Z"
+      created: "2026-12-18T08:18:46.270037241Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.4.0
+      description: PDF config helper for DIGIT Studio (manages pdf-service configs via the GitHub App)
+      digest: 39825a05e77d1ac864f1f44712d94518fae41dc9b63448ad0557cd22c5e00eb9
+      name: studio-pdf-helper-service
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/studio/studio-pdf-helper-service/studio-pdf-helper-service-3.0.3.tgz
+      version: 3.0.3
+    - apiVersion: v2
+      appVersion: java-migration-5bd1009
+      created: "2026-12-18T08:18:46.269033313Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -305,7 +431,7 @@ entries:
       version: 3.0.2
     - apiVersion: v2
       appVersion: java-migration-5bd1009
-      created: "2026-12-14T10:04:16.786508974Z"
+      created: "2026-12-18T08:18:46.267564296Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -319,7 +445,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: java-migration-5bd1009
-      created: "2026-12-14T10:04:16.785240547Z"
+      created: "2026-12-18T08:18:46.266446402Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -334,7 +460,21 @@ entries:
   studio-service-request:
     - apiVersion: v2
       appVersion: studio-dynamic-dashboard-backend-44ee338
-      created: "2026-12-14T10:04:16.789786491Z"
+      created: "2026-12-18T08:18:46.27361942Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.4.0
+      description: Service and service-definition registry for DIGIT Studio
+      digest: 7e36e3d274b6de0ed7936c597705b69c2be23243b9a7b9aff07c80c77a985956
+      name: studio-service-request
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/studio/studio-service-request/studio-service-request-3.0.3.tgz
+      version: 3.0.3
+    - apiVersion: v2
+      appVersion: studio-dynamic-dashboard-backend-44ee338
+      created: "2026-12-18T08:18:46.272689709Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -348,7 +488,7 @@ entries:
       version: 3.0.2
     - apiVersion: v2
       appVersion: studio-dynamic-dashboard-backend-44ee338
-      created: "2026-12-14T10:04:16.78896071Z"
+      created: "2026-12-18T08:18:46.271809403Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -362,7 +502,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: studio-dynamic-dashboard-backend-44ee338
-      created: "2026-12-14T10:04:16.78814895Z"
+      created: "2026-12-18T08:18:46.270914225Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -377,7 +517,21 @@ entries:
   studio-user-otp:
     - apiVersion: v2
       appVersion: studio-dynamic-dashboard-backend-76cd340
-      created: "2026-12-14T10:04:16.791314709Z"
+      created: "2026-12-18T08:18:46.27692216Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.4.0
+      description: User OTP service for DIGIT Studio
+      digest: ac59b3a07fdfc19a0865f0a78ec7a3e59915e45ce022b9179332f9c13c8043a8
+      name: studio-user-otp
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/studio/studio-user-otp/studio-user-otp-3.0.2.tgz
+      version: 3.0.2
+    - apiVersion: v2
+      appVersion: studio-dynamic-dashboard-backend-76cd340
+      created: "2026-12-18T08:18:46.2754994Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -391,7 +545,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: studio-dynamic-dashboard-backend-76cd340
-      created: "2026-12-14T10:04:16.790544661Z"
+      created: "2026-12-18T08:18:46.274428946Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -403,4 +557,4 @@ entries:
       urls:
         - https://helm.digit.org/digit3/studio/studio-user-otp/studio-user-otp-3.0.0.tgz
       version: 3.0.0
-generated: "2026-12-14T10:04:16.759844067Z"
+generated: "2026-12-18T08:18:46.232418333Z"
