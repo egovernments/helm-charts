@@ -1,13 +1,14 @@
 # kafka-ui
 
-Web UI (kafbat/kafka-ui) for inspecting the DIGIT backbone Kafka.
+Web UI (kafbat/kafka-ui) for inspecting the DIGIT Kafka. Published in the `analytics`
+module; deployed into `backbone-3-0` so it sits with the Kafka it inspects.
 
 ## Install
 
 ```bash
-helm repo add digit3-backbone https://helm.digit.org/digit3/backbone
+helm repo add digit3-analytics https://helm.digit.org/digit3/analytics
 helm repo update
-helm install kafka-ui digit3-backbone/kafka-ui -n backbone-3-0 -f <environment-values>.yaml
+helm install kafka-ui digit3-analytics/kafka-ui -n backbone-3-0 -f <environment-values>.yaml
 ```
 
 ## Notes
