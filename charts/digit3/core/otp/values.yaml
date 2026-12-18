@@ -3,6 +3,8 @@ labels:
   app: "otp"
   group: "core"
 
+namespace: core
+
 # ── Ingress ───────────────────────────────────────────────────────────────────
 ingress:
   enabled: true

@@ -97,7 +97,7 @@ These are injected from `cluster-configs` resources and must exist in the target
 
 | Env var | Source |
 |---|---|
-| `EGOV_BILLING_HOST` | `egov-service-host` / `billing` |
+| `CALCULATOR_BILLING_HOST` | `egov-service-host` / `billing` |
 | `SPRING_DATASOURCE_URL` / `DB_DATASOURCE_URL` | `egov-config` / `db-url` |
 | `SPRING_DATASOURCE_USERNAME` / `DB_USER` | secret `db` / `username` |
 | `SPRING_DATASOURCE_PASSWORD` / `DB_PASSWORD` | secret `db` / `password` |

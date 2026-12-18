@@ -3,6 +3,8 @@ labels:
   app: "boundary-management"
   group: "core"
 
+namespace: core
+
 # ── Ingress ───────────────────────────────────────────────────────────────────
 # Exposes https://<domain>/boundary-management/* ; the app mounts its router on
 # CONTEXT_PATH (/boundary-management), so the path is passed through unchanged.
