@@ -125,7 +125,7 @@ env: |
     value: {{ .Values.heap | quote }}
   - name: SERVER_PORT
     value: {{ .Values.httpPort | quote }}
-  - name: EGOV_BILLING_HOST
+  - name: CALCULATOR_BILLING_HOST
     valueFrom:
       configMapKeyRef:
         name: egov-service-host
