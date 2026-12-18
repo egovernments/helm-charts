@@ -5,9 +5,9 @@ Multi-user Jupyter installation
 ## Install
 
 ```bash
-helm repo add digit3-backbone https://helm.digit.org/digit3/backbone
+helm repo add digit3-analytics https://helm.digit.org/digit3/analytics
 helm repo update
-helm install jupyterhub digit3-backbone/jupyterhub -n backbone -f <environment-values>.yaml
+helm install jupyterhub digit3-analytics/jupyterhub -n analytics -f <environment-values>.yaml
 ```
 
 ## Source

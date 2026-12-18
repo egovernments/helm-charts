@@ -13,9 +13,9 @@ Matomo web analytics for the DIGIT backbone. Vendored from the upstream Bitnami 
 ## Install
 
 ```bash
-helm repo add digit3-backbone https://helm.digit.org/digit3/backbone
+helm repo add digit3-analytics https://helm.digit.org/digit3/analytics
 helm repo update
-helm install matomo digit3-backbone/matomo -n backbone -f values.yaml
+helm install matomo digit3-analytics/matomo -n analytics -f values.yaml
 ```
 
 ## Images
