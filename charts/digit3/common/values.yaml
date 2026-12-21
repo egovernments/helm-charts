@@ -133,8 +133,9 @@ cpu_requests: "100m"
 memory_requests: "256Mi"
 cpu_limits: "300m"
 memory_limits: "512Mi"
+# Applied to every chart that uses common, whatever its appType. Override the
+# four values above per chart, or replace the whole `resources` block.
 resources: |
-  {{- if eq .Values.appType "java" -}}
   requests:
     {{- if index .Values "cpu_requests" }}
     cpu: {{ index .Values "cpu_requests" | quote }}
@@ -149,7 +150,6 @@ resources: |
     {{- if index .Values "memory_limits" }}
     memory: {{ .Values.memory_limits | quote }}
     {{- end }}
-  {{- end -}}
 
 # ── Extra env ─────────────────────────────────────────────────────────────────
 ## Allows specification of additional environment variables
