@@ -1,5 +1,14 @@
 releases:
   - date: "2026-12-21"
+    ref: "PR-381"
+    title: "feat(tools/saarthi): expose scheduling guardrails + allowlist as chart values"
+    author: "shivam-eGov"
+    release_type: "patch"
+    charts:
+      - name: "saarthi"
+        from: "1.0.2"
+        to: "1.0.3"
+  - date: "2026-12-21"
     ref: "PR-375"
     title: "chore(tools-saarthi): bump common to 3.5.0"
     author: "SriPadma8997-egov"
