@@ -59,6 +59,14 @@ alertChannel: "#devops-automation"
 tz: "Asia/Kolkata"
 dataDir: "/opt/automation-hub/data"
 
+# Slack user IDs allowed to run mutating actions (comma-separated). Empty = everyone in the channel.
+allowlist: ""
+# Scheduling guardrails -> the bot's env vars (all optional; defaults match the app).
+maxPauseDays: 14          # longest a pause may hold scale-down
+maxRescheduleDays: 14     # furthest ahead a one-off may be moved
+oneoffMinLeadMin: 6       # min lead before a one-off (Azure rejects < ~5 min)
+reenableBufferMin: 5      # delay after the moved/held slot before the regular schedule resumes
+
 env: |
   {{- if .Values.slackSecretName }}
   - name: SLACK_BOT_TOKEN
@@ -84,6 +92,18 @@ env: |
     value: {{ .Values.tz | quote }}
   - name: DATA_DIR
     value: {{ .Values.dataDir | quote }}
+  {{- if .Values.allowlist }}
+  - name: ALLOWLIST
+    value: {{ .Values.allowlist | quote }}
+  {{- end }}
+  - name: MAX_PAUSE_DAYS
+    value: {{ .Values.maxPauseDays | quote }}
+  - name: MAX_RESCHEDULE_DAYS
+    value: {{ .Values.maxRescheduleDays | quote }}
+  - name: ONEOFF_MIN_LEAD_MIN
+    value: {{ .Values.oneoffMinLeadMin | quote }}
+  - name: REENABLE_BUFFER_MIN
+    value: {{ .Values.reenableBufferMin | quote }}
 
 # ── State persistence (overrides.json / audit.jsonl survive restarts) ─────────
 # RWX azurefile so a rollout's new pod can mount while the old one drains.
