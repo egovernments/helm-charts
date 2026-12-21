@@ -50,3 +50,10 @@ env: |
     value: {{ .Values.httpPort | quote }}
   - name: SERVER_SERVLET_CONTEXT_PATH
     value: /{{ .Values.ingress.context }}
+
+# Resources: kafka-ui (JVM) uses ~450Mi at idle, above what common's 512Mi
+# default limit leaves for spikes.
+cpu_requests: "100m"
+memory_requests: "512Mi"
+cpu_limits: "500m"
+memory_limits: "1Gi"
