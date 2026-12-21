@@ -40,13 +40,10 @@ healthChecks:
     initialDelaySeconds: 60
     periodSeconds: 30
 
-resources: |
-  requests:
-    cpu: 200m
-    memory: 384Mi
-  limits:
-    cpu: 750m
-    memory: 640Mi
+cpu_requests: "200m"
+memory_requests: "384Mi"
+cpu_limits: "750m"
+memory_limits: "640Mi"
 
 env: |
   - name: SERVER_PORT
