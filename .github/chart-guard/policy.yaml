@@ -1,7 +1,7 @@
 # chart-guard policy for egovernments/helm-charts (master). Engine: chart_guard.py.
 # Docs: docs/pr-guardrails/README.md on DIGIT-DevOps unified-dev.
 version: 1
-mode: report            # report: comment + labels only; enforce: the env-guard App approves and merges `auto` PRs
+mode: enforce           # since Tue 22 Dec 2026. report: comment + labels only; enforce: the env-guard App approves and merges `auto` PRs
 
 limits:
   max_files: 25
