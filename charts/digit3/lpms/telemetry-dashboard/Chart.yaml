@@ -2,7 +2,7 @@ apiVersion: v2
 name: telemetry-dashboard # = directory = registry name = Kargo service = env-file section
 description: Partner onboarding dashboard for LPMS - pages and API over PostHog, Keycloak sign-in, no database
 type: application
-version: 3.1.1 # seed baseline. First publish uses this as-is;
+version: 3.1.2 # seed baseline. First publish uses this as-is;
 # later releases bump it from the registry, never by hand.
 
 appVersion: "0.2.0-584239e" # the REAL image tag. Set it to the release build of
