@@ -3,7 +3,21 @@ entries:
   crest:
     - apiVersion: v2
       appVersion: main-693f8a8
-      created: "2026-12-18T08:16:16.348066139Z"
+      created: "2026-12-21T11:01:15.613405828Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.5.0
+      description: Portable work records, timely payments and credentials for informal workers
+      digest: ed6d3fbdaaa4a494c68d5e89681ab3a667bbd2f101f24ea62e6eae2d093f8dbe
+      name: crest
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/crest/crest/crest-3.0.4.tgz
+      version: 3.0.4
+    - apiVersion: v2
+      appVersion: main-693f8a8
+      created: "2026-12-21T11:01:15.61157644Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -17,7 +31,7 @@ entries:
       version: 3.0.3
     - apiVersion: v2
       appVersion: main-693f8a8
-      created: "2026-12-18T08:16:16.347133812Z"
+      created: "2026-12-21T11:01:15.609750537Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -31,7 +45,7 @@ entries:
       version: 3.0.2
     - apiVersion: v2
       appVersion: main-693f8a8
-      created: "2026-12-18T08:16:16.346226435Z"
+      created: "2026-12-21T11:01:15.607994408Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -45,7 +59,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: main-693f8a8
-      created: "2026-12-18T08:16:16.344835781Z"
+      created: "2026-12-21T11:01:15.606130078Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -60,7 +74,21 @@ entries:
   crest-ui:
     - apiVersion: v2
       appVersion: main-e67932a
-      created: "2026-12-18T08:16:16.35024439Z"
+      created: "2026-12-21T11:01:15.620020933Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.5.0
+      description: Worker and console web apps for CREST
+      digest: 6d7e63c064ce887e4d4d355d087c03d9295c0c17bd66e390a57d7c25dc33dbf5
+      name: crest-ui
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/crest/crest-ui/crest-ui-3.0.3.tgz
+      version: 3.0.3
+    - apiVersion: v2
+      appVersion: main-e67932a
+      created: "2026-12-21T11:01:15.618037715Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -74,7 +102,7 @@ entries:
       version: 3.0.2
     - apiVersion: v2
       appVersion: main-e67932a
-      created: "2026-12-18T08:16:16.349486222Z"
+      created: "2026-12-21T11:01:15.616417118Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -88,7 +116,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: main-e67932a
-      created: "2026-12-18T08:16:16.348776579Z"
+      created: "2026-12-21T11:01:15.614921007Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -100,4 +128,4 @@ entries:
       urls:
         - https://helm.digit.org/digit3/crest/crest-ui/crest-ui-3.0.0.tgz
       version: 3.0.0
-generated: "2026-12-18T08:16:16.343271829Z"
+generated: "2026-12-21T11:01:15.602969154Z"
