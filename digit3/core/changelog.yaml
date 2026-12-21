@@ -1,5 +1,14 @@
 releases:
   - date: "2026-12-21"
+    ref: "PR-379"
+    title: "chore(vc): bump image to master-4354d74"
+    author: "mithunhegde-egov"
+    release_type: "patch"
+    charts:
+      - name: "vc"
+        from: "3.0.2"
+        to: "3.0.3"
+  - date: "2026-12-21"
     ref: "PR-369"
     title: "chore(digit3-core): bump common to 3.5.0"
     author: "SriPadma8997-egov"
