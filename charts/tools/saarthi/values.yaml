@@ -1,0 +1,112 @@
+# Saarthi, Slack ChatOps bot for DIGIT cluster scale-down/up control.
+# Socket Mode (no inbound port/ingress). Auth to Azure (Key Vault + Automation API)
+# via AKS workload identity, so no secrets are stored in the cluster.
+
+labels:
+  app: "saarthi"
+  group: "tools"
+
+namespace: saarthi
+
+# unified-dev runs dev mode so image.tag is honoured; bumped per release.
+global:
+  mode: dev
+
+image:
+  repository: "egovio/saarthi"
+  tag: "master-20d139e"
+  pullPolicy: Always
+
+replicas: 1
+
+# Single replica, single node: no cross-AZ anti-affinity.
+affinity:
+  preferSpreadAcrossAZ: false
+
+# No HTTP server (outbound WebSocket only); disable probes.
+healthChecks:
+  enabled: false
+
+# ── Workload identity ─────────────────────────────────────────────────────────
+# ServiceAccount carries the user-assigned managed identity client-id; the azure-wi
+# webhook injects AZURE_CLIENT_ID/TENANT_ID/FEDERATED_TOKEN_FILE into the pod, and
+# DefaultAzureCredential uses them to read Key Vault and call the Automation API.
+serviceAccount: saarthi
+workloadIdentity:
+  clientId: ""   # set per-env to the UAMI client-id (terraform output)
+
+additionalLabels:
+  azure.workload.identity/use: "true"
+
+# ── Scheduling: pin to the AKS system node pool ───────────────────────────────
+nodeSelector:
+  agentpool: systempool
+tolerations:
+  - key: CriticalAddonsOnly
+    operator: Equal
+    value: "true"
+    effect: NoSchedule
+
+# ── App config ────────────────────────────────────────────────────────────────
+# Slack tokens come from a k8s Secret (keys bot-token / app-token). The Azure
+# Automation API login is via workload identity (no secret). keyVaultName is an
+# optional fallback for environments that still keep the tokens in Key Vault;
+# leave it empty to use the k8s Secret only.
+slackSecretName: "saarthi-slack"
+keyVaultName: ""
+botName: "Saarthi"
+alertChannel: "#devops-automation"
+tz: "Asia/Kolkata"
+dataDir: "/opt/automation-hub/data"
+
+env: |
+  {{- if .Values.slackSecretName }}
+  - name: SLACK_BOT_TOKEN
+    valueFrom:
+      secretKeyRef:
+        name: {{ .Values.slackSecretName | quote }}
+        key: bot-token
+  - name: SLACK_APP_TOKEN
+    valueFrom:
+      secretKeyRef:
+        name: {{ .Values.slackSecretName | quote }}
+        key: app-token
+  {{- end }}
+  {{- if .Values.keyVaultName }}
+  - name: KEY_VAULT_NAME
+    value: {{ .Values.keyVaultName | quote }}
+  {{- end }}
+  - name: BOT_NAME
+    value: {{ .Values.botName | quote }}
+  - name: ALERT_CHANNEL
+    value: {{ .Values.alertChannel | quote }}
+  - name: TZ
+    value: {{ .Values.tz | quote }}
+  - name: DATA_DIR
+    value: {{ .Values.dataDir | quote }}
+
+# ── State persistence (overrides.json / audit.jsonl survive restarts) ─────────
+# RWX azurefile so a rollout's new pod can mount while the old one drains.
+persistence:
+  enabled: true
+  storageClassName: azurefile-csi
+  accessMode: ReadWriteMany
+  volumeMode: Filesystem
+  dataDirSize: 1Gi
+
+extraVolumes: |
+  - name: data
+    persistentVolumeClaim:
+      claimName: {{ .Chart.Name }}-data
+
+extraVolumeMounts: |
+  - name: data
+    mountPath: {{ .Values.dataDir }}
+
+resources: |
+  requests:
+    cpu: "25m"
+    memory: "96Mi"
+  limits:
+    cpu: "200m"
+    memory: "256Mi"
