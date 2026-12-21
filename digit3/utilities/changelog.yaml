@@ -1,4 +1,13 @@
 releases:
+  - date: "2026-12-21"
+    ref: "PR-374"
+    title: "chore(digit3-utilities): bump common to 3.5.0"
+    author: "SriPadma8997-egov"
+    release_type: "patch"
+    charts:
+      - name: "inbox"
+        from: "3.0.2"
+        to: "3.0.3"
   - date: "2026-12-18"
     ref: "PR-347"
     title: "chore(utilities): re-pin common 3.4.0"
