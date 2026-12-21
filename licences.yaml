@@ -221,24 +221,24 @@ third_party:
     licence_sha256: cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
   digit3/analytics/kibana:
     component: Kibana
-    package: extra
+    package: optional
     tag_source: image
     tag: 8.11.3
     licence: SSPL-1.0 OR Elastic-2.0
     licence_ref: v8.11.3
     licence_url: https://github.com/elastic/kibana/blob/v8.11.3/LICENSE.txt
     licence_sha256: a69a05eb391034e81caeef8f827be634ecade61d1a41f806985b8b883bd8143f
-    note: Not used by DIGIT 3.0 Core; the one-click backbone still installs it by default.
+    note: SSPL-1.0 OR Elastic-2.0 (Category X); unmodified upstream image, run as an optional component outside the Apache-2.0 Core release. Not used by DIGIT 3.0 Core; the one-click backbone still installs it by default.
   digit3/analytics/matomo:
     component: Matomo 5.3.2 (egovio/matomo rebuild of the Bitnami image)
-    package: extra
+    package: optional
     tag_source: image.tag
     tag: 5.3.2-debian-12-r12
     licence: GPL-3.0-or-later
     licence_ref: 5.3.2
     licence_url: https://github.com/matomo-org/matomo/blob/5.3.2/LICENSE
     licence_sha256: 676f9a4f374818186ae4aba7afea6879e910a82368758d075ba70b5be3c219b7
-    note: Web analytics, not part of Core.
+    note: GPL-3.0-or-later (Category X); run as an optional web-analytics component outside the Apache-2.0 Core release.
   digit3/analytics/matomo/upstream/common:
     component: Bitnami common library chart 2.41.0 (templates only, no image)
     package: extra
@@ -251,13 +251,14 @@ third_party:
     note: 2.41.0 is not in the public bitnami/charts history (Bitnami stopped publishing chart sources); the Apache-2.0 text is pinned to the newest public common tag.
   digit3/analytics/matomo/upstream/mariadb:
     component: MariaDB 12.0.2 (Matomo's database)
-    package: extra
+    package: optional
     tag_source: image.tag
     tag: 12.0.2-debian-12-r0
     licence: GPL-2.0-only
     licence_ref: mariadb-12.0.2
     licence_url: https://github.com/MariaDB/server/blob/mariadb-12.0.2/COPYING
     licence_sha256: 240a15a1d0f34d3abca462cdb7e5fb89470967563f16b0e71169e51c1e74cf2b
+    note: GPL-2.0-only (Category X); unmodified upstream database run only as Matomo's dependency, an optional component outside the Apache-2.0 Core release.
   digit3/analytics/matomo/upstream/mariadb/charts/common:
     component: Bitnami common library chart 2.31.4 (templates only, no image)
     package: extra
