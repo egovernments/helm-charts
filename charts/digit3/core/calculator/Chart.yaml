@@ -7,5 +7,5 @@ version: 3.1.3
 appVersion: "master-486ab20"
 dependencies:
   - name: common
-    version: 3.4.0
+    version: 3.5.0
     repository: https://helm.digit.org/digit3/common
