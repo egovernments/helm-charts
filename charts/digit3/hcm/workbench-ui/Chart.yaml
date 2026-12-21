@@ -2,7 +2,7 @@ apiVersion: v2
 name: workbench-ui
 description: DIGIT 3 HCM Workbench and Campaign Manager web console.
 type: application
-version: 3.0.1
+version: 3.0.2
 appVersion: "develop-135d162"
 dependencies:
   - name: common

@@ -2,7 +2,7 @@ apiVersion: v2
 name: household
 description: Manage households and their members for DIGIT 3 HCM.
 type: application
-version: 3.0.1
+version: 3.0.2
 appVersion: "master-33154b2"
 dependencies:
   - name: common
