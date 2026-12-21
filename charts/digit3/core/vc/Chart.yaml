@@ -5,7 +5,7 @@ type: application
 # chart version (semver); the release workflow seeds/bumps and syncs this on merge
 version: 3.0.2
 # appVersion is the default image tag: used as-is in prod mode; overridable via image.tag in dev mode
-appVersion: "master-b6663ce"
+appVersion: "master-4354d74"
 dependencies:
   - name: common
     version: 3.5.0
