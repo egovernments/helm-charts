@@ -1,5 +1,14 @@
 releases:
   - date: "2026-12-21"
+    ref: "dispatch-388"
+    title: "manual dispatch"
+    author: "SriPadma8997-egov"
+    release_type: "patch"
+    charts:
+      - name: "crest"
+        from: "3.0.4"
+        to: "3.0.5"
+  - date: "2026-12-21"
     ref: "PR-370"
     title: "chore(digit3-crest): bump common to 3.5.0"
     author: "SriPadma8997-egov"
