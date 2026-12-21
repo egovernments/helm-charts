@@ -1,0 +1,18 @@
+apiVersion: v1
+entries:
+  saarthi:
+    - apiVersion: v2
+      appVersion: 1.0.0
+      created: "2026-12-21T05:54:58.021384982Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.4.0
+      description: Saarthi, a Slack ChatOps bot that pauses and reschedules DIGIT cluster scale-down/up via Azure Automation
+      digest: b9685396ef89751c11c61a8b3b30212d7f4e638dd6e1d89a9376d856917fbf11
+      name: saarthi
+      type: application
+      urls:
+        - https://helm.digit.org/tools/saarthi/saarthi/saarthi-1.0.0.tgz
+      version: 1.0.0
+generated: "2026-12-21T05:54:58.020233331Z"
