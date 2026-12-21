@@ -1,5 +1,14 @@
 releases:
   - date: "2026-12-21"
+    ref: "PR-375"
+    title: "chore(tools-saarthi): bump common to 3.5.0"
+    author: "SriPadma8997-egov"
+    release_type: "patch"
+    charts:
+      - name: "saarthi"
+        from: "1.0.1"
+        to: "1.0.2"
+  - date: "2026-12-21"
     ref: "PR-362"
     title: "fix(tools): deploy saarthi into the tools namespace"
     author: "shivam-eGov"
