@@ -6,7 +6,7 @@ labels:
   app: "saarthi"
   group: "tools"
 
-namespace: saarthi
+namespace: tools
 
 # unified-dev runs dev mode so image.tag is honoured; bumped per release.
 global:
