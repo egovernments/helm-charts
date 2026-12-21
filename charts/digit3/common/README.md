@@ -63,7 +63,7 @@ Defaults below come from this chart's `values.yaml`. A service chart inherits th
 | `namespace` | Service namespace; used when `global.namespace` is unset. Effective order: `global.namespace` > service `namespace` > `egov` | `egov` |
 | `replicas` | Number of pods | `1` |
 | `httpPort` | Container and service port | `8080` |
-| `appType` | When `java`, injects the shared Java env (`extraEnv.java`) and applies `resources` | `""` |
+| `appType` | When `java`, injects the shared Java env (`extraEnv.java`) | `""` |
 | `image.pullPolicy` | Image pull policy | `IfNotPresent` |
 | `image.tag` | Image tag; honoured only in `dev` mode (see `global.mode`) | (unset) |
 | `ingress.enabled` | Render an Ingress for the service | `false` |
@@ -80,11 +80,11 @@ Defaults below come from this chart's `values.yaml`. A service chart inherits th
 | `healthChecks.enabled` | Enable readiness and liveness probes | `false` |
 | `healthChecks.livenessProbe` / `healthChecks.readinessProbe` | Probe definitions (templated string); default to `httpGet` on `/<ingress.context><probePath>` at `httpPort` | (see values.yaml) |
 | `lifecycle.preStop` | Pre-stop hook; defaults to `sleep 10` for graceful shutdown | `sleep 10` |
-| `cpu_requests` | CPU request (applied only when `appType` is `java`) | `100m` |
-| `memory_requests` | Memory request (java only) | `256Mi` |
-| `cpu_limits` | CPU limit (java only) | `300m` |
-| `memory_limits` | Memory limit (java only) | `512Mi` |
-| `resources` | Resource block (templated string); renders requests/limits from the four values above only when `appType` is `java` | (see values.yaml) |
+| `cpu_requests` | CPU request | `100m` |
+| `memory_requests` | Memory request | `256Mi` |
+| `cpu_limits` | CPU limit | `300m` |
+| `memory_limits` | Memory limit | `512Mi` |
+| `resources` | Resource block (templated string); renders requests/limits from the four values above for every appType | (see values.yaml) |
 | `extraEnv.java` | Shared Java env injected into every `appType: java` service (datasource + Hikari pool, Flyway off in-app, Kafka bootstrap, timezone, Tomcat tuning); sourced from `egov-config` and the `db` secret. Do not redefine the datasource at service level. | (see values.yaml) |
 | `extraEnv.otel` | OpenTelemetry env (`OTEL_ENABLED`, `OTEL_EXPORTER_OTLP_ENDPOINT` from `egov-config`); injected only when tracing is enabled via `global.tracing-enabled` or `tracing-enabled` | (see values.yaml) |
 | `extraEnv.app` | Optional per-service env block, appended after `otel` | (unset) |
