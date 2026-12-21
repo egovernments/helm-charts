@@ -1,4 +1,16 @@
 releases:
+  - date: "2026-12-21"
+    ref: "PR-370"
+    title: "chore(digit3-crest): bump common to 3.5.0"
+    author: "SriPadma8997-egov"
+    release_type: "patch"
+    charts:
+      - name: "crest"
+        from: "3.0.3"
+        to: "3.0.4"
+      - name: "crest-ui"
+        from: "3.0.2"
+        to: "3.0.3"
   - date: "2026-12-18"
     ref: "PR-342"
     title: "chore(crest): re-pin common 3.4.0"
