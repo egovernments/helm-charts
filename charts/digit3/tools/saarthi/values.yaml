@@ -47,16 +47,35 @@ tolerations:
     value: "true"
     effect: NoSchedule
 
-# ── App config (non-secret; Slack/Azure creds resolved via workload identity) ──
-keyVaultName: "saarthi-devops-kv-b79d"
+# ── App config ────────────────────────────────────────────────────────────────
+# Slack tokens come from a k8s Secret (keys bot-token / app-token). The Azure
+# Automation API login is via workload identity (no secret). keyVaultName is an
+# optional fallback for environments that still keep the tokens in Key Vault;
+# leave it empty to use the k8s Secret only.
+slackSecretName: "saarthi-slack"
+keyVaultName: ""
 botName: "Saarthi"
 alertChannel: "#devops-automation"
 tz: "Asia/Kolkata"
 dataDir: "/opt/automation-hub/data"
 
 env: |
+  {{- if .Values.slackSecretName }}
+  - name: SLACK_BOT_TOKEN
+    valueFrom:
+      secretKeyRef:
+        name: {{ .Values.slackSecretName | quote }}
+        key: bot-token
+  - name: SLACK_APP_TOKEN
+    valueFrom:
+      secretKeyRef:
+        name: {{ .Values.slackSecretName | quote }}
+        key: app-token
+  {{- end }}
+  {{- if .Values.keyVaultName }}
   - name: KEY_VAULT_NAME
     value: {{ .Values.keyVaultName | quote }}
+  {{- end }}
   - name: BOT_NAME
     value: {{ .Values.botName | quote }}
   - name: ALERT_CHANNEL

@@ -4,7 +4,8 @@ Saarthi, a Slack ChatOps bot that pauses and reschedules DIGIT cluster scale-dow
 
 ## Auth
 
-No secrets are stored in the cluster. The pod's ServiceAccount carries a user-assigned managed identity client-id (`workloadIdentity.clientId`); the AKS `azure-wi` webhook injects the federated-token env, and `DefaultAzureCredential` uses it to read Slack tokens from Key Vault and to call the Automation API. The identity + its federated credential are provisioned in `infra-as-code/terraform/azure/devops-automation-hub` (DIGIT-DevOps).
+- **Slack tokens**: from a k8s Secret `slackSecretName` (keys `bot-token` / `app-token`). No Key Vault. `keyVaultName` is an optional fallback for environments that still keep the tokens in Key Vault.
+- **Azure Automation API**: via AKS **workload identity**, no secret. The ServiceAccount carries a user-assigned managed identity client-id (`workloadIdentity.clientId`); the `azure-wi` webhook injects the federated-token env and `DefaultAzureCredential` uses it. The identity + federated credential are provisioned in the `unified-dev-azure` terraform (DIGIT-DevOps, `unified-dev` branch).
 
 ## Deploy notes
 
@@ -16,7 +17,7 @@ No secrets are stored in the cluster. The pod's ServiceAccount carries a user-as
 | Value | Default | Purpose |
 |---|---|---|
 | `image.tag` | `master-<sha>` | Saarthi image tag |
-| `keyVaultName` | `saarthi-devops-kv-b79d` | Key Vault holding the Slack tokens |
+| `slackSecretName` | `saarthi-slack` | k8s Secret with keys `bot-token` / `app-token` |
 | `workloadIdentity.clientId` | `""` | UAMI client-id (set per env) |
 | `alertChannel` | `#devops-automation` | Slack channel for action notices |
 | `persistence.storageClassName` | `azurefile-csi` | RWX class for state |
