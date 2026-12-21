@@ -3,7 +3,7 @@ name: pdf
 description: DIGIT 3.0 PDF service (versioned templates rendered by headless Chromium, stored in File Store)
 type: application
 # chart version (semver); the release workflow seeds/bumps and syncs this on merge
-version: 3.0.1
+version: 3.0.2
 # appVersion is the default image tag: used as-is in prod mode; overridable via image.tag in dev mode
 appVersion: "master-c6fddfb"
 dependencies:
