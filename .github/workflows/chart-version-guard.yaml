@@ -7,12 +7,12 @@ name: Chart version guard
 # publish). For an existing chart the `version` line must be unchanged in the PR; to bump it,
 # merge with the release label instead.
 #
-# Wire 'chart-version-guard' as a REQUIRED status check on master.
+# Wired as a REQUIRED status check on master. It runs on every PR (no path filter) so the
+# required check always reports: when no Chart.yaml changed it short-circuits to success,
+# otherwise it fails any by-hand version edit of an existing chart.
 
 on:
   pull_request:
-    paths:
-      - 'charts/**/Chart.yaml'
 
 permissions:
   contents: read
