@@ -9,5 +9,5 @@ version: 3.0.2
 appVersion: "feature-inbox-postgres-store-ccc8c7d"
 dependencies:
   - name: common
-    version: 3.4.0
+    version: 3.5.0
     repository: https://helm.digit.org/digit3/common
