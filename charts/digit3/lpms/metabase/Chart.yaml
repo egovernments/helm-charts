@@ -11,5 +11,5 @@ annotations:
   digit.org/upstream-image: metabase/metabase
 dependencies:
   - name: common
-    version: 3.4.0
+    version: 3.5.0
     repository: https://helm.digit.org/digit3/common

@@ -12,5 +12,5 @@ appVersion: "0.2.0-584239e" # the REAL image tag. Set it to the release build of
 
 dependencies:
   - name: common
-    version: 3.4.0 # as the other digit3/lpms charts (newest published, 1 Dec 2026)
+    version: 3.5.0
     repository: https://helm.digit.org/digit3/common
