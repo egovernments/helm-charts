@@ -438,7 +438,9 @@ jobs:
             changed=0
             while IFS=$'\t' read -r P M N FROM TO; do
               [[ -n "$P" && -n "$M" && -n "$N" && -n "$TO" ]] || continue
-              if [[ "$N" == "$M" ]]; then CH="$WT/${CHARTS_DIR}/${P}/${M}/Chart.yaml"
+              # Single-chart module = the module dir is itself a chart. Decide by the file, not by
+              # N == M: a service chart may share its module's name (digit3/crest/crest).
+              if [[ -f "$WT/${CHARTS_DIR}/${P}/${M}/Chart.yaml" ]]; then CH="$WT/${CHARTS_DIR}/${P}/${M}/Chart.yaml"
               else CH="$WT/${CHARTS_DIR}/${P}/${M}/${N}/Chart.yaml"; fi
               [[ -f "$CH" ]] || { echo "::warning::missing on master: $CH"; continue; }
               CUR="$(yq -r '.version' "$CH")"
@@ -459,7 +461,7 @@ jobs:
           [[ -n "$SYNCED" ]] || { echo "::error::could not sync chart versions to master (branch protection may block the bot push)"; exit 1; }
           while IFS=$'\t' read -r P M N FROM TO; do
             [[ -n "$P" && -n "$M" && -n "$N" && -n "$TO" ]] || continue
-            if [[ "$N" == "$M" ]]; then TAG="${P}/${M}/${TO}"; else TAG="${P}/${M}/${N}/${TO}"; fi
+            if [[ -f "${CHARTS_DIR}/${P}/${M}/Chart.yaml" ]]; then TAG="${P}/${M}/${TO}"; else TAG="${P}/${M}/${N}/${TO}"; fi
             git tag -f -a "$TAG" "$SYNCED" -m "Release $TAG"
             echo "tag: $TAG -> $SYNCED"
           done < /tmp/released.txt
