@@ -10,7 +10,7 @@ entries:
         digit.org/upstream-chart-version: 9.4.10
       apiVersion: v2
       appVersion: v3.3.3
-      created: "2026-12-18T12:58:12.42026128Z"
+      created: "2026-12-21T11:08:10.930553863Z"
       dependencies:
         - condition: redis-ha.enabled
           name: redis-ha
@@ -45,7 +45,7 @@ entries:
         digit.org/upstream-chart-version: 1.13.3
       apiVersion: v1
       appVersion: v1.13.3
-      created: "2026-12-18T12:58:12.423345231Z"
+      created: "2026-12-21T11:08:10.933632504Z"
       description: A Helm chart for cert-manager
       digest: 4af396590b6def0cc5968b9117bc51991288d6c8aca778ac81fa115bd8b4e2f5
       home: https://github.com/cert-manager/cert-manager
@@ -69,7 +69,7 @@ entries:
   elasticsearch-data:
     - apiVersion: v1
       appVersion: "1.0"
-      created: "2026-12-18T12:58:12.425171081Z"
+      created: "2026-12-21T11:08:10.934364574Z"
       description: A Helm chart for Confluent Kafka on Kubernetes
       digest: f6349b9d50075ca435cd74fa499fa071c3f09cdc327f5dee8a301e4cf53cc8ea
       name: elasticsearch-data
@@ -79,7 +79,7 @@ entries:
   elasticsearch-master:
     - apiVersion: v1
       appVersion: "1.0"
-      created: "2026-12-18T12:58:12.426766227Z"
+      created: "2026-12-21T11:08:10.935799148Z"
       description: A Helm chart for Confluent Kafka on Kubernetes
       digest: 4c09b0f8fb2fe44fc54d2ccf5a2d889508a2539501b719a1f3c3bb1c6aec3802
       name: elasticsearch-master
@@ -88,7 +88,7 @@ entries:
       version: 3.0.1
     - apiVersion: v1
       appVersion: "1.0"
-      created: "2026-12-18T12:58:12.425954668Z"
+      created: "2026-12-21T11:08:10.935057351Z"
       description: A Helm chart for Confluent Kafka on Kubernetes
       digest: eb96ca4840239e6c04fbee73dca5d91c6ed8fe74fe9935963016987f46b7f07d
       name: elasticsearch-master
@@ -98,7 +98,7 @@ entries:
   es-curator:
     - apiVersion: v2
       appVersion: 8.0.15
-      created: "2026-12-18T12:58:12.428693629Z"
+      created: "2026-12-21T11:08:10.937816514Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -112,7 +112,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: 8.0.15
-      created: "2026-12-18T12:58:12.427753267Z"
+      created: "2026-12-21T11:08:10.936856888Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -127,7 +127,7 @@ entries:
   fluent-bit:
     - apiVersion: v2
       appVersion: 1.16.0
-      created: "2026-12-18T12:58:12.429070239Z"
+      created: "2026-12-21T11:08:10.938196044Z"
       description: A Helm chart for Kubernetes
       digest: c8e3f3ce1fd6215b476b6acf8abb858a64d7ecadb330b5e1cd91ef42fbbdd5e0
       name: fluent-bit
@@ -146,7 +146,7 @@ entries:
         digit.org/upstream-chart-version: 4.12.1
       apiVersion: v2
       appVersion: 1.12.1
-      created: "2026-12-18T12:58:12.434971769Z"
+      created: "2026-12-21T11:08:10.94509324Z"
       description: Ingress controller for Kubernetes using NGINX as a reverse proxy and load balancer
       digest: 245d3e295509a12a1583103a35c47a9b702c78554f149f9cbb12c32d3a0b68ce
       home: https://github.com/kubernetes/ingress-nginx
@@ -176,7 +176,7 @@ entries:
         digit.org/upstream-chart-version: 4.12.1
       apiVersion: v2
       appVersion: 1.12.1
-      created: "2026-12-18T12:58:12.43198971Z"
+      created: "2026-12-21T11:08:10.941051507Z"
       description: Ingress controller for Kubernetes using NGINX as a reverse proxy and load balancer
       digest: 10be923a3658483e088a38c4f7ea9048924968678cfc02e12977e717a85624dd
       home: https://github.com/kubernetes/ingress-nginx
@@ -204,7 +204,7 @@ entries:
         digit.org/upstream-chart-version: 5.9.18
       apiVersion: v2
       appVersion: 2.555.1
-      created: "2026-12-18T12:58:12.437779129Z"
+      created: "2026-12-21T11:08:10.947811686Z"
       description: Open source continuous integration server. It supports multiple SCM tools including CVS, Subversion and Git. It can execute Apache Ant and Apache Maven-based projects as well as arbitrary scripts.
       digest: ba86b2b72e39635ee0dbc26a0d10b16abeee0e50cecf080e091c2d20736140d1
       home: https://jenkins.io/
@@ -223,7 +223,7 @@ entries:
   kafka-connect:
     - apiVersion: v2
       appVersion: latest
-      created: "2026-12-18T12:58:12.443041343Z"
+      created: "2026-12-21T11:08:10.949585245Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -237,7 +237,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: latest
-      created: "2026-12-18T12:58:12.442155834Z"
+      created: "2026-12-21T11:08:10.948682646Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -252,7 +252,7 @@ entries:
   kafka-connect-restart-tasks:
     - apiVersion: v2
       appVersion: 1-master-02d88e7f
-      created: "2026-12-18T12:58:12.444606152Z"
+      created: "2026-12-21T11:08:10.951206188Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -266,7 +266,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: 1-master-02d88e7f
-      created: "2026-12-18T12:58:12.443823367Z"
+      created: "2026-12-21T11:08:10.950411592Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -299,7 +299,7 @@ entries:
         licenses: Apache-2.0
       apiVersion: v2
       appVersion: 3.6.1
-      created: "2026-12-18T12:58:12.449967501Z"
+      created: "2026-12-21T11:08:10.956192523Z"
       description: Apache Kafka is a distributed streaming platform designed to build real-time pipelines and can be used as a message broker or as a replacement for a log aggregation solution for big data applications.
       digest: a7277567eb8ba493a2ac33c9fbcd87d8f1d7395aedb14e7e6a6f9ad586303da8
       home: https://bitnami.com
@@ -323,7 +323,7 @@ entries:
     - annotations:
         digit.org/kargo-version: 1.11.x
       apiVersion: v2
-      created: "2026-12-18T12:58:12.450776936Z"
+      created: "2026-12-21T11:08:10.957096013Z"
       description: Kargo promotion pipelines (Projects, Warehouses, Stages, RBAC, verification) for DIGIT products, configured from the environment file
       digest: 09ad76641e2eab333c4f637cc3867eea7194928036f065d89e44357c1be902ca
       keywords:
@@ -341,7 +341,7 @@ entries:
         digit.org/source: egovernments/DIGIT-DevOps digit-lts deploy-as-code/helm/charts/backbone-services/minio (1.0.0) + standalone mode, existingSecretKeys, bucket provisioning sidecar, probes
       apiVersion: v2
       appVersion: RELEASE.2024-12-18T13-15-44Z
-      created: "2026-12-18T12:58:12.475787103Z"
+      created: "2026-12-21T11:08:10.96519881Z"
       deprecated: true
       description: 'MinIO object storage (S3-compatible) for DIGIT: standalone (replicas 1) or distributed (replicas > 1) StatefulSet. Based on the DIGIT-DevOps digit-lts chart.'
       digest: 676fbb59c40c14a9ab738f48c0c1479fc70581378136a0e74f212e728b0c8945
@@ -360,7 +360,7 @@ entries:
         digit.org/source: egovernments/DIGIT-DevOps digit-lts deploy-as-code/helm/charts/backbone-services/minio (1.0.0) + standalone mode, existingSecretKeys, bucket provisioning sidecar, probes
       apiVersion: v2
       appVersion: RELEASE.2024-12-18T13-15-44Z
-      created: "2026-12-18T12:58:12.475279035Z"
+      created: "2026-12-21T11:08:10.964736114Z"
       description: 'MinIO object storage (S3-compatible) for DIGIT: standalone (replicas 1) or distributed (replicas > 1) StatefulSet. Based on the DIGIT-DevOps digit-lts chart.'
       digest: 6e63bb535eff656bc19d3e39c4b065a5be0532877e2ecd32d105b677b3ca7edb
       keywords:
@@ -378,7 +378,7 @@ entries:
         digit.org/source: egovernments/DIGIT-DevOps digit-lts deploy-as-code/helm/charts/backbone-services/minio (1.0.0) + standalone mode, existingSecretKeys, bucket provisioning sidecar, probes
       apiVersion: v2
       appVersion: RELEASE.2024-12-18T13-15-44Z
-      created: "2026-12-18T12:58:12.474752854Z"
+      created: "2026-12-21T11:08:10.964268349Z"
       description: 'MinIO object storage (S3-compatible) for DIGIT: standalone (replicas 1) or distributed (replicas > 1) StatefulSet. Based on the DIGIT-DevOps digit-lts chart.'
       digest: f6c408396259b2dd0617bcc22af3d5c002d4bc9e7cfab6ed98f1e0359ddcd86b
       keywords:
@@ -399,7 +399,7 @@ entries:
         digit.org/upstream-chart-version: 5.4.0
       apiVersion: v1
       appVersion: RELEASE.2024-12-18T13-15-44Z
-      created: "2026-12-18T12:58:12.474263261Z"
+      created: "2026-12-21T11:08:10.963804361Z"
       description: High Performance Object Storage
       digest: b5c47e7fe97b6d89080d624e1c35a7a6ef734cc82ef17bcd90d5b6935a81d147
       home: https://min.io
@@ -426,7 +426,7 @@ entries:
         digit.org/upstream-chart-version: 5.4.0
       apiVersion: v1
       appVersion: RELEASE.2024-12-18T13-15-44Z
-      created: "2026-12-18T12:58:12.472839949Z"
+      created: "2026-12-21T11:08:10.962349799Z"
       description: High Performance Object Storage
       digest: 898181619ae72e247f3ee4f152ec9a93d27fe1e648f814997c8bb1812844db66
       home: https://min.io
@@ -453,7 +453,7 @@ entries:
         digit.org/upstream-chart-version: 5.4.0
       apiVersion: v1
       appVersion: RELEASE.2024-12-18T13-15-44Z
-      created: "2026-12-18T12:58:12.471416307Z"
+      created: "2026-12-21T11:08:10.960566628Z"
       description: High Performance Object Storage
       digest: 8874f444ed5031533436fcfaf0d8a075ab82fdf5ff952d4aed7c1d58ee7a6b47
       home: https://min.io
@@ -480,7 +480,7 @@ entries:
         digit.org/upstream-chart-version: 5.4.0
       apiVersion: v1
       appVersion: RELEASE.2024-12-18T13-15-44Z
-      created: "2026-12-18T12:58:12.469940616Z"
+      created: "2026-12-21T11:08:10.958594978Z"
       description: High Performance Object Storage
       digest: 3baeda4ed48cf6f4ae09c1fd684c13fa4bb557539f369e48ab7bd11629726d06
       home: https://min.io
@@ -503,7 +503,21 @@ entries:
   novu:
     - apiVersion: v2
       appVersion: 2.3.0
-      created: "2026-12-18T12:58:12.48313348Z"
+      created: "2026-12-21T11:08:10.973954226Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.5.0
+      description: Novu community deployment
+      digest: 88977bfa77ac46bf5fdb24150aaf36e6534eeda2a0652f3fef2af9f77f81a4ce
+      name: novu
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/backbone/novu/novu-3.1.2.tgz
+      version: 3.1.2
+    - apiVersion: v2
+      appVersion: 2.3.0
+      created: "2026-12-21T11:08:10.972359461Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -517,7 +531,7 @@ entries:
       version: 3.1.1
     - apiVersion: v2
       appVersion: 2.3.0
-      created: "2026-12-18T12:58:12.481505844Z"
+      created: "2026-12-21T11:08:10.970769055Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -531,7 +545,7 @@ entries:
       version: 3.1.0
     - apiVersion: v2
       appVersion: 2.3.0
-      created: "2026-12-18T12:58:12.479797114Z"
+      created: "2026-12-21T11:08:10.969189099Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -545,7 +559,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: 2.3.0
-      created: "2026-12-18T12:58:12.477347403Z"
+      created: "2026-12-21T11:08:10.966798744Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -560,7 +574,21 @@ entries:
   oauth2-proxy:
     - apiVersion: v2
       appVersion: v5.1.0
-      created: "2026-12-18T12:58:12.485997708Z"
+      created: "2026-12-21T11:08:10.978541948Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.5.0
+      description: A Helm chart for Kubernetes
+      digest: b5de524cc7130e3c4d86fa1050329e897e0e63a562ca5df786fee9cec62b7c9f
+      name: oauth2-proxy
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/backbone/oauth2-proxy/oauth2-proxy-3.0.3.tgz
+      version: 3.0.3
+    - apiVersion: v2
+      appVersion: v5.1.0
+      created: "2026-12-21T11:08:10.977569799Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -574,7 +602,7 @@ entries:
       version: 3.0.2
     - apiVersion: v2
       appVersion: v5.1.0
-      created: "2026-12-18T12:58:12.484984869Z"
+      created: "2026-12-21T11:08:10.975751458Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -588,7 +616,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: v5.1.0
-      created: "2026-12-18T12:58:12.484068242Z"
+      created: "2026-12-21T11:08:10.974870871Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -607,7 +635,7 @@ entries:
         digit.org/source: 'egovernments/DIGIT-DevOps PR #5634 charts/digit3/openbao + seal, auto-unseal, ingress, service account'
       apiVersion: v2
       appVersion: 2.7.2
-      created: "2026-12-18T12:58:12.488497841Z"
+      created: "2026-12-21T11:08:10.980235858Z"
       description: 'OpenBao (MPL-2.0) for DIGIT: replaces HashiCorp Vault (BUSL-1.1) so the DIGIT 3.0 backbone has no BUSL component. Single node, integrated Raft storage, Shamir or cloud-KMS seal. OpenBao keeps the Vault HTTP API (transit, AppRole), so DIGIT services keep their VAULT_* settings.'
       digest: c3fb4c5da8c03bf7b2ff0ad56595d6c96ef288ed457aabf687d0ba6a212da920
       home: https://openbao.org
@@ -630,7 +658,7 @@ entries:
         digit.org/source: 'egovernments/DIGIT-DevOps PR #5634 charts/digit3/openbao + seal, auto-unseal, ingress, service account'
       apiVersion: v2
       appVersion: 2.7.2
-      created: "2026-12-18T12:58:12.487066962Z"
+      created: "2026-12-21T11:08:10.979620727Z"
       description: 'OpenBao (MPL-2.0) for DIGIT: replaces HashiCorp Vault (BUSL-1.1) so the DIGIT 3.0 backbone has no BUSL component. Single node, integrated Raft storage, Shamir or cloud-KMS seal. OpenBao keeps the Vault HTTP API (transit, AppRole), so DIGIT services keep their VAULT_* settings.'
       digest: b6b4ffaa2ce2894d16c4e25ab99e9037d60a3e3b10f34ba1ff60d5efaaff95df
       home: https://openbao.org
@@ -653,7 +681,7 @@ entries:
         digit.org/source: 'egovernments/DIGIT-DevOps PR #5634 charts/digit3/openbao + seal, auto-unseal, ingress, service account'
       apiVersion: v2
       appVersion: 2.7.2
-      created: "2026-12-18T12:58:12.48643983Z"
+      created: "2026-12-21T11:08:10.97902384Z"
       description: 'OpenBao (MPL-2.0) for DIGIT: replaces HashiCorp Vault (BUSL-1.1) so the DIGIT 3.0 backbone has no BUSL component. Single node, integrated Raft storage, Shamir or cloud-KMS seal. OpenBao keeps the Vault HTTP API (transit, AppRole), so DIGIT services keep their VAULT_* settings.'
       digest: 1c0e7bf5d01dd592cef18ca058ca9505f8e1cf902534907556889851fcf76510
       home: https://openbao.org
@@ -673,7 +701,7 @@ entries:
   postgres:
     - apiVersion: v2
       appVersion: "14"
-      created: "2026-12-18T12:58:12.496297449Z"
+      created: "2026-12-21T11:08:10.981895373Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -687,7 +715,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: "14"
-      created: "2026-12-18T12:58:12.494915484Z"
+      created: "2026-12-21T11:08:10.98106538Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -707,7 +735,7 @@ entries:
         digit.org/upstream-operand-image: ghcr.io/cloudnative-pg/postgresql:18-standard-trixie
       apiVersion: v2
       appVersion: "18"
-      created: "2026-12-18T12:58:12.505408532Z"
+      created: "2026-12-21T11:08:10.990582855Z"
       description: PostgreSQL 18 on CloudNativePG for the DIGIT backbone. Vendored from the official cloudnative-pg/cluster chart, with a reconciler that provisions the application database + role (from egov-config and the db secret) after the cluster is ready.
       digest: 3da2ff5bcacb21e73062e9ad41a73f9f53c350badb668cbe1b2e5b7068dabcb0
       home: https://cloudnative-pg.io
@@ -732,7 +760,7 @@ entries:
         digit.org/upstream-operand-image: ghcr.io/cloudnative-pg/postgresql:18-standard-trixie
       apiVersion: v2
       appVersion: "18"
-      created: "2026-12-18T12:58:12.503401891Z"
+      created: "2026-12-21T11:08:10.988634499Z"
       description: PostgreSQL 18 on CloudNativePG for the DIGIT backbone. Vendored from the official cloudnative-pg/cluster chart, with a reconciler that provisions the application database + role (from egov-config and the db secret) after the cluster is ready.
       digest: 10be6a74602c13d5d8c875a12bf3667471155713854cf4ae2f3f091204db089b
       home: https://cloudnative-pg.io
@@ -757,7 +785,7 @@ entries:
         digit.org/upstream-operand-image: ghcr.io/cloudnative-pg/postgresql:18-standard-trixie
       apiVersion: v2
       appVersion: "18"
-      created: "2026-12-18T12:58:12.50140057Z"
+      created: "2026-12-21T11:08:10.986619799Z"
       description: PostgreSQL 18 on CloudNativePG for the DIGIT backbone. Vendored from the official cloudnative-pg/cluster chart, with a reconciler that provisions the application database + role (from egov-config and the db secret) after the cluster is ready.
       digest: a9c12cbc39b6599275f9ff8a201c40a6b6ac0266a8fb7e649bc8842e52b66699
       home: https://cloudnative-pg.io
@@ -782,7 +810,7 @@ entries:
         digit.org/upstream-operand-image: ghcr.io/cloudnative-pg/postgresql:18-standard-trixie
       apiVersion: v2
       appVersion: "18"
-      created: "2026-12-18T12:58:12.498707726Z"
+      created: "2026-12-21T11:08:10.983853137Z"
       description: PostgreSQL 18 on CloudNativePG for the DIGIT backbone. Vendored from the official cloudnative-pg/cluster chart, with a reconciler that provisions the application database + role (from egov-config and the db secret) after the cluster is ready.
       digest: 95669edcfdc9faf0171de5b9d3263865a12cca2176d2f98830ef0a30b8b4638d
       home: https://cloudnative-pg.io
@@ -808,7 +836,7 @@ entries:
         digit.org/upstream-chart-version: 8.2.0
       apiVersion: v2
       appVersion: v0.24.0
-      created: "2026-12-18T12:58:12.506783853Z"
+      created: "2026-12-21T11:08:10.99149374Z"
       description: Prometheus Blackbox Exporter
       digest: 1b5433b149e780ab95480198c8db57cba8f6e0d66f87f625cedb4ccfe0c78bfe
       home: https://github.com/prometheus/blackbox_exporter
@@ -830,7 +858,7 @@ entries:
   prometheus-kafka-exporter:
     - apiVersion: v2
       appVersion: latest
-      created: "2026-12-18T12:58:12.508912214Z"
+      created: "2026-12-21T11:08:10.993814152Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -844,7 +872,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: latest
-      created: "2026-12-18T12:58:12.508032657Z"
+      created: "2026-12-21T11:08:10.992346305Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -864,7 +892,7 @@ entries:
         digit.org/upstream-chart-version: 1.3.1
       apiVersion: v1
       appVersion: 0.8.0
-      created: "2026-12-18T12:58:12.509493109Z"
+      created: "2026-12-21T11:08:10.994611033Z"
       deprecated: true
       description: DEPRECATED A Helm chart for prometheus postgres-exporter
       digest: 0e5c0258f6cd9fdddda7c910f87819a190363958e9a1f7f357bdb40a05cf8204
@@ -882,7 +910,22 @@ entries:
   redis:
     - apiVersion: v2
       appVersion: 7.2.4
-      created: "2026-12-18T12:58:12.512591938Z"
+      created: "2026-12-21T11:08:10.9985639Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.5.0
+      deprecated: true
+      description: A Helm chart for Kubernetes
+      digest: 171b392ef06630a3e9cd874e0867de1395ea2bd6ef104e464ff1a02ca40c38a5
+      name: redis
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/backbone/redis/redis-4.0.2.tgz
+      version: 4.0.2
+    - apiVersion: v2
+      appVersion: 7.2.4
+      created: "2026-12-21T11:08:10.997769744Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -897,7 +940,7 @@ entries:
       version: 4.0.1
     - apiVersion: v2
       appVersion: 7.2.4
-      created: "2026-12-18T12:58:12.511781901Z"
+      created: "2026-12-21T11:08:10.996963906Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -912,7 +955,7 @@ entries:
       version: 4.0.0
     - apiVersion: v2
       appVersion: 7.2.4
-      created: "2026-12-18T12:58:12.511018332Z"
+      created: "2026-12-21T11:08:10.996187844Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -926,7 +969,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: 7.2.4
-      created: "2026-12-18T12:58:12.510252179Z"
+      created: "2026-12-21T11:08:10.995411271Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -945,7 +988,7 @@ entries:
         digit.org/source: 'egovernments/DIGIT-DevOps PR #5634 charts/digit3/seaweedfs + existing Secret, bucket provisioning, probes, S3 ingress'
       apiVersion: v2
       appVersion: "4.51"
-      created: "2026-12-18T12:58:12.513005086Z"
+      created: "2026-12-21T11:08:10.99900236Z"
       description: 'SeaweedFS (Apache-2.0) S3 gateway for DIGIT: replaces MinIO (AGPL-3.0) as filestore''s object store. One pod runs master + volume + filer + S3; filestore talks S3 to it, so only its endpoint changes.'
       digest: fdf9218b3bb72c9f8c58d1df61c47937ad9facda803ff2f07bf96cc31785fc05
       home: https://github.com/seaweedfs/seaweedfs
@@ -968,7 +1011,32 @@ entries:
         digit.org/source: 'egovernments/DIGIT-DevOps PR #5634 charts/digit3/valkey'
       apiVersion: v2
       appVersion: 8.1.11
-      created: "2026-12-18T12:58:12.515634615Z"
+      created: "2026-12-21T11:08:11.001982767Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.5.0
+      description: 'Valkey (BSD-3-Clause), the Linux Foundation fork of Redis 7.2.4, for DIGIT: replaces digit3/backbone/redis so the backbone has no RSAL/SSPL/AGPL Redis. Speaks RESP, so services keep their REDIS_* settings and client libraries. Standalone, no auth, no persistent volume.'
+      digest: f3d89042423d8f5cac9c1059d4e79c6a9ed05b0d195134701c67d18d815ec840
+      home: https://valkey.io
+      keywords:
+        - valkey
+        - redis
+        - cache
+      name: valkey
+      sources:
+        - https://github.com/valkey-io/valkey
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/backbone/valkey/valkey-3.0.2.tgz
+      version: 3.0.2
+    - annotations:
+        digit.org/licence: BSD-3-Clause
+        digit.org/replaces: digit3/backbone/redis (Redis)
+        digit.org/source: 'egovernments/DIGIT-DevOps PR #5634 charts/digit3/valkey'
+      apiVersion: v2
+      appVersion: 8.1.11
+      created: "2026-12-21T11:08:11.000704205Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -993,7 +1061,7 @@ entries:
         digit.org/source: 'egovernments/DIGIT-DevOps PR #5634 charts/digit3/valkey'
       apiVersion: v2
       appVersion: 8.1.11
-      created: "2026-12-18T12:58:12.513818669Z"
+      created: "2026-12-21T11:08:10.99982517Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -1020,7 +1088,7 @@ entries:
         digit.org/upstream-chart-version: 0.29.1
       apiVersion: v2
       appVersion: 1.18.1
-      created: "2026-12-18T12:58:12.522452863Z"
+      created: "2026-12-21T11:08:11.009015795Z"
       deprecated: true
       description: Official HashiCorp Vault Chart
       digest: 6651337e44b8632448e94defdfc7c683f221217ad71f6a30c3ad987cf25a02de
@@ -1051,7 +1119,7 @@ entries:
         digit.org/upstream-chart-version: 0.29.1
       apiVersion: v2
       appVersion: 1.18.1
-      created: "2026-12-18T12:58:12.520221999Z"
+      created: "2026-12-21T11:08:11.006736079Z"
       description: Official HashiCorp Vault Chart
       digest: 400ba39c645a042a08f3bce1004357a73cb51b45908bd4851094bae9bb3672b5
       home: https://www.vaultproject.io
@@ -1081,7 +1149,7 @@ entries:
         digit.org/upstream-chart-version: 0.29.1
       apiVersion: v2
       appVersion: 1.18.1
-      created: "2026-12-18T12:58:12.517997087Z"
+      created: "2026-12-21T11:08:11.004478615Z"
       description: Official HashiCorp Vault Chart
       digest: 46848aa08022feb337239da699dae8aaa575a4d3b850a7915deec1b5a84e9ec3
       home: https://www.vaultproject.io
@@ -1104,4 +1172,4 @@ entries:
       urls:
         - https://helm.digit.org/digit3/backbone/vault/vault-3.0.0.tgz
       version: 3.0.0
-generated: "2026-12-18T12:58:12.40245719Z"
+generated: "2026-12-21T11:08:10.91374525Z"
