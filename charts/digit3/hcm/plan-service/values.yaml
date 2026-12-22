@@ -1,0 +1,65 @@
+labels:
+  app: plan-service
+  group: hcm
+
+ingress:
+  enabled: true
+  gateway: true
+  context: plan-service
+
+image:
+  repository: plan-service
+replicas: 1
+appType: java
+
+java-tool-options: "-Xms64m -Xmx256m -XX:MaxMetaspaceSize=192m -XX:+ExitOnOutOfMemoryError"
+serviceHostKeys: {}
+
+initContainers:
+  dbMigration:
+    enabled: true
+    schemaName: public
+    schemaTable: plan_service_schema
+    image:
+      repository: plan-service-db
+    extraEnv: |
+      - name: SCHEMA_NAME
+        value: {{ .Values.initContainers.dbMigration.schemaName | quote }}
+
+healthChecks:
+  enabled: true
+  readinessProbe: |
+    tcpSocket:
+      port: http
+    periodSeconds: 5
+  livenessProbe: |
+    tcpSocket:
+      port: http
+    initialDelaySeconds: 60
+    periodSeconds: 30
+
+cpu_requests: "200m"
+memory_requests: "384Mi"
+cpu_limits: "750m"
+memory_limits: "640Mi"
+
+env: |
+  - name: SERVER_PORT
+    value: {{ .Values.httpPort | quote }}
+  - name: SERVER_SERVLET_CONTEXT_PATH
+    value: {{ printf "/%s" .Values.ingress.context | quote }}
+  - name: JAVA_TOOL_OPTIONS
+    value: {{ index .Values "java-tool-options" | quote }}
+  - name: SPRING_KAFKA_CONSUMER_GROUP_ID
+    value: plan-service
+  - name: SPRING_DATA_REDIS_HOST
+    valueFrom:
+      configMapKeyRef: { name: egov-config, key: redis-host }
+  - name: SPRING_DATA_REDIS_PORT
+    valueFrom:
+      configMapKeyRef: { name: egov-config, key: redis-port }
+  {{- range $name, $key := .Values.serviceHostKeys }}
+  - name: {{ $name }}
+    valueFrom:
+      configMapKeyRef: { name: egov-service-host, key: {{ $key | quote }} }
+  {{- end }}
