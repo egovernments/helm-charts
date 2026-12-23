@@ -70,9 +70,11 @@ first_party:
 - digit3/hcm/attendance
 - digit3/hcm/beneficiary-idgen
 - digit3/hcm/census-service
+- digit3/hcm/dashboard-analytics
 - digit3/hcm/excel-ingestion
 - digit3/hcm/expense
 - digit3/hcm/facility
+- digit3/hcm/hcm-inbox
 - digit3/hcm/health-expense-calculator
 - digit3/hcm/household
 - digit3/hcm/muster-roll
