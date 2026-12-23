@@ -1,5 +1,17 @@
 releases:
   - date: "2026-12-23"
+    ref: "PR-383"
+    title: "feat(hcm): add HCM Inbox and Dashboard Analytics charts"
+    author: "yogirajh007"
+    release_type: "minor"
+    charts:
+      - name: "dashboard-analytics"
+        from: "0.0.0"
+        to: "3.0.0"
+      - name: "hcm-inbox"
+        from: "0.0.0"
+        to: "3.0.0"
+  - date: "2026-12-23"
     ref: "PR-382"
     title: "Add DIGIT 3 HCM charts for Census, Plan and Resource Generator"
     author: "yogirajh007"
