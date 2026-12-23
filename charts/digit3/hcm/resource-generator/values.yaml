@@ -1,0 +1,54 @@
+labels:
+  app: resource-generator
+  group: hcm
+
+ingress:
+  enabled: true
+  gateway: true
+  context: resource-generator
+
+image:
+  repository: resource-generator
+replicas: 1
+appType: java
+
+java-tool-options: "-Xms64m -Xmx256m -XX:MaxMetaspaceSize=192m -XX:+ExitOnOutOfMemoryError"
+serviceHostKeys: {}
+
+healthChecks:
+  enabled: true
+  readinessProbe: |
+    tcpSocket:
+      port: http
+    periodSeconds: 5
+  livenessProbe: |
+    tcpSocket:
+      port: http
+    initialDelaySeconds: 60
+    periodSeconds: 30
+
+cpu_requests: "200m"
+memory_requests: "384Mi"
+cpu_limits: "750m"
+memory_limits: "640Mi"
+
+env: |
+  - name: SERVER_PORT
+    value: {{ .Values.httpPort | quote }}
+  - name: SERVER_SERVLET_CONTEXT_PATH
+    value: {{ printf "/%s" .Values.ingress.context | quote }}
+  - name: JAVA_TOOL_OPTIONS
+    value: {{ index .Values "java-tool-options" | quote }}
+  - name: SPRING_KAFKA_CONSUMER_GROUP_ID
+    value: resource-generator
+  - name: SPRING_DATA_REDIS_HOST
+    valueFrom:
+      configMapKeyRef: { name: egov-config, key: redis-host }
+  - name: SPRING_DATA_REDIS_PORT
+    valueFrom:
+      configMapKeyRef: { name: egov-config, key: redis-port }
+  {{- range $name, $key := .Values.serviceHostKeys }}
+  - name: {{ $name }}
+    valueFrom:
+      configMapKeyRef: { name: egov-service-host, key: {{ $key | quote }} }
+  {{- end }}

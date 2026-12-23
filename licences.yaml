@@ -69,6 +69,7 @@ first_party:
 - digit3/crest/crest-ui
 - digit3/hcm/attendance
 - digit3/hcm/beneficiary-idgen
+- digit3/hcm/census-service
 - digit3/hcm/excel-ingestion
 - digit3/hcm/expense
 - digit3/hcm/facility
@@ -76,10 +77,12 @@ first_party:
 - digit3/hcm/household
 - digit3/hcm/muster-roll
 - digit3/hcm/persister
+- digit3/hcm/plan-service
 - digit3/hcm/product
 - digit3/hcm/project
 - digit3/hcm/project-factory
 - digit3/hcm/referralmanagement
+- digit3/hcm/resource-generator
 - digit3/hcm/service-request
 - digit3/hcm/stock
 - digit3/hcm/workbench-ui
