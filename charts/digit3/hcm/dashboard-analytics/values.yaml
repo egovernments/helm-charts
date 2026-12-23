@@ -1,0 +1,54 @@
+labels:
+  app: dashboard-analytics
+  group: hcm
+
+ingress:
+  enabled: true
+  gateway: true
+  context: dashboard-analytics
+
+image:
+  repository: hcmnxt-dashboard-analytics
+replicas: 1
+java-tool-options: "-Xms64m -Xmx256m -XX:MaxMetaspaceSize=192m -XX:+ExitOnOutOfMemoryError"
+cpu_requests: "200m"
+memory_requests: "384Mi"
+cpu_limits: "750m"
+memory_limits: "640Mi"
+
+healthChecks:
+  enabled: true
+  livenessProbePath: /health/liveness
+  readinessProbePath: /health/readiness
+
+elasticsearch:
+  # The Java client requires a bare hostname and uses HTTP.
+  host: ""
+  port: 9200
+  # The REST client accepts a Secret with username and password keys.
+  existingSecret: ""
+
+env: |
+  - name: SERVER_PORT
+    value: {{ .Values.httpPort | quote }}
+  - name: SERVER_SERVLET_CONTEXT_PATH
+    value: {{ printf "/%s" .Values.ingress.context | quote }}
+  - name: JAVA_TOOL_OPTIONS
+    value: {{ index .Values "java-tool-options" | quote }}
+  - name: MANAGEMENT_ENDPOINT_HEALTH_PROBES_ENABLED
+    value: "true"
+  - name: SERVICES_ESINDEXER_HOST_NAME
+    value: {{ required "Set elasticsearch.host" .Values.elasticsearch.host | quote }}
+  - name: SERVICES_ESINDEXER_HOST_PORT
+    value: {{ .Values.elasticsearch.port | quote }}
+  - name: SERVICES_ESINDEXER_HOST
+    value: {{ printf "http://%s:%v/" .Values.elasticsearch.host .Values.elasticsearch.port | quote }}
+  {{- range $key := list "username" "password" }}
+  - name: EGOV_ES_{{ upper $key }}
+    {{- if $.Values.elasticsearch.existingSecret }}
+    valueFrom:
+      secretKeyRef: { name: {{ $.Values.elasticsearch.existingSecret | quote }}, key: {{ $key }} }
+    {{- else }}
+    value: ""
+    {{- end }}
+  {{- end }}

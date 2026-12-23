@@ -1,0 +1,58 @@
+labels:
+  app: hcm-inbox
+  group: hcm
+
+ingress:
+  enabled: true
+  gateway: true
+  # The shared Utilities Inbox owns /inbox, including /inbox/v2/_search.
+  context: hcm-inbox
+
+image:
+  repository: hcmnxt-inbox
+replicas: 1
+java-tool-options: "-Xms64m -Xmx256m -XX:MaxMetaspaceSize=192m -XX:+ExitOnOutOfMemoryError"
+cpu_requests: "200m"
+memory_requests: "384Mi"
+cpu_limits: "750m"
+memory_limits: "640Mi"
+
+healthChecks:
+  enabled: true
+  livenessProbePath: /actuator/health/liveness
+  readinessProbePath: /actuator/health/readiness
+
+serviceHostKeys:
+  DIGIT_SERVICES_MDMS_BASE_URL: mdms-v2
+  DIGIT_SERVICES_WORKFLOW_BASE_URL: workflow
+
+elasticsearch:
+  url: ""
+  # Optional Secret with username and password keys.
+  existingSecret: ""
+
+env: |
+  - name: SERVER_PORT
+    value: {{ .Values.httpPort | quote }}
+  - name: SERVER_SERVLET_CONTEXT_PATH
+    value: {{ printf "/%s" .Values.ingress.context | quote }}
+  - name: JAVA_TOOL_OPTIONS
+    value: {{ index .Values "java-tool-options" | quote }}
+  - name: MANAGEMENT_ENDPOINT_HEALTH_PROBES_ENABLED
+    value: "true"
+  {{- range $name, $key := .Values.serviceHostKeys }}
+  - name: {{ $name }}
+    valueFrom:
+      configMapKeyRef: { name: egov-service-host, key: {{ $key | quote }} }
+  {{- end }}
+  - name: SERVICES_ESINDEXER_HOST
+    value: {{ printf "%s/" (trimSuffix "/" (required "Set elasticsearch.url" .Values.elasticsearch.url)) | quote }}
+  {{- range $key := list "username" "password" }}
+  - name: EGOV_ES_{{ upper $key }}
+    {{- if $.Values.elasticsearch.existingSecret }}
+    valueFrom:
+      secretKeyRef: { name: {{ $.Values.elasticsearch.existingSecret | quote }}, key: {{ $key }} }
+    {{- else }}
+    value: ""
+    {{- end }}
+  {{- end }}
