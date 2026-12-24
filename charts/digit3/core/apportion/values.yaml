@@ -114,7 +114,7 @@ resources: |
 # ── App config (overridable per env) ──────────────────────────────────────────
 value-order: "true"
 enable-advance: "false"
-spring-flyway-enabled: "false"
+# schema per tenant; false serves every tenant from public
 tenant-migration-enabled: "true"
 tenant-migration-delete-topic: "account-delete-tenant"   # = account's topic-delete-tenant
 tenant-migration-delete-mode: "RENAME"          # RENAME (keep as deleted_<epoch>_<code>, drop after grace) | RETAIN | DROP
@@ -125,7 +125,6 @@ tenant-migration-reconcile-interval: "15m"      # periodic re-check of every ten
 tenant-migration-token-url: ""
 tenant-migration-client-id: ""
 tenant-migration-client-secret-name: ""
-schema-separation-mode: "true"
 tenant-migration-consumer-group: "apportion"
 billing-tax-heads-path: "billing/v3/tax-heads"
 metrics-export-enabled: "false"
@@ -145,11 +144,6 @@ env: |
   # keep OFF until billing's payment module can absorb the advance row
   - name: APPORTION_ENABLE_ADVANCE
     value: {{ index .Values "enable-advance" | quote }}
-
-  # ── Datasource ───────────────────────────────────────────────────────────
-  # migration handled by the init container above - app-boot Flyway is off
-  - name: SPRING_FLYWAY_ENABLED
-    value: {{ index .Values "spring-flyway-enabled" | quote }}
 
   # ── tenant-migration ─────────────────────────────────────────────────────
   # schema-table must equal the init container's SCHEMA_TABLE
@@ -181,17 +175,10 @@ env: |
         name: {{ index .Values "tenant-migration-client-secret-name" | quote }}
         key: client-secret
   {{- end }}
-  - name: SCHEMA_SEPARATION_MODE
-    value: {{ index .Values "schema-separation-mode" | quote }}
   - name: TENANT_MIGRATION_SCHEMA_TABLE
     value: {{ .Values.initContainers.dbMigration.schemaTable | quote }}
   - name: TENANT_MIGRATION_CONSUMER_GROUP
     value: {{ index .Values "tenant-migration-consumer-group" | quote }}
-  - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
-    valueFrom:
-      configMapKeyRef:
-        name: egov-config
-        key: kafka-brokers
 
   # ── Internal service clients ─────────────────────────────────────────────
   - name: APPORTION_BILLING_HOST
