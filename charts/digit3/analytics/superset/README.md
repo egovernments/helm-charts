@@ -109,7 +109,7 @@ These are additions not in upstream:
 
 These upstream features are intentionally left out:
 
-- **Bundled Postgres/Redis:** use the platform Postgres and the backbone Redis.
+- **Bundled Postgres/Redis:** use the platform Postgres and the backbone Valkey (Redis protocol).
 - **Celery Flower, the websocket server for GAA, and the MCP server:** not used.
 - **`httproute`.**
 

@@ -56,10 +56,10 @@ database:
   user: superset
   # Password should be provided in secrets
 
-# Redis configuration. Optional REDIS_PASSWORD in the secret is used for the
+# Redis-protocol store: the backbone Valkey (replaces Redis). Optional REDIS_PASSWORD in the secret is used for the
 # Celery broker, results backend and caches when set.
 redis:
-  host: redis.backbone.svc.cluster.local
+  host: valkey.backbone.svc.cluster.local
   port: 6379
   # Use DB numbers no other app on a shared Redis uses: Celery's broker keys
   # would otherwise mix with that app's.
@@ -133,7 +133,7 @@ secrets:
     # SQLALCHEMY_DATABASE_URI: "postgresql://user:pass@host:5432/dbname"
     # DB_HOST: "postgres.example.svc.cluster.local"
     # DB_PORT: "5432"
-    # REDIS_HOST: "redis.backbone.svc.cluster.local"
+    # REDIS_HOST: "valkey.backbone.svc.cluster.local"
     # REDIS_PORT: "6379"
     # REDIS_PASSWORD: ""            # optional
     # OAUTH_CLIENT_ID: ""           # with auth.oauth.enabled
