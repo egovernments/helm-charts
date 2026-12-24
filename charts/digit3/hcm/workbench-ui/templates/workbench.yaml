@@ -2,6 +2,12 @@
 {{- printf "%s-config-%s" (include "common.name" . | trunc 48 | trimSuffix "-") (toJson .Values.browserConfig | sha256sum | trunc 7) -}}
 {{- end -}}
 {{- $_ := include "common.name" . -}}
+{{- $image := .Values.image -}}
+{{- if and .Values.useHcmnxtImages (eq .Values.global.mode "dev") -}}
+  {{- if and (eq $image.repository "workbench-ui") (hasPrefix "develop-" (default "" $image.tag)) -}}
+    {{- $_ := set $image "repository" "hcmnxt-workbench-ui" -}}
+  {{- end -}}
+{{- end -}}
 apiVersion: v1
 kind: ConfigMap
 metadata:

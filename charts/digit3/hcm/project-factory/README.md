@@ -58,3 +58,11 @@ route in-cluster.
 probe route is not declared in config. Confirm the terminus health route and enable
 `healthChecks` with that path before relying on readiness. Country/locale values
 (`locale`, `user-main-boundary`, attendance topics) are environment-specific.
+
+## HCMNXT development images
+
+`useHcmnxtImages` defaults to `false`. Set it to `true` with `global.mode: dev` for HCMNXT builds.
+Kargo supplies the same `develop-<commit>` tag for `image.tag` and `initContainers.dbMigration.image.tag`.
+The chart then selects `hcmnxt-project-factory` and `hcmnxt-project-factory-db`.
+Production images and custom repositories stay unchanged.
+For rollback, restore the previous chart and its matching image tags together.
