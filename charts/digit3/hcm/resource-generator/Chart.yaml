@@ -2,7 +2,7 @@ apiVersion: v2
 name: resource-generator
 description: Calculate resource estimates for DIGIT 3 HCM microplans.
 type: application
-version: 3.0.0
+version: 3.1.0
 appVersion: "master-33154b2"
 dependencies:
   - name: common
