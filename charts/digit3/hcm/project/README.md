@@ -40,3 +40,11 @@ initContainers:
 
 On unified-dev, the environment file sets `global.mode: dev`, and Kargo writes both
 tags on each promotion.
+
+## HCMNXT development images
+
+`useHcmnxtImages` defaults to `false`. Set it to `true` with `global.mode: dev` for HCMNXT builds.
+Kargo supplies the same `develop-<commit>` tag for `image.tag` and `initContainers.dbMigration.image.tag`.
+The chart then selects `hcmnxt-project` and `hcmnxt-project-db`.
+Production images and custom repositories stay unchanged.
+For rollback, restore the previous chart and its matching image tags together.

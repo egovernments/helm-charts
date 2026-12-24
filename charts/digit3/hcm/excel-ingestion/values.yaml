@@ -7,6 +7,8 @@ ingress:
   gateway: true
   context: excel-ingestion
 
+# In dev mode, use the HCMNXT repositories for explicitly tagged develop builds.
+useHcmnxtImages: false
 image:
   repository: excel-ingestion
 replicas: 1

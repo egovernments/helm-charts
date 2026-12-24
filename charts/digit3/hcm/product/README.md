@@ -52,3 +52,11 @@ The external-service hosts above point at in-cluster `core-3-0` services; set th
 for the target environment in `environments/digit-3.0/hcm-3.0.yaml`. The liveness/readiness
 probe hits `/product/health`; confirm the app serves it (adjust `healthChecks` if the service
 exposes health under `/actuator`).
+
+## HCMNXT development images
+
+`useHcmnxtImages` defaults to `false`. Set it to `true` with `global.mode: dev` for HCMNXT builds.
+Kargo supplies the same `develop-<commit>` tag for `image.tag` and `initContainers.dbMigration.image.tag`.
+The chart then selects `hcmnxt-product` and `hcmnxt-product-db`.
+Production images and custom repositories stay unchanged.
+For rollback, restore the previous chart and its matching image tags together.

@@ -53,3 +53,11 @@ The context path is **not** injected as an env var: the app hardcodes
 target environment (the defaults above point at in-cluster `core-3-0`). `boundary-hierarchy`
 is country-specific. Set these in `environments/digit-3.0/hcm-3.0.yaml`. The probe hits
 `/facility/health`; confirm the app serves it.
+
+## HCMNXT development images
+
+`useHcmnxtImages` defaults to `false`. Set it to `true` with `global.mode: dev` for HCMNXT builds.
+Kargo supplies the same `develop-<commit>` tag for `image.tag` and `initContainers.dbMigration.image.tag`.
+The chart then selects `hcmnxt-facility` and `hcmnxt-facility-db`.
+Production images and custom repositories stay unchanged.
+For rollback, restore the previous chart and its matching image tags together.
