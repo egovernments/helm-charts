@@ -25,11 +25,11 @@ service:
 image:
   repository: "studio-pdf"
 replicas: 1
-appType: ""        # Node.js service; reads DB_*/KAFKA_* directly (common does not inject infra)
+appType: "node"    # Node.js backend; common injects the DB_* contract (dbEnv.node). Reads KAFKA_* directly.
 
 # ── App config (overridable per env) ──────────────────────────────────────────
 context-path: ""   # blank -> /<ingress.context>
-db-port: "5432"
+# DB_* contract (incl DB_PORT) comes from common via appType: node.
 
 # ── Health checks ─────────────────────────────────────────────────────────────
 healthChecks:
@@ -83,21 +83,7 @@ env: |
     valueFrom:
       configMapKeyRef: { name: egov-config, key: egov-services-fqdn-name }
 
-  # ── Database (read directly; non-java, no datasource injection) ───────────
-  - name: DB_HOST
-    valueFrom:
-      configMapKeyRef: { name: egov-config, key: db-host }
-  - name: DB_NAME
-    valueFrom:
-      configMapKeyRef: { name: egov-config, key: db-name }
-  - name: DB_USER
-    valueFrom:
-      secretKeyRef: { name: db, key: username }
-  - name: DB_PASSWORD
-    valueFrom:
-      secretKeyRef: { name: db, key: password }
-  - name: DB_PORT
-    value: {{ index .Values "db-port" | quote }}
+  # ── Database: DB_* contract (DB_HOST/NAME/USER/PASSWORD/PORT/DATASOURCE_URL) comes from common (appType: node) ───
 
   # ── Kafka ────────────────────────────────────────────────────────────────
   - name: KAFKA_BROKER_HOST

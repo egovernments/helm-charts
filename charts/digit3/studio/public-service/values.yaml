@@ -63,6 +63,8 @@ image:
   repository: "public-service"
 replicas: 1
 appType: "java"
+# dbEnv: common injects the DB_* contract (DB_USER/PASSWORD/NAME/PORT/HOST/DATASOURCE_URL) on top of Spring.
+dbEnv: true
 httpPort: 8080
 heap: "-Xmx256m -Xms118m"
 # OTel: flip per env (common injects the OTel env when true)
@@ -74,8 +76,7 @@ healthChecks:
   enabled: false
 
 # ── App config (overridable per env) ──────────────────────────────────────────
-# Database (app reads DB_* directly; Spring datasource is injected by common)
-db-port: "5432"
+# Database: DB_* contract comes from common (dbEnv); only app-specific sslmode stays here.
 db-sslmode: "disable"
 
 # Sibling-service endpoint paths
@@ -152,29 +153,8 @@ env: |
   - name: SERVER_PORT
     value: {{ .Values.httpPort | quote }}
 
-  # ── Database (app-specific DB_* vars) ──────────────────────────────────────
-  - name: DB_HOST
-    valueFrom:
-      configMapKeyRef:
-        name: egov-config
-        key: db-host
-  - name: DB_NAME
-    valueFrom:
-      configMapKeyRef:
-        name: egov-config
-        key: db-name
-  - name: DB_USER
-    valueFrom:
-      secretKeyRef:
-        name: db
-        key: username
-  - name: DB_PASSWORD
-    valueFrom:
-      secretKeyRef:
-        name: db
-        key: password
-  - name: DB_PORT
-    value: {{ index .Values "db-port" | quote }}
+  # ── Database ───────────────────────────────────────────────────────────────
+  # DB_HOST/DB_NAME/DB_USER/DB_PASSWORD/DB_PORT/DB_DATASOURCE_URL come from common (appType java + dbEnv: true).
   - name: DB_SSLMODE
     value: {{ index .Values "db-sslmode" | quote }}
 
