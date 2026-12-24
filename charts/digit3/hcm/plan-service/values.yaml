@@ -7,6 +7,8 @@ ingress:
   gateway: true
   context: plan-service
 
+# In dev mode, use the HCMNXT repositories for explicitly tagged develop builds.
+useHcmnxtImages: false
 image:
   repository: plan-service
 replicas: 1
@@ -14,6 +16,8 @@ appType: java
 
 java-tool-options: "-Xms64m -Xmx256m -XX:MaxMetaspaceSize=192m -XX:+ExitOnOutOfMemoryError"
 serviceHostKeys: {}
+# The new chart reads this key so the previous chart can keep its existing pod template.
+employeeHostKey: ""
 
 initContainers:
   dbMigration:
@@ -58,6 +62,11 @@ env: |
   - name: SPRING_DATA_REDIS_PORT
     valueFrom:
       configMapKeyRef: { name: egov-config, key: redis-port }
+  {{- if and .Values.employeeHostKey (not (hasKey .Values.serviceHostKeys "DIGIT_SERVICES_EMPLOYEE_BASE_URL")) }}
+  - name: DIGIT_SERVICES_EMPLOYEE_BASE_URL
+    valueFrom:
+      configMapKeyRef: { name: egov-service-host, key: {{ .Values.employeeHostKey | quote }} }
+  {{- end }}
   {{- range $name, $key := .Values.serviceHostKeys }}
   - name: {{ $name }}
     valueFrom:

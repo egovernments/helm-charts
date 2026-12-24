@@ -7,6 +7,8 @@ ingress:
   gateway: true
   context: census-service
 
+# In dev mode, use the HCMNXT repositories for explicitly tagged develop builds.
+useHcmnxtImages: false
 image:
   repository: census-service
 replicas: 1
