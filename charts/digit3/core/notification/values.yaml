@@ -67,20 +67,13 @@ tracing-export-enabled: "false"
 
 # ── App config (overridable per env) ──────────────────────────────────────────
 context-path: ""  # blank -> /<ingress.context>
+# schema per tenant; false serves every tenant from public
 tenant-migration-enabled: "true"
-schema-separation-mode: "true"
 schema-separation-topic: "account-migration"
 migration-locations: "classpath:db/migration"
 template-config-path: "template-config/v3/render"
 filestore-path: "filestore/v3/files"
-sms-content-type: "application/x-www-form-urlencoded"
-message-broker-enabled: "true"
-message-broker-type: "KAFKA"
-kafka-auto-create-topics: "true"
-kafka-partitions: "1"
-kafka-replication-factor: "1"
 kafka-consumer-group: "notification-service"
-pubsub-enabled: "true"
 pubsub-type: "kafka"
 topic-create-template: "notification-create-template"
 topic-update-template: "notification-update-template"
@@ -89,18 +82,7 @@ topic-send-email: "notification-send-email"
 topic-send-sms: "notification-send-sms"
 topic-email: "notification-email"
 topic-sms: "notification-sms"
-redis-db: "0"
-redis-consumer-group: "notification-service"
-redis-consumer-id: "notification-service-1"
-redis-retention-days: "7"
-redis-max-stream-length: "1000000"
-redis-cleanup-interval: "86400"
-otel-enabled: "false"
 otel-service-name: "notification"
-otel-service-version: "1.0.0"
-otel-metrics-enabled: "true"
-otel-sampler-arg: "1.0"
-prometheus-port: "9090"
 
 healthChecks:
   enabled: false
@@ -124,21 +106,15 @@ env: |
     value: {{ index .Values "context-path" | default (printf "/%s" .Values.ingress.context) | quote }}
 
   # ── Tenant / schema separation ───────────────────────────────────────────
-  # consume account-migration, migrate into the tenant schema
-  - name: TENANT_MIGRATION_ENABLED
-    value: {{ index .Values "tenant-migration-enabled" | quote }}
+  # the bundled tenant-migration 3.0 reads SCHEMA_SEPARATION_MODE, not TENANT_MIGRATION_ENABLED
   - name: SCHEMA_SEPARATION_MODE
-    value: {{ index .Values "schema-separation-mode" | quote }}
+    value: {{ index .Values "tenant-migration-enabled" | quote }}
   - name: SCHEMA_SEPARATION_TOPIC
     value: {{ index .Values "schema-separation-topic" | quote }}
 
   # ── App-level migrations ─────────────────────────────────────────────────
   - name: MIGRATION_FLYWAY_LOCATIONS
     value: {{ index .Values "migration-locations" | quote }}
-  - name: MIGRATION_SCRIPT_PATH
-    value: /opt/digit/migrate.sh
-  - name: MIGRATION_FLYWAY_BIN
-    value: /opt/flyway/flyway
   - name: MIGRATION_SCHEMA_TABLE
     value: {{ .Values.initContainers.dbMigration.schemaTable | quote }}
 
@@ -206,39 +182,12 @@ env: |
       secretKeyRef:
         key: password
         name: egov-notification-sms
-  - name: SMS_PROVIDER_CONTENT_TYPE
-    value: {{ index .Values "sms-content-type" | quote }}
 
-  # ── Message broker ───────────────────────────────────────────────────────
-  - name: MESSAGE_BROKER_ENABLED
-    value: {{ index .Values "message-broker-enabled" | quote }}
-  - name: MESSAGE_BROKER_TYPE
-    value: {{ index .Values "message-broker-type" | quote }}
-
-  # ── Kafka ────────────────────────────────────────────────────────────────
-  # tracer reads spring.kafka.bootstrap-servers; not mapped from KAFKA_BROKERS
-  - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
-    valueFrom:
-      configMapKeyRef:
-        name: egov-config
-        key: kafka-brokers
-  - name: KAFKA_BROKERS
-    valueFrom:
-      configMapKeyRef:
-        name: egov-config
-        key: kafka-brokers
-  - name: KAFKA_AUTO_CREATE_TOPICS_ENABLE
-    value: {{ index .Values "kafka-auto-create-topics" | quote }}
-  - name: KAFKA_PARTITION_COUNT
-    value: {{ index .Values "kafka-partitions" | quote }}
-  - name: KAFKA_REPLICATION_FACTOR
-    value: {{ index .Values "kafka-replication-factor" | quote }}
+  # ── Kafka (brokers come from common's SPRING_KAFKA_BOOTSTRAP_SERVERS) ───
   - name: KAFKA_CONSUMER_GROUP
     value: {{ index .Values "kafka-consumer-group" | quote }}
 
   # ── PubSub ───────────────────────────────────────────────────────────────
-  - name: PUBSUB_ENABLED
-    value: {{ index .Values "pubsub-enabled" | quote }}
   - name: PUBSUB_TYPE
     value: {{ index .Values "pubsub-type" | quote }}
 
@@ -253,50 +202,15 @@ env: |
     value: {{ index .Values "topic-send-email" | quote }}
   - name: PUBSUB_TOPIC_SEND_SMS
     value: {{ index .Values "topic-send-sms" | quote }}
-  - name: EMAIL_TOPIC
+  - name: PUBSUB_TOPIC_CONSUME_EMAIL
     value: {{ index .Values "topic-email" | quote }}
-  - name: SMS_TOPIC
+  - name: PUBSUB_TOPIC_CONSUME_SMS
     value: {{ index .Values "topic-sms" | quote }}
-
-  # ── Redis ────────────────────────────────────────────────────────────────
-  - name: REDIS_ADDRESS
-    valueFrom:
-      configMapKeyRef:
-        name: egov-config
-        key: redis-address
-  - name: REDIS_PASSWORD
-  - name: REDIS_DB
-    value: {{ index .Values "redis-db" | quote }}
-  - name: REDIS_CONSUMER_GROUP
-    value: {{ index .Values "redis-consumer-group" | quote }}
-  - name: REDIS_CONSUMER_ID
-    value: {{ index .Values "redis-consumer-id" | quote }}
-  - name: REDIS_RETENTION_DAYS
-    value: {{ index .Values "redis-retention-days" | quote }}
-  - name: REDIS_MAX_STREAM_LENGTH
-    value: {{ index .Values "redis-max-stream-length" | quote }}
-  - name: REDIS_CLEANUP_INTERVAL
-    value: {{ index .Values "redis-cleanup-interval" | quote }}
 
   # ── Observability (OpenTelemetry) ────────────────────────────────────────
   # span switch is MANAGEMENT_TRACING_EXPORT_ENABLED, not MANAGEMENT_TRACING_ENABLED
-  - name: OTEL_ENABLED
-    value: {{ index .Values "otel-enabled" | quote }}
   - name: OTEL_SERVICE_NAME
     value: {{ index .Values "otel-service-name" | quote }}
-  - name: OTEL_SERVICE_VERSION
-    value: {{ index .Values "otel-service-version" | quote }}
-  - name: OTEL_METRICS_ENABLED
-    value: {{ index .Values "otel-metrics-enabled" | quote }}
-  - name: PROMETHEUS_PORT
-    value: {{ index .Values "prometheus-port" | quote }}
-  - name: OTEL_TRACES_SAMPLER_ARG
-    value: {{ index .Values "otel-sampler-arg" | quote }}
-  - name: OTEL_EXPORTER_OTLP_ENDPOINT
-    valueFrom:
-      configMapKeyRef:
-        name: egov-config
-        key: otel-exporter-otlp-endpoint
   - name: MANAGEMENT_TRACING_EXPORT_ENABLED
     value: {{ index .Values "tracing-export-enabled" | quote }}
   - name: MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT
