@@ -247,6 +247,6 @@ config:
   # Sessions, login attempts, leases and the audit stream live in Redis. The
   # platform Redis (charts/backbone-services/redis) has no password; the BFF
   # takes no Redis credential either.
-  REDIS_HOST: "redis.backbone"
+  REDIS_HOST: "valkey.backbone"   # Valkey (replaces Redis, same protocol)
   REDIS_PORT: "6379"
   CACHE_PREFIX: "digit-identity"

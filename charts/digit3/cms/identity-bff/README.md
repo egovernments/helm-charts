@@ -21,7 +21,7 @@ helm install identity-bff digit3-cms/identity-bff -n egov -f values.yaml \
 ```
 
 Needs: a Keycloak reachable at `identity.keycloak` (service/namespace/port) with the BFF's clients
-configured, Redis (`REDIS_HOST`, default `redis.backbone`), and DIGIT's egov-user, egov-otp and
+configured, Valkey/Redis (`REDIS_HOST`, default `valkey.backbone`), and DIGIT's egov-user, egov-otp and
 MDMS. The chart **refuses to render** without `global.domain` (or `identity.publicUrl`) and
 without the required secrets.
 
@@ -73,7 +73,7 @@ These derived variables are refused under `config:` - set `identity.*` instead.
 | `DIGIT_MDMS_*_URL` | MDMS v2 endpoints (via gateway) | `http://gateway.egov:8080/mdms-v2/...` |
 | `DIGIT_ADMIN_USERNAME` / `DIGIT_ADMIN_TENANT_ID` | ACCOUNT_ADMIN employee; blank tenant -> `egov-config/state-level-tenant-id` | `ADMIN` / `""` |
 | `ONBOARDING_WORKER_ENABLED` / `PGR_ONBOARDING_WORKER_URL` | Onboarding worker | `false` / `http://pgr-services.egov:8080/pgr-services` |
-| `REDIS_HOST` / `REDIS_PORT` / `CACHE_PREFIX` | Sessions, leases, audit stream | `redis.backbone` / `6379` / `digit-identity` |
+| `REDIS_HOST` / `REDIS_PORT` / `CACHE_PREFIX` | Sessions, leases, audit stream | `valkey.backbone` / `6379` / `digit-identity` |
 
 ### Secrets
 
