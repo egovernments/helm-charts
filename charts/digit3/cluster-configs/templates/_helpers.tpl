@@ -5,8 +5,10 @@
 */ -}}
 {{- define "cc.checkUnique" -}}
 {{- $kind := .kind -}}
+{{- $skip := .skip | default list -}}
 {{- $seen := dict -}}
 {{- range $key, $item := .items -}}
+  {{- if has $key $skip -}}{{- continue -}}{{- end -}}
   {{- if and $item.data (gt (len (omit $item "name" "namespace" "type" "data")) 0) -}}
     {{- fail (printf "cluster-configs: %s %q mixes data: with top-level keys - put all data under data:, or none" $kind $key) -}}
   {{- end -}}

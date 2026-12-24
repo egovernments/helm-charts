@@ -1,0 +1,30 @@
+{{- /*
+  External-DB Service + Endpoints. Renders only when cluster-configs.db.db-ips is set
+  (a managed DB reached by IP, e.g. Azure Flexible Server). In-cluster DBs address the
+  pod Service directly and leave db-ips unset, so nothing renders.
+*/ -}}
+{{- with index .Values "cluster-configs" "db" }}
+{{- if index . "db-ips" }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .name }}
+  namespace: {{ .namespace }}
+spec:
+  type: ClusterIP
+  ports:
+  - port: {{ .port }}
+    targetPort: {{ .targetPort }}
+---
+apiVersion: v1
+kind: Endpoints
+metadata:
+  name: {{ .name }}
+  namespace: {{ .namespace }}
+subsets:
+- addresses:
+{{ toYaml (index . "db-ips") | indent 4 }}
+  ports:
+  - port: {{ .targetPort }}
+{{- end }}
+{{- end }}

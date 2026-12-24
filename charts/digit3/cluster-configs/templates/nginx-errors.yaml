@@ -1,0 +1,31 @@
+{{- /*
+  Optional custom error-page ingress. OFF by default; set nginx-errors.enabled: true.
+*/ -}}
+{{- with index .Values "cluster-configs" "nginx-errors" -}}
+{{- if .enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    cert-manager.io/cluster-issuer: {{ index $.Values "cluster-configs" "root-ingress" "cert-issuer" }}
+    kubernetes.io/ingress.class: nginx
+  name: {{ .name }}
+  namespace: {{ .namespace }}
+spec:
+  rules:
+  - host: {{ $.Values.global.domain }}
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: {{ .serviceName }}
+            port:
+              number: {{ .servicePort }}
+  tls:
+  - hosts:
+    - {{ $.Values.global.domain }}
+    secretName: {{ $.Values.global.domain }}-tls-certs
+{{- end -}}
+{{- end -}}

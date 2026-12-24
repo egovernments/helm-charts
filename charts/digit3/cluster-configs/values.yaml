@@ -13,6 +13,34 @@
 #           api-key: "<value>"           # base64-encoded automatically
 cluster-configs:
 
+  # ── Cluster RBAC ──────────────────────────────────────────────────────────
+  # Cluster-scoped ClusterRoles/Bindings (templates/rbac.yaml). OFF by default;
+  # exactly one install per cluster (the egov/root one) sets this true. Optional
+  # per-namespace RoleBindings render from the `rbac` list (see README).
+  cluster-roles:
+    enabled: false
+
+  # ── External DB Service ───────────────────────────────────────────────────
+  # Service + Endpoints for a managed DB reached by IP (templates/db-service.yaml).
+  # Renders only when db-ips is set; in-cluster DBs leave it unset.
+  db:
+    name: db-service
+    namespace: egov
+    port: 5432
+    targetPort: 5432
+
+  # ── nginx custom error pages ──────────────────────────────────────────────
+  nginx-errors:
+    enabled: false
+    name: nginx-errors
+    namespace: egov
+    serviceName: nginx-errors
+    servicePort: 80
+
+  # Secret keys owned by a dedicated template (templates/kargo-secret.yaml) and
+  # skipped by the generic secrets renderer.
+  secretsRawKeys: [ kargo ]
+
   # ── Namespaces ────────────────────────────────────────────────────────────
   # OFF by default; a product sets create: true, values: [ <ns> ].
   namespaces:
