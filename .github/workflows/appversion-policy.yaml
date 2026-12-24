@@ -31,11 +31,20 @@ jobs:
         run: |
           set -euo pipefail
 
-          # Allowed production tags:
+          # First-party (DIGIT-built) charts must pin a production tag:
           #   master-<commit>[-<n>]         e.g. master-b66f90b, master-b66f90b-2
           #   <release>/<semver>            e.g. v1.2.0, 1.2.0, 0.23.0, v0.58.22, v1.2.0-rc1
           MASTER_RE='^master-[0-9a-f]{7,40}(-[0-9]+)?$'
           SEMVER_RE='^v?[0-9]+\.[0-9]+\.[0-9]+([.+_-][0-9A-Za-z.+_-]+)?$'
+
+          # Third-party/upstream charts (backbone vendor images: MinIO RELEASE.*, CNPG
+          # 18-standard-trixie, elasticsearch 1.0, ...) carry the vendor's own version,
+          # which is not a DIGIT build tag. For those we only forbid dev-ish tags; the
+          # vendor version itself is accepted. First-party membership is taken from the
+          # licence registry (licences.yaml first_party list).
+          DEV_RE='(^|[-_/.])(dev|feature|snapshot|latest|dirty|local|SNAPSHOT)([-_/.]|$)'
+          FIRST_PARTY=$(awk '/^first_party:/{f=1;next} /^[A-Za-z_]+:/{f=0} f&&/^[[:space:]]*-[[:space:]]*/{sub(/^[[:space:]]*-[[:space:]]*/,"");print}' licences.yaml)
+          is_first_party() { printf '%s\n' "$FIRST_PARTY" | grep -qxF "$1"; }
 
           # map changed files -> chart directories (same rule as chart-ci / chart-image-check)
           : > /tmp/targets.txt
@@ -63,11 +72,23 @@ jobs:
               continue
             fi
 
-            if [[ "$av" =~ $MASTER_RE || "$av" =~ $SEMVER_RE ]]; then
-              echo "ok    $dir appVersion='$av'"
+            key="${dir#charts/}"
+            if is_first_party "$key"; then
+              # DIGIT-built image: must be a production release tag or master-<commit>.
+              if [[ "$av" =~ $MASTER_RE || "$av" =~ $SEMVER_RE ]]; then
+                echo "ok    $dir (first-party) appVersion='$av'"
+              else
+                echo "::error file=$cy::$dir: appVersion '$av' is not a production tag. Use a release tag or master-<commit> (not a dev-*/feature/snapshot tag). Dev images are a deploy-time override (global.mode: dev + image.tag), not a release. See docs/release-sop.md section 1."
+                rc=1
+              fi
             else
-              echo "::error file=$cy::$dir: appVersion '$av' is not a production tag. Use a release tag or master-<commit> (not a dev-*/feature/snapshot tag). Dev images are a deploy-time override (global.mode: dev + image.tag), not a release. See docs/release-sop.md section 1."
-              rc=1
+              # Third-party/upstream image: accept the vendor version, reject only dev-ish tags.
+              if [[ "$av" =~ $DEV_RE ]]; then
+                echo "::error file=$cy::$dir: appVersion '$av' looks like a dev/snapshot tag. Pin the upstream vendor release version. See docs/release-sop.md section 1."
+                rc=1
+              else
+                echo "ok    $dir (third-party) appVersion='$av'"
+              fi
             fi
           done < /tmp/targets.txt
 
