@@ -1,0 +1,54 @@
+# Layer 3b - OPTIONAL observability package: Grafana and Loki, both AGPL-3.0.
+#
+# NOT part of DIGIT Core (Apache-2.0): Core never needs them, no Core chart depends on them, and
+# nothing here is installed unless the environment file opts in:
+#
+#   observability:
+#     enabled: true            # default false
+#   grafana: {chart-version: 7.3.0, ...}   # grafana/grafana 7.3.0 = Grafana 10.3.1 (AGPL-3.0)
+#   loki:    {chart-version: 6.6.4, ...}   # grafana/loki 6.6.4 = Loki 3.0.0 (AGPL-3.0)
+#
+# The images are the upstream ones (pulled from Grafana Labs, not mirrored by eGov). Dashboards and
+# data sources provisioned through Grafana's normal configuration are not modifications of
+# Grafana; patching its code or adding custom plugins needs a separate licence review.
+# Loki never brings MinIO (AGPL-3.0) back: minio.enabled is forced to false below.
+# Metabase (AGPL-3.0) is not deployed by these helmfiles.
+bases:
+  - _environment.yaml.gotmpl
+---
+{{- /* Values of one release = its block in the env file (+ secrets file), without the keys
+       only the helmfile uses. */ -}}
+{{- define "release-values" -}}
+{{- toYaml (omit (.v | get .r dict) "chart-version" "enabled") -}}
+{{- end -}}
+{{- define "chart-version" -}}
+{{- required (printf "%s.chart-version is missing in the environment file (observability.enabled is true)" .r) (.v | get (printf "%s.chart-version" .r) "") -}}
+{{- end -}}
+{{- $v := .Values }}
+{{- if not ($v | get "observability.enabled" false) }}
+releases: []
+{{- else }}
+repositories:
+  - name: grafana
+    url: https://grafana.github.io/helm-charts
+releases:
+{{- /* After the monitoring layer (kube-prometheus-stack provides the ServiceMonitor CRDs):
+       digit-helmfile runs the layers in order, Argo CD by wave. */}}
+{{- range $r := list
+      (dict "name" "loki"    "chart" "grafana/loki")
+      (dict "name" "grafana" "chart" "grafana/grafana") }}
+  - name: {{ $r.name }}
+    namespace: monitoring
+    chart: {{ $r.chart }}
+    version: {{ include "chart-version" (dict "v" $v "r" $r.name) }}
+    installed: {{ $v | get (printf "%s.enabled" $r.name) true }}
+    labels: {layer: observability, wave: "9", licence: AGPL-3.0}
+    values:
+      - {{ include "release-values" (dict "v" $v "r" $r.name) | nindent 8 }}
+    {{- if eq $r.name "loki" }}
+      # Never MinIO (AGPL-3.0): Loki keeps its chunks on its own filesystem volume.
+      - minio:
+          enabled: false
+    {{- end }}
+{{- end }}
+{{- end }}

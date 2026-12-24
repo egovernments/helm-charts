@@ -62,13 +62,17 @@ releases:
        - elasticsearch-data shares the masters' wave: the masters only turn Ready (cluster green)
          once data nodes have joined.
        - a release with an Ingress is never in an earlier wave than ingress-nginx: an Ingress stays
-         Progressing until ingress-nginx gives it an address (minio has the console Ingress). */}}
+         Progressing until ingress-nginx gives it an address (seaweedfs has the optional S3 Ingress).
+       Apache-2.0 backbone: valkey (BSD-3-Clause) replaces redis, seaweedfs (Apache-2.0) replaces
+       minio, openbao (MPL-2.0) replaces vault. The old releases are no longer managed here:
+       uninstall them after the switch (helm -n backbone uninstall redis minio; helm -n vault
+       uninstall vault). */}}
 {{- range $r := list
       (dict "name" "cert-manager"         "wave" "1" "needs" "egov/cluster-configs")
       (dict "name" "ingress-nginx"        "wave" "2" "needs" "backbone/cert-manager")
-      (dict "name" "redis"                "wave" "1" "needs" "egov/cluster-configs" "common" true)
+      (dict "name" "valkey"               "wave" "1" "needs" "egov/cluster-configs" "common" true)
       (dict "name" "kafka-kraft"          "wave" "1" "needs" "egov/cluster-configs")
-      (dict "name" "minio"                "wave" "2" "needs" "egov/cluster-configs" "common" true)
+      (dict "name" "seaweedfs"            "wave" "2" "needs" "egov/cluster-configs")
       (dict "name" "elasticsearch-master" "wave" "1" "needs" "egov/cluster-configs" "createonly" "elasticsearch-master-certs")
       (dict "name" "elasticsearch-data"   "wave" "1" "needs" "backbone/elasticsearch-master")
       (dict "name" "kibana"               "wave" "3" "needs" "backbone/elasticsearch-data" "common" true)
@@ -99,13 +103,13 @@ releases:
       - {{ include "release-values" (merge (dict "v" $v "r" $r.name "ns" "backbone") (pick $r "common")) | nindent 8 }}
 {{- end }}
 {{- end }}
-  # Vault starts sealed and empty: the postsync hook initialises/unseals it and writes the
+  # OpenBao starts sealed and empty: the postsync hook initialises/unseals it and writes the
   # AppRole the core services (otp, individual) log in with. Idempotent.
-  - name: vault
-    namespace: vault
-    chart: digit3-backbone/vault
-    version: {{ include "chart-version" (dict "v" $v "r" "vault") }}
-    installed: {{ $v | get "vault.enabled" true }}
+  - name: openbao
+    namespace: openbao
+    chart: digit3-backbone/openbao
+    version: {{ include "chart-version" (dict "v" $v "r" "openbao") }}
+    installed: {{ $v | get "openbao.enabled" true }}
     labels: {layer: backbone, wave: "1"}
     needs: [egov/cluster-configs]
     wait: false
@@ -113,6 +117,9 @@ releases:
       - events: ["postsync"]
         showlogs: true
         command: bash
-        args: [../scripts/vault-bootstrap.sh, vault, egov]
+        args: [../scripts/openbao-bootstrap.sh, openbao, egov]
     values:
-      - {{ include "release-values" (dict "v" $v "r" "vault" "ns" "vault") | nindent 8 }}
+      # the bootstrap script keeps the unseal key in this Secret; the pod unseals itself on restart
+      - autoUnseal:
+          secretName: openbao-unseal
+      - {{ include "release-values" (dict "v" $v "r" "openbao" "ns" "openbao") | nindent 8 }}

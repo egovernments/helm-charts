@@ -75,9 +75,9 @@ Platform services, reachable by in-cluster DNS (the same values are in `egov-con
 | Kong (API gateway) | `http://kong-proxy.egov:8000` |
 | Keycloak | `http://keycloak.egov.svc.cluster.local:8080/keycloak` |
 | Kafka | `kafka-kraft-controller-headless.backbone:9092` |
-| Redis | `redis.backbone:6379` |
-| MinIO (S3) | `minio-svc.backbone:9000` |
-| Vault | `vault.vault:8200` |
+| Valkey (Redis protocol) | `valkey.backbone:6379` |
+| SeaweedFS (S3) | `seaweedfs.backbone:8333` |
+| OpenBao (Vault API) | `openbao.openbao:8200` |
 
 A product helmfile **must**:
 1. Use packaged charts from a Helm repository, each with a pinned `version`, or unpackaged charts from the same repo as the helmfile, pinned by `ref`.

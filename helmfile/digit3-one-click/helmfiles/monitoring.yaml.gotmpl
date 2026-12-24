@@ -1,5 +1,8 @@
 # Layer 3 - monitoring: community charts as published by their communities, plus the DIGIT
 # blackbox exporter (helm.digit.org/digit3/backbone). Jaeger stores traces in Elasticsearch.
+# All Apache-2.0 (Prometheus, kube-prometheus-stack, OpenTelemetry Collector, Jaeger, blackbox).
+# Grafana and Loki (AGPL-3.0) are NOT part of this layer: they are the optional observability
+# package, helmfiles/observability.yaml.gotmpl (off unless the env file sets observability.enabled).
 bases:
   - _environment.yaml.gotmpl
 ---
@@ -20,8 +23,6 @@ repositories:
     url: https://helm.digit.org/digit3/backbone
   - name: prometheus-community
     url: https://prometheus-community.github.io/helm-charts
-  - name: grafana
-    url: https://grafana.github.io/helm-charts
   - name: jaegertracing
     url: https://jaegertracing.github.io/helm-charts
   - name: open-telemetry
@@ -31,8 +32,6 @@ releases:
        the other charts' ServiceMonitors need, so they wait for it (helmfile needs, Argo CD wave). */}}
 {{- range $r := list
       (dict "name" "kube-prometheus-stack" "chart" "prometheus-community/kube-prometheus-stack" "wave" "7")
-      (dict "name" "loki"                  "chart" "grafana/loki"                              "wave" "8" "needs" "monitoring/kube-prometheus-stack")
-      (dict "name" "grafana"               "chart" "grafana/grafana"                           "wave" "8" "needs" "monitoring/kube-prometheus-stack")
       (dict "name" "open-telemetry"        "chart" "open-telemetry/opentelemetry-collector"    "wave" "8" "needs" "monitoring/kube-prometheus-stack")
       (dict "name" "jaeger"                "chart" "jaegertracing/jaeger"                      "wave" "8" "needs" "monitoring/kube-prometheus-stack")
       (dict "name" "blackbox"              "chart" "digit3-backbone/prometheus-blackbox-exporter" "wave" "8" "needs" "monitoring/kube-prometheus-stack") }}
