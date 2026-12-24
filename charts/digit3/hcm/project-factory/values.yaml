@@ -16,6 +16,8 @@ ingress:
   gateway: true
   context: "project-factory"   # app serves under CONTEXT_PATH (default /project-factory)
 
+# In dev mode, use the HCMNXT repositories for explicitly tagged develop builds.
+useHcmnxtImages: false
 image:
   repository: "project-factory"
 replicas: 1
