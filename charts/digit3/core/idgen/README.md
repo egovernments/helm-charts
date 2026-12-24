@@ -59,7 +59,6 @@ The servlet context path is fixed in the application image (`/idgen`); the gatew
 | Key | Env var | Description | Default |
 |---|---|---|---|
 | `idgen-timezone` | `IDGEN_TIMEZONE` | Zone for `{DATE:*}` rendering and sequence scope keys | `UTC` |
-| `flyway-enabled` | `SPRING_FLYWAY_ENABLED` | App-boot Flyway (off; migration runs in the init container) | `false` |
 
 ### Template lifecycle events
 
@@ -80,14 +79,13 @@ The servlet context path is fixed in the application image (`/idgen`); the gatew
 
 | Key | Env var | Description | Default |
 |---|---|---|---|
-| `tenant-migration-enabled` | `TENANT_MIGRATION_ENABLED` | Consume tenant-migration events | `true` |
+| `tenant-migration-enabled` | `TENANT_MIGRATION_ENABLED` | Schema per tenant; `false` serves every tenant from `public` (app and init container) | `true` |
 | `tenant-migration-delete-topic` | `TENANT_MIGRATION_DELETE_TOPIC` | Account's tenant-delete topic; the tenant's schema is dropped on delete | `account-delete-tenant` |
 | `tenant-migration-delete-mode` | `DIGIT_TENANTMIGRATION_DELETE_MODE` | On tenant delete: `RENAME` (keep as `deleted_<epoch>_<code>`, drop after the grace period), `RETAIN` or `DROP` | `RENAME` |
 | `tenant-migration-delete-grace-period` | `DIGIT_TENANTMIGRATION_DELETE_GRACEPERIOD` | How long a renamed schema is kept | `30d` |
 | `tenant-migration-reconcile-interval` | `DIGIT_TENANTMIGRATION_RECONCILE_INTERVAL` | Periodic re-check of every tenant | `15m` |
 | `tenant-migration-token-url`, `tenant-migration-client-id`, `tenant-migration-client-secret-name` | `ACCOUNT_TOKEN_URL`/`_CLIENT_ID`/`_CLIENT_SECRET` (init), `DIGIT_TENANTMIGRATION_ACCOUNT_TOKENURL`/`_CLIENTID`/`_CLIENTSECRET` (app) | Platform-realm client-credentials token for listing tenants; needed only with account's `platform-auth-enabled: "true"`. Secret key `client-secret`. Blank URL = no token | `""` |
 | - | `DIGIT_TENANTMIGRATION_ACCOUNT_HOST` | Account's base URL (`egov-service-host` / `account`) for tenant-migration's periodic reconcile, delete check and migrate-on-miss | from configmap |
-| `schema-separation-mode` | `SCHEMA_SEPARATION_MODE` | Per-tenant schema isolation | `true` |
 | `tenant-migration-consumer-group` | `TENANT_MIGRATION_CONSUMER_GROUP` | Migration consumer group | `idgen` |
 
 ### Migrations (init container)
@@ -111,7 +109,7 @@ These are injected from `cluster-configs` resources and must exist in the target
 
 | Env var | Source |
 |---|---|
-| `SPRING_KAFKA_BOOTSTRAP_SERVERS` | `egov-config` / `kafka-brokers` |
+| `SPRING_KAFKA_BOOTSTRAP_SERVERS`, `SPRING_FLYWAY_ENABLED` (`false`) | `egov-config` / `kafka-brokers` (common chart) |
 | `SPRING_DATA_REDIS_HOST` | `egov-config` / `redis-host` |
 | `SPRING_DATA_REDIS_PORT` | `egov-config` / `redis-port` |
 | `MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT` | `egov-config` / `otel-tracing-export-otlp-endpoint` |
