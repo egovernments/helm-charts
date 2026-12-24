@@ -1,1 +1,9 @@
+{{- /* Merge service overrides before reading the tag that Kargo writes. */ -}}
+{{- $_ := include "common.name" . -}}
+{{- $image := .Values.image -}}
+{{- if and .Values.useHcmnxtImages (eq .Values.global.mode "dev") -}}
+  {{- if and (eq $image.repository "resource-generator") (hasPrefix "develop-" (default "" $image.tag)) -}}
+    {{- $_ := set $image "repository" "hcmnxt-resource-generator" -}}
+  {{- end -}}
+{{- end -}}
 {{- template "common.deployment" . -}}
