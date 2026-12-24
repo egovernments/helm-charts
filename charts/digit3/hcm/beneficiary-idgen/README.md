@@ -20,3 +20,11 @@ The `common` chart supplies database and Kafka settings from `egov-config` and d
 | `extraEnv.app` | Additional application settings. |
 
 Kargo sets the chart version and both image tags during promotion.
+
+## HCMNXT development images
+
+`useHcmnxtImages` defaults to `false`. Set it to `true` with `global.mode: dev` for HCMNXT builds.
+Kargo supplies the same `develop-<commit>` tag for `image.tag` and `initContainers.dbMigration.image.tag`.
+The chart then selects `hcmnxt-beneficiary-idgen` and `hcmnxt-beneficiary-idgen-db`.
+Production images and custom repositories stay unchanged.
+For rollback, restore the previous chart and its matching image tags together.
