@@ -34,9 +34,9 @@ boundary-management:
   dbSchema: "public"
 ```
 
-Shared infrastructure endpoints (database host, Kafka, Redis, service FQDN) are **not** set here - they come from the `egov-config` / `egov-service-host` ConfigMaps and secrets managed by the `cluster-configs` chart. App-specific settings (locale, modules, bulk-relationship tuning) live in this chart and are overridable per environment.
+Shared infrastructure endpoints (database, Kafka, Redis, service hosts) are **not** set here - they come from the `egov-config` / `egov-service-host` ConfigMaps and secrets managed by the `cluster-configs` chart. App-specific settings (locale, modules, bulk-relationship tuning) live in this chart and are overridable per environment.
 
-This is a Node.js app: `appType` is left blank so the common chart does not inject the Spring env block. Defaults in the app's `src/server/config/index.ts` already target the digit3 paths, so only hosts and app-level toggles are set here.
+This is a Node.js app: `appType: node` makes the common chart inject the `DB_*` env (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_DATASOURCE_URL`) instead of the Spring env block. Defaults in the app's `src/server/config/index.ts` already target the digit3 paths, so only hosts and app-level toggles are set here.
 
 ## Parameters
 
@@ -47,7 +47,7 @@ This is a Node.js app: `appType` is left blank so the common chart does not inje
 | `replicas` | Number of pods | `1` |
 | `image.repository` | Backend image name | `boundary-management` |
 | `httpPort` | Container + service port (`APP_PORT`) | `8080` (from common) |
-| `appType` | Blank so the common chart skips the Spring env block | `""` |
+| `appType` | `node`: the common chart injects the `DB_*` env, not the Spring env block | `node` |
 | `tracing-enabled` | Enable app tracing | `false` |
 | `healthChecks.enabled` | Enable liveness/readiness probes (no dedicated health route yet) | `false` |
 | `resources` | Container requests/limits; memory limit sits above the image's 2048 MB Node heap cap | requests `150m` / `512Mi`, limits `1` / `2.5Gi` |
@@ -105,10 +105,9 @@ These are injected from `cluster-configs` resources and must exist in the target
 
 | Env var | Source |
 |---|---|
-| `EGOV_HOST` | `egov-config` / `egov-services-fqdn-name` |
-| `EGOV_BOUNDARY_HOST` | `egov-service-host` / `boundary-java` |
-| `EGOV_FILESTORE_SERVICE_HOST` | `egov-service-host` / `filestore-java` |
-| `EGOV_LOCALIZATION_HOST` | `egov-service-host` / `localization-java` |
+| `EGOV_BOUNDARY_HOST` | `egov-service-host` / `boundary` |
+| `EGOV_FILESTORE_SERVICE_HOST` | `egov-service-host` / `filestore` |
+| `EGOV_LOCALIZATION_HOST` | `egov-service-host` / `localization` |
 | `EGOV_MDMS_HOST` / `EGOV_MDMS_V2_HOST` | `egov-service-host` / `mdms-v2` |
 | `KAFKA_BROKER_HOST` | `egov-config` / `kafka-brokers` |
 | `REDIS_HOST` | `egov-config` / `redis-host` |

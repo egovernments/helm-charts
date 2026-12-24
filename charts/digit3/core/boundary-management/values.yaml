@@ -115,11 +115,6 @@ env: |
     value: {{ .Values.logLevel | quote }}
   - name: APP_MAX_DEBUG_CHAR
     value: {{ .Values.maxDebugChar | quote }}
-  - name: EGOV_HOST
-    valueFrom:
-      configMapKeyRef:
-        name: egov-config
-        key: egov-services-fqdn-name
   - name: DIGIT_CLIENT_ID
     value: {{ index .Values "digit-client-id" | quote }}
   {{- if .Values.defaultTenantId }}
