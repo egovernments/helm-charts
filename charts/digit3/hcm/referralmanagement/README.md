@@ -9,3 +9,11 @@ Set overrides under `referralmanagement` in the environment file. Use `serviceHo
 The default configuration disables pre-generated downloads and excludes Service Request from downloads. Verify the Individual API and configure encryption and object storage before enabling pre-generated downloads.
 
 Kargo sets the chart version and both image tags during promotion.
+
+## HCMNXT development images
+
+`useHcmnxtImages` defaults to `false`. Set it to `true` with `global.mode: dev` for HCMNXT builds.
+Kargo supplies the same `develop-<commit>` tag for `image.tag` and `initContainers.dbMigration.image.tag`.
+The chart then selects `hcmnxt-referralmanagement` and `hcmnxt-referralmanagement-db`.
+Production images and custom repositories stay unchanged.
+For rollback, restore the previous chart and its matching image tags together.

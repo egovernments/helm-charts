@@ -12,6 +12,8 @@ ingress:
   gateway: true
   context: "product"        # app hardcodes server.servlet.context-path=/product; kept in sync
 
+# In dev mode, use the HCMNXT repositories for explicitly tagged develop builds.
+useHcmnxtImages: false
 image:
   repository: "product"
 replicas: 1

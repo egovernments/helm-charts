@@ -2,6 +2,17 @@
 {{- printf "%s-config-%s" (include "common.name" . | trunc 48 | trimSuffix "-") (toJson .Values.browserConfig | sha256sum | trunc 7) -}}
 {{- end -}}
 {{- $_ := include "common.name" . -}}
+{{- $image := .Values.image -}}
+{{- if eq $image.repository "workbench-ui" -}}
+  {{- /* common.image uses appVersion in production and when dev has no tag. */ -}}
+  {{- $tag := .Chart.AppVersion -}}
+  {{- if eq .Values.global.mode "dev" -}}
+    {{- $tag = default .Chart.AppVersion $image.tag -}}
+  {{- end -}}
+  {{- if or (eq $tag .Chart.AppVersion) (and .Values.useHcmnxtImages (hasPrefix "develop-" $tag)) -}}
+    {{- $_ := set $image "repository" "hcmnxt-workbench-ui" -}}
+  {{- end -}}
+{{- end -}}
 apiVersion: v1
 kind: ConfigMap
 metadata:

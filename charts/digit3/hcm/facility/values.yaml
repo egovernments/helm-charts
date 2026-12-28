@@ -12,6 +12,8 @@ ingress:
   gateway: true
   context: "facility"       # app hardcodes server.servlet.context-path=/facility; kept in sync
 
+# In dev mode, use the HCMNXT repositories for explicitly tagged develop builds.
+useHcmnxtImages: false
 image:
   repository: "facility"
 replicas: 1

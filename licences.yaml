@@ -76,6 +76,7 @@ first_party:
 - digit3/hcm/facility
 - digit3/hcm/hcm-inbox
 - digit3/hcm/health-expense-calculator
+- digit3/hcm/health-notification-service
 - digit3/hcm/household
 - digit3/hcm/muster-roll
 - digit3/hcm/persister
