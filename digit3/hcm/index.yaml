@@ -3,7 +3,21 @@ entries:
   attendance:
     - apiVersion: v2
       appVersion: master-bacaafa
-      created: "2026-12-24T10:22:38.261023116Z"
+      created: "2026-12-28T13:03:27.533928885Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.5.0
+      description: Register field workers and record attendance for DIGIT 3 HCM.
+      digest: bffb5f86a160c9a9c11fb81fb2e6e80991c1dc045e9f2f4a7f44d0e595ed0ee9
+      name: attendance
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/hcm/attendance/attendance-3.1.0.tgz
+      version: 3.1.0
+    - apiVersion: v2
+      appVersion: master-bacaafa
+      created: "2026-12-28T13:03:27.533028364Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -18,7 +32,21 @@ entries:
   beneficiary-idgen:
     - apiVersion: v2
       appVersion: master-33154b2
-      created: "2026-12-24T10:22:38.268038453Z"
+      created: "2026-12-28T13:03:27.537974847Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.5.0
+      description: Allocate pools of beneficiary IDs for offline use in DIGIT 3 HCM.
+      digest: d7685b9099ae7fc5e33c5ea6bb605412316a50dbdb31f5b87745b89fa5addae1
+      name: beneficiary-idgen
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/hcm/beneficiary-idgen/beneficiary-idgen-3.1.0.tgz
+      version: 3.1.0
+    - apiVersion: v2
+      appVersion: master-33154b2
+      created: "2026-12-28T13:03:27.537162989Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -32,7 +60,7 @@ entries:
       version: 3.0.2
     - apiVersion: v2
       appVersion: master-33154b2
-      created: "2026-12-24T10:22:38.266227467Z"
+      created: "2026-12-28T13:03:27.536323539Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -46,7 +74,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: master-33154b2
-      created: "2026-12-24T10:22:38.262792057Z"
+      created: "2026-12-28T13:03:27.535098756Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -61,7 +89,7 @@ entries:
   census-service:
     - apiVersion: v2
       appVersion: master-33154b2
-      created: "2026-12-24T10:22:38.271210981Z"
+      created: "2026-12-28T13:03:27.539595589Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -75,7 +103,7 @@ entries:
       version: 3.1.0
     - apiVersion: v2
       appVersion: master-33154b2
-      created: "2026-12-24T10:22:38.269598094Z"
+      created: "2026-12-28T13:03:27.538758283Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -90,7 +118,7 @@ entries:
   dashboard-analytics:
     - apiVersion: v2
       appVersion: master-1e653dd
-      created: "2026-12-24T10:22:38.272800528Z"
+      created: "2026-12-28T13:03:27.54034847Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -105,7 +133,21 @@ entries:
   excel-ingestion:
     - apiVersion: v2
       appVersion: master-069bc77
-      created: "2026-12-24T10:22:38.277860388Z"
+      created: "2026-12-28T13:03:27.543771685Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.5.0
+      description: Generate and validate health campaign workbooks.
+      digest: 9ec34b3a2892176ad06369fdfb50d8ab00da63f8db009478b36af527ffaca54e
+      name: excel-ingestion
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/hcm/excel-ingestion/excel-ingestion-3.1.0.tgz
+      version: 3.1.0
+    - apiVersion: v2
+      appVersion: master-069bc77
+      created: "2026-12-28T13:03:27.542740931Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -119,7 +161,7 @@ entries:
       version: 3.0.2
     - apiVersion: v2
       appVersion: master-069bc77
-      created: "2026-12-24T10:22:38.27597043Z"
+      created: "2026-12-28T13:03:27.541749696Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -133,7 +175,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: master-069bc77
-      created: "2026-12-24T10:22:38.274345777Z"
+      created: "2026-12-28T13:03:27.541040851Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -148,7 +190,21 @@ entries:
   expense:
     - apiVersion: v2
       appVersion: master-bacaafa
-      created: "2026-12-24T10:22:38.279614615Z"
+      created: "2026-12-28T13:03:27.545247672Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.5.0
+      description: Manage payment bills and payment status for DIGIT 3 HCM.
+      digest: 29da57a07e8e03c9fba773816d3d99ff3c5fef67f4d9789b2f3600d5b4bdcc68
+      name: expense
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/hcm/expense/expense-3.1.0.tgz
+      version: 3.1.0
+    - apiVersion: v2
+      appVersion: master-bacaafa
+      created: "2026-12-28T13:03:27.544508972Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -163,7 +219,21 @@ entries:
   facility:
     - apiVersion: v2
       appVersion: master-c1dc738
-      created: "2026-12-24T10:22:38.283766278Z"
+      created: "2026-12-28T13:03:27.549851544Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.5.0
+      description: Facility (HCM) - facility master data and facility-project mapping for health campaigns.
+      digest: 79bea010f64983d30236e2b82ffe21ff97f9a5d7a0d20649319446f94b296816
+      name: facility
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/hcm/facility/facility-3.1.0.tgz
+      version: 3.1.0
+    - apiVersion: v2
+      appVersion: master-c1dc738
+      created: "2026-12-28T13:03:27.5482634Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -177,7 +247,7 @@ entries:
       version: 3.0.3
     - apiVersion: v2
       appVersion: master-c1dc738
-      created: "2026-12-24T10:22:38.282740692Z"
+      created: "2026-12-28T13:03:27.547491031Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -191,7 +261,7 @@ entries:
       version: 3.0.2
     - apiVersion: v2
       appVersion: master-c1dc738
-      created: "2026-12-24T10:22:38.281753122Z"
+      created: "2026-12-28T13:03:27.546715246Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -205,7 +275,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: master-c1dc738
-      created: "2026-12-24T10:22:38.280760116Z"
+      created: "2026-12-28T13:03:27.545993742Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -220,7 +290,7 @@ entries:
   hcm-inbox:
     - apiVersion: v2
       appVersion: master-1e653dd
-      created: "2026-12-24T10:22:38.284701383Z"
+      created: "2026-12-28T13:03:27.550597655Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -235,7 +305,21 @@ entries:
   health-expense-calculator:
     - apiVersion: v2
       appVersion: master-bacaafa
-      created: "2026-12-24T10:22:38.285640173Z"
+      created: "2026-12-28T13:03:27.552036066Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.5.0
+      description: Calculate campaign expenses and manage billing periods for DIGIT 3 HCM.
+      digest: bdf682d9c42ea84d9f5c635f4d9ed09f24240a4da207cb548a442869a1bb704a
+      name: health-expense-calculator
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/hcm/health-expense-calculator/health-expense-calculator-3.1.0.tgz
+      version: 3.1.0
+    - apiVersion: v2
+      appVersion: master-bacaafa
+      created: "2026-12-28T13:03:27.551312459Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -247,10 +331,39 @@ entries:
       urls:
         - https://helm.digit.org/digit3/hcm/health-expense-calculator/health-expense-calculator-3.0.0.tgz
       version: 3.0.0
+  health-notification-service:
+    - apiVersion: v2
+      appVersion: master-33154b2
+      created: "2026-12-28T13:03:27.552741756Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.5.0
+      description: Schedule notifications for DIGIT 3 HCM events.
+      digest: dd26e79f32bdf0a1b43d73316922660cd3e5b9de648db81ff9cc6b17c3295393
+      name: health-notification-service
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/hcm/health-notification-service/health-notification-service-3.0.0.tgz
+      version: 3.0.0
   household:
     - apiVersion: v2
       appVersion: master-33154b2
-      created: "2026-12-24T10:22:38.289978265Z"
+      created: "2026-12-28T13:03:27.556178311Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.5.0
+      description: Manage households and their members for DIGIT 3 HCM.
+      digest: 5e734c50f731e2c1844feb3783116f6fad233c878dd792e17a1bc7e9a1c1db84
+      name: household
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/hcm/household/household-3.1.0.tgz
+      version: 3.1.0
+    - apiVersion: v2
+      appVersion: master-33154b2
+      created: "2026-12-28T13:03:27.555031204Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -264,7 +377,7 @@ entries:
       version: 3.0.2
     - apiVersion: v2
       appVersion: master-33154b2
-      created: "2026-12-24T10:22:38.288978667Z"
+      created: "2026-12-28T13:03:27.554137113Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -278,7 +391,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: master-33154b2
-      created: "2026-12-24T10:22:38.287352155Z"
+      created: "2026-12-28T13:03:27.553418523Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -293,7 +406,21 @@ entries:
   muster-roll:
     - apiVersion: v2
       appVersion: master-bacaafa
-      created: "2026-12-24T10:22:38.290860353Z"
+      created: "2026-12-28T13:03:27.55761578Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.5.0
+      description: Calculate and approve attendance summaries for DIGIT 3 HCM.
+      digest: 6cdc74745cc4f132c21bd543e0cecde1e274dee2d79898ebec79f555ce0adfb1
+      name: muster-roll
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/hcm/muster-roll/muster-roll-3.1.0.tgz
+      version: 3.1.0
+    - apiVersion: v2
+      appVersion: master-bacaafa
+      created: "2026-12-28T13:03:27.556880185Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -308,7 +435,7 @@ entries:
   persister:
     - apiVersion: v2
       appVersion: master-3b238aa
-      created: "2026-12-24T10:22:38.293900166Z"
+      created: "2026-12-28T13:03:27.560091635Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -322,7 +449,7 @@ entries:
       version: 3.0.2
     - apiVersion: v2
       appVersion: master-3b238aa
-      created: "2026-12-24T10:22:38.292903943Z"
+      created: "2026-12-28T13:03:27.559245896Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -336,7 +463,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: master-3b238aa
-      created: "2026-12-24T10:22:38.291886024Z"
+      created: "2026-12-28T13:03:27.558420899Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -351,7 +478,7 @@ entries:
   plan-service:
     - apiVersion: v2
       appVersion: master-33154b2
-      created: "2026-12-24T10:22:38.295632038Z"
+      created: "2026-12-28T13:03:27.562179913Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -365,7 +492,7 @@ entries:
       version: 3.1.0
     - apiVersion: v2
       appVersion: master-33154b2
-      created: "2026-12-24T10:22:38.294749381Z"
+      created: "2026-12-28T13:03:27.5607871Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -380,7 +507,21 @@ entries:
   product:
     - apiVersion: v2
       appVersion: master-c1dc738
-      created: "2026-12-24T10:22:38.300477831Z"
+      created: "2026-12-28T13:03:27.565846611Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.5.0
+      description: Product (HCM) - product and product-variant master data for health campaigns.
+      digest: 7403285d3da7ad4a9b326c88df8a4dd32faafd315884679206e2b6aa54dad9d4
+      name: product
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/hcm/product/product-3.1.0.tgz
+      version: 3.1.0
+    - apiVersion: v2
+      appVersion: master-c1dc738
+      created: "2026-12-28T13:03:27.565123004Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -394,7 +535,7 @@ entries:
       version: 3.0.3
     - apiVersion: v2
       appVersion: master-c1dc738
-      created: "2026-12-24T10:22:38.299516743Z"
+      created: "2026-12-28T13:03:27.564373288Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -408,7 +549,7 @@ entries:
       version: 3.0.2
     - apiVersion: v2
       appVersion: master-c1dc738
-      created: "2026-12-24T10:22:38.298342116Z"
+      created: "2026-12-28T13:03:27.563626366Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -422,7 +563,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: master-c1dc738
-      created: "2026-12-24T10:22:38.297391609Z"
+      created: "2026-12-28T13:03:27.562901638Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -437,7 +578,21 @@ entries:
   project:
     - apiVersion: v2
       appVersion: master-b3e95cd
-      created: "2026-12-24T10:22:38.306027287Z"
+      created: "2026-12-28T13:03:27.57085751Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.5.0
+      description: Health campaign projects, facility and product links, and field operations.
+      digest: 1499ab1e3f0e7df034f65b301f2ed19c4899e086cc010d60c5c355827d2cb637
+      name: project
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/hcm/project/project-3.2.0.tgz
+      version: 3.2.0
+    - apiVersion: v2
+      appVersion: master-b3e95cd
+      created: "2026-12-28T13:03:27.570129065Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -451,7 +606,7 @@ entries:
       version: 3.1.2
     - apiVersion: v2
       appVersion: master-b3e95cd
-      created: "2026-12-24T10:22:38.305071537Z"
+      created: "2026-12-28T13:03:27.569358368Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -465,7 +620,7 @@ entries:
       version: 3.1.1
     - apiVersion: v2
       appVersion: master-b3e95cd
-      created: "2026-12-24T10:22:38.303085025Z"
+      created: "2026-12-28T13:03:27.56856696Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -479,7 +634,7 @@ entries:
       version: 3.1.0
     - apiVersion: v2
       appVersion: master-b3e95cd
-      created: "2026-12-24T10:22:38.302242281Z"
+      created: "2026-12-28T13:03:27.567218192Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -493,7 +648,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: master-b3e95cd
-      created: "2026-12-24T10:22:38.301376475Z"
+      created: "2026-12-28T13:03:27.566531901Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -508,7 +663,7 @@ entries:
   project-factory:
     - apiVersion: v2
       appVersion: master-product-2.2.1-76ce514
-      created: "2026-12-24T10:22:38.310066585Z"
+      created: "2026-12-28T13:03:27.574482034Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -522,7 +677,7 @@ entries:
       version: 3.0.3
     - apiVersion: v2
       appVersion: master-product-2.2.1-76ce514
-      created: "2026-12-24T10:22:38.309041694Z"
+      created: "2026-12-28T13:03:27.573259745Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -536,7 +691,7 @@ entries:
       version: 3.0.2
     - apiVersion: v2
       appVersion: master-product-2.2.1-76ce514
-      created: "2026-12-24T10:22:38.308008395Z"
+      created: "2026-12-28T13:03:27.572437601Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -550,7 +705,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: master-product-2.2.1-76ce514
-      created: "2026-12-24T10:22:38.307031088Z"
+      created: "2026-12-28T13:03:27.571653995Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -565,7 +720,21 @@ entries:
   referralmanagement:
     - apiVersion: v2
       appVersion: master-33154b2
-      created: "2026-12-24T10:22:38.313826387Z"
+      created: "2026-12-28T13:03:27.577633755Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.5.0
+      description: Manage referrals and side effects for DIGIT 3 HCM.
+      digest: a2016a62c41caf6310ef9aae0ff3a339f31f786c186c41a7c77b745100be6f80
+      name: referralmanagement
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/hcm/referralmanagement/referralmanagement-3.1.0.tgz
+      version: 3.1.0
+    - apiVersion: v2
+      appVersion: master-33154b2
+      created: "2026-12-28T13:03:27.57688422Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -579,7 +748,7 @@ entries:
       version: 3.0.2
     - apiVersion: v2
       appVersion: master-33154b2
-      created: "2026-12-24T10:22:38.312820226Z"
+      created: "2026-12-28T13:03:27.576151048Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -593,7 +762,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: master-33154b2
-      created: "2026-12-24T10:22:38.310921658Z"
+      created: "2026-12-28T13:03:27.575377076Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -608,7 +777,7 @@ entries:
   resource-generator:
     - apiVersion: v2
       appVersion: master-33154b2
-      created: "2026-12-24T10:22:38.315541415Z"
+      created: "2026-12-28T13:03:27.579006809Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -622,7 +791,7 @@ entries:
       version: 3.1.0
     - apiVersion: v2
       appVersion: master-33154b2
-      created: "2026-12-24T10:22:38.31469347Z"
+      created: "2026-12-28T13:03:27.578311474Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -637,7 +806,7 @@ entries:
   service-request:
     - apiVersion: v2
       appVersion: develop-356d103
-      created: "2026-12-24T10:22:38.318042708Z"
+      created: "2026-12-28T13:03:27.581685025Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -651,7 +820,7 @@ entries:
       version: 3.0.2
     - apiVersion: v2
       appVersion: develop-356d103
-      created: "2026-12-24T10:22:38.317189656Z"
+      created: "2026-12-28T13:03:27.580369968Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -665,7 +834,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: develop-356d103
-      created: "2026-12-24T10:22:38.316367548Z"
+      created: "2026-12-28T13:03:27.579669085Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -680,7 +849,21 @@ entries:
   stock:
     - apiVersion: v2
       appVersion: master-c1dc738
-      created: "2026-12-24T10:22:38.32355499Z"
+      created: "2026-12-28T13:03:27.586053257Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.5.0
+      description: Health campaign stock movements and stock reconciliation.
+      digest: 83652403bdee324f1e8ba66b18f178124f72c1f7a602b602b453c3a95bbfd89a
+      name: stock
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/hcm/stock/stock-3.2.0.tgz
+      version: 3.2.0
+    - apiVersion: v2
+      appVersion: master-c1dc738
+      created: "2026-12-28T13:03:27.585300476Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -694,7 +877,7 @@ entries:
       version: 3.1.2
     - apiVersion: v2
       appVersion: master-c1dc738
-      created: "2026-12-24T10:22:38.322646415Z"
+      created: "2026-12-28T13:03:27.584567155Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -708,7 +891,7 @@ entries:
       version: 3.1.1
     - apiVersion: v2
       appVersion: master-c1dc738
-      created: "2026-12-24T10:22:38.321665898Z"
+      created: "2026-12-28T13:03:27.583825291Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -722,7 +905,7 @@ entries:
       version: 3.1.0
     - apiVersion: v2
       appVersion: master-c1dc738
-      created: "2026-12-24T10:22:38.320709814Z"
+      created: "2026-12-28T13:03:27.583141493Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -736,7 +919,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: master-c1dc738
-      created: "2026-12-24T10:22:38.318912704Z"
+      created: "2026-12-28T13:03:27.582412538Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -750,8 +933,22 @@ entries:
       version: 3.0.0
   workbench-ui:
     - apiVersion: v2
+      appVersion: master-1e653dd
+      created: "2026-12-28T13:03:27.589453498Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.5.0
+      description: DIGIT 3 HCM Workbench and Campaign Manager web console.
+      digest: 9ceaf6069e1c655367a33403b7816ed3613009f500ec20bd5bda129ae99e8f65
+      name: workbench-ui
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/hcm/workbench-ui/workbench-ui-3.1.0.tgz
+      version: 3.1.0
+    - apiVersion: v2
       appVersion: develop-135d162
-      created: "2026-12-24T10:22:38.326214602Z"
+      created: "2026-12-28T13:03:27.5887229Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -765,7 +962,7 @@ entries:
       version: 3.0.2
     - apiVersion: v2
       appVersion: develop-135d162
-      created: "2026-12-24T10:22:38.32532163Z"
+      created: "2026-12-28T13:03:27.587731274Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -779,7 +976,7 @@ entries:
       version: 3.0.1
     - apiVersion: v2
       appVersion: develop-135d162
-      created: "2026-12-24T10:22:38.324341601Z"
+      created: "2026-12-28T13:03:27.586705778Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -794,7 +991,21 @@ entries:
   worker-registry:
     - apiVersion: v2
       appVersion: master-33154b2
-      created: "2026-12-24T10:22:38.327173588Z"
+      created: "2026-12-28T13:03:27.59092667Z"
+      dependencies:
+        - name: common
+          repository: https://helm.digit.org/digit3/common
+          version: 3.5.0
+      description: Manage campaign workers and their links to Individual records for DIGIT 3 HCM.
+      digest: ec3c87cccb19ccfbff8d6e94feda4d5867cfb47b8bacfd314de89f2f34f7c5d8
+      name: worker-registry
+      type: application
+      urls:
+        - https://helm.digit.org/digit3/hcm/worker-registry/worker-registry-3.1.0.tgz
+      version: 3.1.0
+    - apiVersion: v2
+      appVersion: master-33154b2
+      created: "2026-12-28T13:03:27.590198086Z"
       dependencies:
         - name: common
           repository: https://helm.digit.org/digit3/common
@@ -806,4 +1017,4 @@ entries:
       urls:
         - https://helm.digit.org/digit3/hcm/worker-registry/worker-registry-3.0.0.tgz
       version: 3.0.0
-generated: "2026-12-24T10:22:38.259041657Z"
+generated: "2026-12-28T13:03:27.53195738Z"
