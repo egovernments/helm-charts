@@ -3,8 +3,13 @@
 {{- end -}}
 {{- $_ := include "common.name" . -}}
 {{- $image := .Values.image -}}
-{{- if and .Values.useHcmnxtImages (eq .Values.global.mode "dev") -}}
-  {{- if and (eq $image.repository "workbench-ui") (hasPrefix "develop-" (default "" $image.tag)) -}}
+{{- if eq $image.repository "workbench-ui" -}}
+  {{- /* common.image uses appVersion in production and when dev has no tag. */ -}}
+  {{- $tag := .Chart.AppVersion -}}
+  {{- if eq .Values.global.mode "dev" -}}
+    {{- $tag = default .Chart.AppVersion $image.tag -}}
+  {{- end -}}
+  {{- if or (eq $tag .Chart.AppVersion) (and .Values.useHcmnxtImages (hasPrefix "develop-" $tag)) -}}
     {{- $_ := set $image "repository" "hcmnxt-workbench-ui" -}}
   {{- end -}}
 {{- end -}}
