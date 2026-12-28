@@ -71,6 +71,9 @@ first_party:
 - digit3/hcm/beneficiary-idgen
 - digit3/hcm/census-service
 - digit3/hcm/dashboard-analytics
+- digit3/hcm/dashboard-ui
+- digit3/hcm/egov-indexer
+- digit3/hcm/egov-notification-push
 - digit3/hcm/excel-ingestion
 - digit3/hcm/expense
 - digit3/hcm/facility
@@ -79,7 +82,9 @@ first_party:
 - digit3/hcm/health-notification-service
 - digit3/hcm/household
 - digit3/hcm/muster-roll
+- digit3/hcm/payments-ui
 - digit3/hcm/persister
+- digit3/hcm/pgr-services
 - digit3/hcm/plan-service
 - digit3/hcm/product
 - digit3/hcm/project

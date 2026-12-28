@@ -1,0 +1,24 @@
+{{- define "dashboard-ui.browserConfigName" -}}
+{{- printf "%s-config-%s" (include "common.name" .) (toJson .Values.browserConfig | sha256sum | trunc 7) -}}
+{{- end -}}
+{{- $_ := include "common.name" . -}}
+{{- $image := .Values.image -}}
+{{- if and .Values.useHcmnxtImages (eq .Values.global.mode "dev") (eq $image.repository .Chart.Name) (hasPrefix "develop-" (default "" $image.tag)) -}}
+  {{- $_ := set $image "repository" (printf "hcmnxt-%s" .Chart.Name) -}}
+{{- end -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "dashboard-ui.browserConfigName" . }}
+  namespace: {{ include "common.namespace" . }}
+data:
+  globalConfigs.js: |
+    (() => {
+      const values = {{ .Values.browserConfig | toJson }};
+      window.globalConfigs = { getConfig: (key) => values[key] };
+    })();
+---
+{{ include "common.deployment" . }}
+---
+{{ include "common.service" . }}
+{{ include "common.ingress" . }}

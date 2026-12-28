@@ -1,0 +1,47 @@
+labels:
+  app: dashboard-ui
+  group: hcm
+
+image:
+  repository: dashboard-ui
+useHcmnxtImages: false
+replicas: 1
+httpPort: 80
+ingress:
+  enabled: true
+  gateway: false
+  context: dashboard-ui
+
+# The browser reads these public settings before the application starts.
+browserConfig:
+  CONTEXT_PATH: dashboard-ui
+  DIGIT_PLATFORM_VERSION: "3.0"
+  UICONFIG_MODULENAME: commonUiConfig
+  LOCALE_DEFAULT: en
+  ENABLE_SINGLEINSTANCE: false
+  MDMS_CONTEXT_PATH: mdms-v2
+  MDMS_V2_CONTEXT_PATH: mdms-v2
+  PROJECT_SERVICE_PATH: project
+  PROJECT_CONTEXT_PATH: project
+  SERVICE_REQUEST_CONTEXT_PATH: service-request
+  PGR_SERVICE_PATH: pgr-services
+
+extraVolumes: |
+  - name: browser-config
+    configMap:
+      name: {{ include "dashboard-ui.browserConfigName" . }}
+extraVolumeMounts: |
+  - name: browser-config
+    mountPath: /var/web/dashboard-ui/globalConfigs.js
+    subPath: globalConfigs.js
+    readOnly: true
+
+healthChecks:
+  enabled: true
+  livenessProbePath: /index.html
+  readinessProbePath: /globalConfigs.js
+
+cpu_requests: "50m"
+memory_requests: "64Mi"
+cpu_limits: "200m"
+memory_limits: "256Mi"

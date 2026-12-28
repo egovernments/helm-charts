@@ -1,0 +1,64 @@
+labels:
+  app: egov-notification-push
+  group: hcm
+
+ingress:
+  enabled: true
+  gateway: true
+  context: egov-notification-push
+
+image:
+  repository: egov-notification-push
+useHcmnxtImages: false
+replicas: 1
+appType: java
+java-tool-options: "-Xms64m -Xmx192m -XX:MaxMetaspaceSize=160m -XX:+ExitOnOutOfMemoryError"
+cpu_limits: "500m"
+
+fcm:
+  enabled: false
+  existingSecret: ""
+
+initContainers:
+  dbMigration:
+    enabled: true
+    schemaName: public
+    schemaTable: push_notification_schema
+    image:
+      repository: egov-notification-push-db
+    extraEnv: |
+      - name: SCHEMA_NAME
+        value: {{ .Values.initContainers.dbMigration.schemaName | quote }}
+
+healthChecks:
+  enabled: true
+  readinessProbe: |
+    tcpSocket:
+      port: http
+    periodSeconds: 5
+  livenessProbe: |
+    tcpSocket:
+      port: http
+    initialDelaySeconds: 60
+    periodSeconds: 30
+
+env: |
+  - name: SERVER_PORT
+    value: {{ .Values.httpPort | quote }}
+  - name: SERVER_SERVLET_CONTEXT_PATH
+    value: {{ printf "/%s" .Values.ingress.context | quote }}
+  - name: JAVA_TOOL_OPTIONS
+    value: {{ index .Values "java-tool-options" | quote }}
+  - name: OTEL_TRACES_EXPORTER
+    value: none
+  - name: FCM_ENABLED
+    value: {{ .Values.fcm.enabled | quote }}
+  - name: FCM_SERVICE_ACCOUNT_KEY_JSON
+    {{- if .Values.fcm.enabled }}
+    valueFrom:
+      secretKeyRef:
+        name: {{ required "Set fcm.existingSecret to enable FCM" .Values.fcm.existingSecret | quote }}
+        key: service-account.json
+    {{- else }}
+    value: ""
+    {{- end }}

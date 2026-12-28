@@ -1,0 +1,58 @@
+labels:
+  app: pgr-services
+  group: hcm
+
+ingress:
+  enabled: true
+  gateway: true
+  context: pgr-services
+
+image:
+  repository: pgr-services
+useHcmnxtImages: false
+replicas: 1
+appType: java
+java-tool-options: "-Xms64m -Xmx192m -XX:MaxMetaspaceSize=160m -XX:+ExitOnOutOfMemoryError"
+cpu_limits: "500m"
+serviceHostKeys: {}
+
+initContainers:
+  dbMigration:
+    enabled: true
+    schemaName: public
+    schemaTable: pgr_services_schema
+    image:
+      repository: pgr-services-db
+    extraEnv: |
+      - name: SCHEMA_NAME
+        value: {{ .Values.initContainers.dbMigration.schemaName | quote }}
+
+healthChecks:
+  enabled: true
+  readinessProbe: |
+    tcpSocket:
+      port: http
+    periodSeconds: 5
+  livenessProbe: |
+    tcpSocket:
+      port: http
+    initialDelaySeconds: 60
+    periodSeconds: 30
+
+env: |
+  - name: SERVER_PORT
+    value: {{ .Values.httpPort | quote }}
+  - name: SERVER_SERVLET_CONTEXT_PATH
+    value: {{ printf "/%s" .Values.ingress.context | quote }}
+  - name: JAVA_TOOL_OPTIONS
+    value: {{ index .Values "java-tool-options" | quote }}
+  - name: KAFKA_CONFIG_BOOTSTRAP_SERVER_CONFIG
+    valueFrom:
+      configMapKeyRef: { name: egov-config, key: kafka-brokers }
+  - name: SPRING_KAFKA_CONSUMER_GROUP_ID
+    value: pgr-services
+  {{- range $name, $key := .Values.serviceHostKeys }}
+  - name: {{ $name }}
+    valueFrom:
+      configMapKeyRef: { name: egov-service-host, key: {{ $key | quote }} }
+  {{- end }}

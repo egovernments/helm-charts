@@ -1,0 +1,88 @@
+labels:
+  app: egov-indexer
+  group: hcm
+
+ingress:
+  enabled: false
+  gateway: false
+  context: egov-indexer
+
+image:
+  repository: egov-indexer
+useHcmnxtImages: false
+replicas: 1
+appType: java
+java-tool-options: "-Xms64m -Xmx256m -XX:MaxMetaspaceSize=192m -XX:+ExitOnOutOfMemoryError"
+cpu_limits: "750m"
+memory_limits: "640Mi"
+serviceHostKeys: {}
+
+elasticsearch:
+  host: ""
+  port: 9200
+  scheme: http
+  existingSecret: ""
+
+configSync:
+  image: registry.k8s.io/git-sync/git-sync:v4.4.0
+  repo: ""
+  ref: ""
+  sshSecret: git-creds
+
+securityContext:
+  fsGroup: 65533
+
+initContainers:
+  dbMigration:
+    enabled: true
+    schemaTable: egov_indexer_schema
+    image:
+      repository: egov-indexer-db
+    extraEnv: |
+      - name: SCHEMA_NAME
+        value: public
+
+extraVolumes: |
+  - name: config-sync-ssh
+    secret:
+      secretName: {{ .Values.configSync.sshSecret | quote }}
+      defaultMode: 288
+  - name: checkout
+    emptyDir: {}
+extraVolumeMounts: |
+  - name: checkout
+    mountPath: /work-dir
+    readOnly: true
+
+healthChecks:
+  enabled: true
+  readinessProbePath: /health/readiness
+  livenessProbePath: /health/liveness
+
+env: |
+  - name: SERVER_PORT
+    value: {{ .Values.httpPort | quote }}
+  - name: SERVER_SERVLET_CONTEXT_PATH
+    value: {{ printf "/%s" .Values.ingress.context | quote }}
+  - name: JAVA_TOOL_OPTIONS
+    value: {{ index .Values "java-tool-options" | quote }}
+  - name: EGOV_INDEXER_YML_REPO_PATH
+    value: /work-dir/hcmnxt/local-setup/indexer/
+  - name: EGOV_INFRA_INDEXER_HOST
+    value: "{{ .Values.elasticsearch.scheme }}://{{ required "Set elasticsearch.host" .Values.elasticsearch.host }}:{{ .Values.elasticsearch.port }}/"
+  - name: EGOV_INDEXER_ES_HOST_NAME
+    value: {{ .Values.elasticsearch.host | quote }}
+  - name: EGOV_INDEXER_ES_PORT_NO
+    value: {{ .Values.elasticsearch.port | quote }}
+  {{- range $key := list "username" "password" }}
+  - name: EGOV_INDEXER_ES_{{ upper $key }}
+    valueFrom:
+      secretKeyRef:
+        name: {{ required "Set elasticsearch.existingSecret" $.Values.elasticsearch.existingSecret | quote }}
+        key: {{ $key }}
+  {{- end }}
+  {{- range $name, $key := .Values.serviceHostKeys }}
+  - name: {{ $name }}
+    valueFrom:
+      configMapKeyRef: { name: egov-service-host, key: {{ $key | quote }} }
+  {{- end }}
