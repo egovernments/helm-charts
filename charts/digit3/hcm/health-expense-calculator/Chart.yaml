@@ -2,7 +2,7 @@ apiVersion: v2
 name: health-expense-calculator
 description: Calculate campaign expenses and manage billing periods for DIGIT 3 HCM.
 type: application
-version: 3.0.0
+version: 3.1.0
 appVersion: "master-bacaafa"
 dependencies:
   - name: common
