@@ -1,0 +1,6 @@
+configSync:
+  repo: git@github.com:example/configs.git
+  ref: main
+elasticsearch:
+  host: elasticsearch.test
+  existingSecret: test-writer

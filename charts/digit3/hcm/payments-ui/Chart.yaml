@@ -1,0 +1,10 @@
+apiVersion: v2
+name: payments-ui
+description: DIGIT 3 HCM payments and complaints console.
+type: application
+version: 3.0.0
+appVersion: "master-81cd372"
+dependencies:
+  - name: common
+    version: 3.5.0
+    repository: https://helm.digit.org/digit3/common

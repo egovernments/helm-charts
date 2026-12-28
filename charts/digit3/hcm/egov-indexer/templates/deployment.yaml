@@ -1,0 +1,41 @@
+{{- $_ := include "common.name" . -}}
+{{- if and .Values.useHcmnxtImages (eq .Values.global.mode "dev") -}}
+  {{- range $repo, $image := dict "egov-indexer" .Values.image "egov-indexer-db" .Values.initContainers.dbMigration.image -}}
+    {{- if and (eq $image.repository $repo) (hasPrefix "develop-" (default "" $image.tag)) -}}
+      {{- $_ := set $image "repository" (printf "hcmnxt-%s" $repo) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- /* common 3.5.0 indents extraInitContainers and dbMigration differently.
+      Add git-sync to the rendered list and preserve the common Flyway settings. */ -}}
+{{- $deployment := include "common.deployment" . | fromYaml -}}
+{{- $pod := $deployment.spec.template.spec -}}
+{{- $sync := include "egov-indexer.configSync" . | fromYaml -}}
+{{- $_ := set $pod "initContainers" (prepend (default list $pod.initContainers) $sync) -}}
+{{- toYaml $deployment -}}
+
+{{- define "egov-indexer.configSync" -}}
+name: config-sync
+image: {{ .Values.configSync.image | quote }}
+securityContext:
+  runAsUser: 65533
+env:
+  - name: GITSYNC_REPO
+    value: {{ required "Set configSync.repo" .Values.configSync.repo | quote }}
+  - name: GITSYNC_REF
+    value: {{ required "Set configSync.ref" .Values.configSync.ref | quote }}
+  - name: GITSYNC_ROOT
+    value: /work-dir
+  - name: GITSYNC_LINK
+    value: hcmnxt
+  - name: GITSYNC_DEPTH
+    value: "1"
+  - name: GITSYNC_ONE_TIME
+    value: "true"
+volumeMounts:
+  - name: config-sync-ssh
+    mountPath: /etc/git-secret
+    readOnly: true
+  - name: checkout
+    mountPath: /work-dir
+{{- end -}}
