@@ -1,0 +1,74 @@
+labels:
+  app: health-notification-service
+  group: hcm
+
+# Kafka drives notifications. Keep the test and cache endpoints internal.
+ingress:
+  enabled: false
+  gateway: false
+  context: health-notification-service
+
+useHcmnxtImages: false
+image:
+  repository: health-notification-service
+replicas: 1
+appType: java
+java-tool-options: "-Xms64m -Xmx192m -XX:MaxMetaspaceSize=160m -XX:+ExitOnOutOfMemoryError"
+cpu_limits: "500m"
+
+serviceHostKeys: {}
+vault:
+  appRoleSecret: vault-approle
+  key: health-notification
+
+initContainers:
+  dbMigration:
+    enabled: true
+    schemaName: public
+    schemaTable: health_notification_schema
+    image:
+      repository: health-notification-service-db
+    extraEnv: |
+      - name: SCHEMA_NAME
+        value: {{ .Values.initContainers.dbMigration.schemaName | quote }}
+
+healthChecks:
+  enabled: true
+  readinessProbe: |
+    tcpSocket:
+      port: http
+    periodSeconds: 5
+  livenessProbe: |
+    tcpSocket:
+      port: http
+    initialDelaySeconds: 60
+    periodSeconds: 30
+
+env: |
+  - name: SERVER_PORT
+    value: {{ .Values.httpPort | quote }}
+  - name: SERVER_SERVLET_CONTEXT_PATH
+    value: {{ printf "/%s" .Values.ingress.context | quote }}
+  - name: JAVA_TOOL_OPTIONS
+    value: {{ index .Values "java-tool-options" | quote }}
+  - name: KAFKA_CONFIG_BOOTSTRAP_SERVER_CONFIG
+    valueFrom:
+      configMapKeyRef: { name: egov-config, key: kafka-brokers }
+  - name: SPRING_REDIS_HOST
+    valueFrom:
+      configMapKeyRef: { name: egov-config, key: redis-host }
+  {{- range $name, $key := .Values.serviceHostKeys }}
+  - name: {{ $name }}
+    valueFrom:
+      configMapKeyRef: { name: egov-service-host, key: {{ $key | quote }} }
+  {{- end }}
+  - name: VAULT_AUTHENTICATION
+    value: APPROLE
+  - name: VAULT_APP_ROLE_ROLE_ID
+    valueFrom:
+      secretKeyRef: { name: {{ .Values.vault.appRoleSecret | quote }}, key: role-id }
+  - name: VAULT_APP_ROLE_SECRET_ID
+    valueFrom:
+      secretKeyRef: { name: {{ .Values.vault.appRoleSecret | quote }}, key: secret-id }
+  - name: VAULT_KEY
+    value: {{ .Values.vault.key | quote }}
